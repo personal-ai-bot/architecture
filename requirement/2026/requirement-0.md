@@ -1,5 +1,42 @@
 # NAFU – Product Requirements Document
 
+## Table of Contents
+
+- [1. Product Overview](#1-product-overview)
+  - [1.1 Application Description](#11-application-description)
+  - [1.2 Product Objectives](#12-product-objectives)
+- [2. Functional Requirements](#2-functional-requirements)
+  - [FR-01: User Registration, Authentication and Account Management](#fr-01-user-registration-authentication-and-account-management)
+  - [FR-02: AI Assistant Interaction](#fr-02-ai-assistant-interaction)
+  - [FR-03: Conversation Management](#fr-03-conversation-management)
+  - [FR-04: Multimodal Processing and Response Rendering](#fr-04-multimodal-processing-and-response-rendering)
+  - [FR-05: Knowledge Management and Retrieval](#fr-05-knowledge-management-and-retrieval)
+  - [FR-06: MCP, Agent and Skill Integration](#fr-06-mcp-agent-and-skill-integration)
+  - [FR-07: AI Model Management](#fr-07-ai-model-management)
+  - [FR-08: AI Assistant Customization](#fr-08-ai-assistant-customization)
+  - [FR-09: Organization Onboarding and Offboarding](#fr-09-organization-onboarding-and-offboarding)
+  - [FR-10: Workspace and Multi-Tenancy Management](#fr-10-workspace-and-multi-tenancy-management)
+  - [FR-11: AI Assistant Lifecycle and Sharing](#fr-11-ai-assistant-lifecycle-and-sharing)
+  - [FR-12: Roles and Access Management](#fr-12-roles-and-access-management)
+  - [FR-13: AI Memory and Personalization](#fr-13-ai-memory-and-personalization)
+  - [FR-14: Usage, Quota and Cost Management](#fr-14-usage-quota-and-cost-management)
+  - [FR-15: AI Safety and Content Governance](#fr-15-ai-safety-and-content-governance)
+  - [FR-16: Notifications](#fr-16-notifications)
+  - [FR-17: Audit and Activity Management](#fr-17-audit-and-activity-management)
+  - [FR-18: Platform Administration](#fr-18-platform-administration)
+  - [FR-19: Data Privacy and Lifecycle Management](#fr-19-data-privacy-and-lifecycle-management)
+- [3. Non-Functional Requirements](#3-non-functional-requirements)
+  - [3.1 Scalability Clarification](#31-scalability-clarification)
+- [4. Security Requirements](#4-security-requirements)
+- [5. Proposed MVP Scope](#5-proposed-mvp-scope)
+  - [5.1 MVP – Recommended](#51-mvp--recommended)
+  - [5.2 Post-MVP – Recommended](#52-post-mvp--recommended)
+- [6. Important Product Decisions Pending](#6-important-product-decisions-pending)
+- [7. Requirement Design Principles](#7-requirement-design-principles)
+- [8. Requirement Status and Traceability](#8-requirement-status-and-traceability)
+
+---
+
 ## 1. Product Overview
 
 | Attribute         | Description                        |
@@ -40,7 +77,6 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - Users should be able to log in securely using their registered credentials.
 - Users should be able to log out securely.
 - Users should be able to reset forgotten passwords through a secure password-reset process.
-- Users should be able to change their passwords.
 - Users should be able to manage their profile information, including name, profile picture and preferred language.
 - Users should be able to manage active sessions and revoke sessions from other devices.
 - Users should be able to delete their accounts.
@@ -101,7 +137,7 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - Users should be able to delete generated media.
 - Generated media should be accessible only to authorized users.
 - The platform should support secure media storage and delivery.
-- The platform should enforce configurable file-size, duration and storage limits.
+- The platform should enforce configurable file-size, duration, and storage limits.
 - The platform should apply retention policies to uploaded and generated media.
 
 ### File-Based Interaction
