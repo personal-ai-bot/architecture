@@ -32,6 +32,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                         |
 | **Number of request per second** | 1                                   |
 | **Idempotency**                  | Yes                                 |
+| **Pagination**                   | No                                  |
+| **Internal/External**            | External                            |
+| **Read/Write Heavy**             | Read Heavy                          |
 
 
 ### POS-API-01 chat
@@ -48,7 +51,9 @@
 | **Synchronous/Asynchronous/Streaming** | Streaming                       |
 | **Number of request per second**       |                                 |
 | **Idempotency**                        | No                              |
-| **Payload**                            | No                              |
+| **Pagination**                         | No                              |
+| **Internal/External**                  | External                        |
+| **Read/Write Heavy**                   | Write Heavy                     |
 
 **Request Payload:**
 ```json
@@ -100,3 +105,20 @@
 5. AOS sends the final response to the user via the websocket connection.
 
 
+### POS-API-02 List Available Models
+
+| Attribute                              | Value                             | 
+|----------------------------------------|-----------------------------------|
+| **Protocol**                           | HTTP                              |  
+| **Method**                             | POST                              |  
+| **Endpoint**                           | `/ai-orchestration/api/v1/models` |
+| **Authentication**                     | Yes                               |
+| **Authorization**                      | No                                |
+| **Caching**                            | No                                |
+| **Audit**                              | No                                |
+| **Synchronous/Asynchronous/Streaming** | Synchronous                       |
+| **Number of request per second**       |                                   |
+| **Idempotency**                        | No                                |
+| **Pagination**                         | No                                |
+| **Internal/External**                  | External                          |
+| **Read/Write Heavy**                   | Write Heavy                       |

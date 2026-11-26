@@ -14,17 +14,14 @@
   - [FR-06: MCP, Agent and Skill Integration](#fr-06-mcp-agent-and-skill-integration)
   - [FR-07: AI Model Management](#fr-07-ai-model-management)
   - [FR-08: AI Assistant Customization](#fr-08-ai-assistant-customization)
-  - [FR-09: Organization Onboarding and Offboarding](#fr-09-organization-onboarding-and-offboarding)
-  - [FR-10: Workspace and Multi-Tenancy Management](#fr-10-workspace-and-multi-tenancy-management)
-  - [FR-11: AI Assistant Lifecycle and Sharing](#fr-11-ai-assistant-lifecycle-and-sharing)
-  - [FR-12: Roles and Access Management](#fr-12-roles-and-access-management)
-  - [FR-13: AI Memory and Personalization](#fr-13-ai-memory-and-personalization)
-  - [FR-14: Usage, Quota and Cost Management](#fr-14-usage-quota-and-cost-management)
-  - [FR-15: AI Safety and Content Governance](#fr-15-ai-safety-and-content-governance)
-  - [FR-16: Notifications](#fr-16-notifications)
-  - [FR-17: Audit and Activity Management](#fr-17-audit-and-activity-management)
-  - [FR-18: Platform Administration](#fr-18-platform-administration)
-  - [FR-19: Data Privacy and Lifecycle Management](#fr-19-data-privacy-and-lifecycle-management)
+  - [FR-09: Workspace and Multi-Tenancy Management](#fr-09-workspace-and-multi-tenancy-management)
+  - [FR-10: Roles and Access Management](#fr-10-roles-and-access-management)
+  - [FR-11: AI Memory and Personalization](#fr-11-ai-memory-and-personalization)
+  - [FR-12: Usage, Quota and Cost Management](#fr-12-usage-quota-and-cost-management)
+  - [FR-13: AI Safety and Content Governance](#fr-13-ai-safety-and-content-governance)
+  - [FR-14: Notifications](#fr-14-notifications)
+  - [FR-15: Audit and Activity Management](#fr-15-audit-and-activity-management)
+  - [FR-16: Data Privacy and Lifecycle Management](#fr-16-data-privacy-and-lifecycle-management)
 - [3. Non-Functional Requirements](#3-non-functional-requirements)
   - [3.1 Scalability Clarification](#31-scalability-clarification)
 - [4. Security Requirements](#4-security-requirements)
@@ -49,7 +46,7 @@
 
 ### 1.1 Application Description
 
-NAFU is a personalized AI assistant platform that enables individuals and organizations to create, configure, manage and interact with intelligent AI assistants.
+NAFU is a personalized AI assistant platform that enables individuals to create, configure, manage and interact with intelligent AI assistants.
 
 The platform leverages AI technologies to provide personalized and interactive experiences. Users can interact with assistants through natural language, provide custom knowledge, select AI models, customize assistant behavior and extend capabilities through external tools, MCP integrations, agents and skills.
 
@@ -58,9 +55,9 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 ### 1.2 Product Objectives
 
 - Provide a platform to create and manage personalized AI assistants.
-- Support both individual users and enterprise organizations.
+- Support only individual users.
 - Allow users to interact with assistants using multiple input and output modalities.
-- Enable assistants to use user-provided and organization-provided knowledge.
+- Enable assistants to use user-provided knowledge.
 - Support multiple AI model providers.
 - Allow assistants to be extended through MCP servers, agents and skills.
 - Provide secure, scalable and reliable AI capabilities.
@@ -82,17 +79,15 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - Users should be able to delete their accounts.
 - Users should be able to export their personal data in a commonly usable format.
 - Users should be able to register and log in using external identity providers such as Google, Microsoft and LinkedIn in a future release.
-- The platform should support configurable authentication policies for organizations.
-- The platform should support enterprise authentication options such as SAML/OIDC-based Single Sign-On (SSO) in a future release.
 
 ### Subscription and Entitlement Management
 
 - The platform should support different subscription plans, such as Free, Go, Plus and Pro, or equivalent product-defined tiers.
 - The platform should control feature access based on the applicable subscription plan.
 - Subscription entitlements should define available features, usage limits, model access, storage limits and other restrictions.
-- The platform should support individual and organization-level subscriptions.
+- The platform should support individual subscriptions.
 - The platform should track usage against the applicable subscription and quota.
-- Users and organization administrators should be able to view their subscription and usage information.
+- Users should be able to view their subscription and usage information.
 - The platform should support subscription upgrades, downgrades, renewal and cancellation where applicable.
 
 ## FR-02: AI Assistant Interaction
@@ -181,7 +176,7 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 
 ## FR-05: Knowledge Management and Retrieval
 
-- Individuals and organizations should be able to provide knowledge to their assistants.
+- Individuals should be able to provide knowledge to their assistants.
 - The platform should support creating and managing knowledge bases.
 - Users should be able to add knowledge through file uploads.
 - The platform should support formats such as PDF, DOCX, TXT, CSV and other approved formats.
@@ -195,7 +190,6 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - The platform should ensure that updated or deleted documents are reflected in the knowledge retrieval process.
 - The platform should support access control at the knowledge-base and document level.
 - The platform should ensure that users can retrieve only knowledge they are authorized to access.
-- The platform should support organization-level knowledge bases shared with authorized organization members.
 - The platform should provide ingestion status, including processing, completed and failed states.
 - The platform should support reprocessing or reindexing knowledge when required.
 - The platform should prevent malicious or untrusted document content from overriding system instructions or security policies.
@@ -214,7 +208,6 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - The platform should handle integration failures, timeouts and retries.
 - The platform should support configurable execution permissions.
 - Sensitive or irreversible actions should require user confirmation where applicable.
-- The platform should support organization administrators approving or restricting integrations.
 - The platform should prevent an integration from accessing resources beyond its explicitly granted permissions.
 
 ## FR-07: AI Model Management
@@ -230,7 +223,6 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - The platform should support provider-level rate limits and usage restrictions.
 - The platform should handle model unavailability and provider failures.
 - The platform should track model usage and estimated cost.
-- The platform should allow organization administrators to restrict available providers or models.
 - The platform should abstract provider-specific APIs behind a common model integration layer.
 
 ## FR-08: AI Assistant Customization
@@ -248,68 +240,36 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - Users should be able to preview and test assistant configurations before publishing them.
 - Users should be able to copy assistant responses to the clipboard.
 
-## FR-09: Organization Onboarding and Offboarding
+## FR-09: Workspace and Multi-Tenancy Management
 
-- Organizations should be able to register or be provisioned on the platform.
-- Organization administrators should be able to invite users through email.
-- Users should be able to accept or reject organization invitations.
-- Organization administrators should be able to view organization members.
-- Organization administrators should be able to assign and update user roles.
-- Organization administrators should be able to deactivate or remove users.
-- The platform should revoke organization access when a user is offboarded.
-- The platform should prevent offboarded users from accessing organization resources.
-- The platform should preserve organization-owned resources according to organization retention policies.
-- The platform should support bulk user onboarding and offboarding in a future release.
-- The platform should support automated user provisioning and deprovisioning through SCIM in a future release.
-- The platform should support enterprise SSO integration in a future release.
 
-## FR-10: Workspace and Multi-Tenancy Management
-
-- The platform should support individual and organization workspaces.
+- Users should be able to create multiple workspaces.
+- Users should be able to edit workspace configurations.
+- Users should be able to duplicate existing workspaces.
+- Users should be able to delete workspaces.
+- The platform should prevent unauthorized modification of workspaces.
 - Users should be able to access the workspaces to which they are authorized.
 - Users should be able to switch between their available workspaces.
 - The platform should associate assistants, conversations, knowledge bases, integrations and other resources with their owning workspace.
-- The platform should support multiple users within an organization workspace.
-- The platform should support users belonging to multiple organization workspaces.
 - The platform should support workspace-level roles and permissions.
-- Organization administrators should be able to manage workspace membership.
 - Personal resources should remain private unless explicitly shared.
-- Organization resources should be accessible only to authorized organization members.
 - The platform should enforce strict isolation between workspaces.
 - The platform should support workspace-level configuration, usage limits and subscription entitlements.
 
-## FR-11: AI Assistant Lifecycle and Sharing
-
-- Users should be able to create multiple assistants.
-- Users should be able to edit assistant configurations.
-- Users should be able to duplicate existing assistants.
-- Users should be able to publish and unpublish assistants.
-- Users should be able to disable or delete assistants.
-- Users should be able to share assistants with selected users or groups, subject to permissions.
-- Organization administrators should be able to control assistant sharing policies.
-- The platform should support private, workspace-only and explicitly shared assistants.
-- The platform should maintain ownership and access permissions for each assistant.
-- The platform should prevent unauthorized modification of assistants.
-
-## FR-12: Roles and Access Management
+## FR-10: Roles and Access Management
 
 - The platform should support role-based access control.
 - The platform should support predefined roles such as:
   - Platform Administrator
-  - Organization Administrator
-  - Workspace Administrator
   - Member
-  - Assistant Owner
-  - Viewer
 - The platform should enforce permissions at resource level.
-- The platform should allow organization administrators to manage organization-level permissions.
 - The platform should ensure that users can access only the resources permitted by their roles and explicit sharing permissions.
 - The platform should support restricted access to sensitive operations.
 - The platform should maintain an audit trail for permission changes.
 
 *Note: The final role names and permission model should be established during authorization design.*
 
-## FR-13: AI Memory and Personalization
+## FR-11: AI Memory and Personalization
 
 - The platform should support storing permitted user preferences and contextual information to personalize assistant responses.
 - The platform should distinguish between conversation context, persistent memory and knowledge-base content.
@@ -319,11 +279,10 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - The platform should enforce user and workspace boundaries for memory.
 - The platform should not automatically use private conversations for model training or fine-tuning.
 - Any use of user data for model improvement beyond the requested service should require appropriate disclosure, consent and controls.
-- The platform should support organization policies governing memory and personalization.
 
-## FR-14: Usage, Quota and Cost Management
+## FR-12: Usage, Quota and Cost Management
 
-- The platform should track usage by user, workspace, organization and AI model.
+- The platform should track usage by user, workspace and AI model.
 - The platform should track relevant usage metrics such as token consumption, model requests, media generation, storage and tool execution.
 - The platform should calculate estimated AI provider costs.
 - The platform should enforce subscription-based quotas and limits.
@@ -333,7 +292,7 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - The platform should provide usage reports to authorized administrators.
 - The platform should support configurable behavior when quotas are exhausted.
 
-## FR-15: AI Safety and Content Governance
+## FR-13: AI Safety and Content Governance
 
 - The platform should apply safety checks to user inputs and AI-generated responses.
 - The platform should support configurable content moderation policies.
@@ -343,42 +302,29 @@ NAFU aims to go beyond answering user queries. Assistants should be able to unde
 - The platform should not allow retrieved content to override system instructions or authorization policies.
 - The platform should enforce tool permissions independently of AI-generated instructions.
 - The platform should provide appropriate handling for unsafe or unsupported requests.
-- Organization administrators should be able to configure applicable AI usage policies.
 
-## FR-16: Notifications
+## FR-14: Notifications
 
 - The platform should notify users about important account activities.
-- The platform should notify users about relevant asynchronous operations, such as file ingestion and long-running AI tasks.
+- The platform should notify users about relevant asynchronous operations, such as password changes, export details.
 - The platform should support email notifications.
-- The platform may support in-application notifications.
 - The platform should allow users to configure notification preferences where applicable.
 - The platform should avoid exposing sensitive information in notification content.
 
-## FR-17: Audit and Activity Management
+## FR-15: Audit and Activity Management
 
 - The platform should maintain audit records for security-sensitive activities.
 - Audit records should include relevant information such as actor, action, resource, timestamp and outcome.
-- The platform should record important organization administration activities.
+- The platform should record important user activities.
 - The platform should record sensitive integration and tool execution activities.
 - Authorized administrators should be able to search and view relevant audit records.
 - Audit records should be protected against unauthorized modification and deletion.
 - Audit retention should follow the applicable retention policy.
 
-## FR-18: Platform Administration
-
-- Platform administrators should be able to manage organizations and users.
-- Platform administrators should be able to manage available AI providers and models.
-- Platform administrators should be able to configure platform-level feature availability.
-- Platform administrators should be able to manage subscription plans and entitlements.
-- Platform administrators should be able to monitor platform usage and operational health.
-- Platform administrators should be able to manage platform-level security policies.
-- Administrative actions should be audited.
-
-## FR-19: Data Privacy and Lifecycle Management
+## FR-16: Data Privacy and Lifecycle Management
 
 - Users should be able to request export of their personal data.
 - Users should be able to request deletion of their accounts and associated personal data.
-- Organization administrators should be able to manage organization data according to applicable policies.
 - The platform should support configurable data-retention policies.
 - The platform should support deletion of conversations, uploaded files, generated media and associated derived data according to the applicable deletion policy.
 - The platform should define how deleted data is handled in indexes, caches, backups and external integrations.
@@ -435,7 +381,7 @@ The following metrics should be defined before final capacity planning:
 - Average and peak tokens per request.
 - Average conversation length.
 - File ingestion and media-generation throughput.
-- Expected number of organizations and assistants.
+- Expected number of users and assistants.
 
 These metrics will help determine application capacity, database sizing, queue throughput, AI provider limits and infrastructure cost.
 
@@ -447,7 +393,7 @@ These metrics will help determine application capacity, database sizing, queue t
 |----------|---------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | SEC-01   | Authentication and Session Security   | Implement secure authentication, password handling, session management and token lifecycle controls.                                        |
 | SEC-02   | Authorization                         | Enforce role-based and resource-level authorization for all protected resources.                                                            |
-| SEC-03   | Tenant Isolation                      | Enforce strict isolation between users, workspaces and organizations.                                                                       |
+| SEC-03   | Tenant Isolation                      | Enforce strict isolation between users and workspaces.                                                                                      |
 | SEC-04   | Encryption                            | Encrypt sensitive data in transit and at rest using appropriate cryptographic standards.                                                    |
 | SEC-05   | Secret Management                     | Store and rotate API keys, credentials and integration secrets securely.                                                                    |
 | SEC-06   | Prompt Injection Protection           | Protect against direct and indirect prompt injection, including malicious content in uploaded documents and retrieved knowledge.            |
@@ -476,23 +422,21 @@ The following is a proposed MVP scope, subject to product approval.
 
 ## 5.1 MVP – Recommended
 
-| Capability              | MVP Scope                                                                        |
-|-------------------------|----------------------------------------------------------------------------------|
-| User Management         | Email/password registration, email verification, login, logout, password reset   |
-| Workspace               | Personal workspace and basic organization workspace support                      |
-| Organization Management | Organization creation, invitations and basic member management                   |
-| Authorization           | Basic workspace roles and resource-level access checks                           |
-| AI Interaction          | Text input, text output and streaming                                            |
-| File Interaction        | Upload supported documents and ask questions about them                          |
-| Conversations           | Create, rename, search, delete and export conversations                          |
-| Feedback                | Thumbs-up/down and optional comments                                             |
-| Assistant Management    | Create, configure, edit and delete assistants                                    |
-| Assistant Customization | Name, description, instructions, personality, language and default model         |
-| Knowledge Management    | Upload, process, search and remove documents; citations                          |
-| Model Management        | Multiple models through a provider abstraction                                   |
-| Security                | Authentication, authorization, tenant isolation, encryption and audit logging    |
-| Usage Management        | Basic token, request and cost tracking                                           |
-| Observability           | Centralized logs, metrics and distributed tracing                                |
+| Capability              | MVP Scope                                                                      |
+|-------------------------|--------------------------------------------------------------------------------|
+| User Management         | Email/password registration, email verification, login, logout, password reset |
+| Authorization           | Basic workspace roles and resource-level access checks                         |
+| AI Interaction          | Text input, text output and streaming                                          |
+| File Interaction        | Upload supported documents and ask questions about them                        |
+| Conversations           | Create, rename, search, delete and export conversations                        |
+| Feedback                | Thumbs-up/down and optional comments                                           |
+| Workspace Management    | Create, configure, edit and delete assistants                                  |
+| Workspace Customization | Name, description, instructions, personality, language and default model       |
+| Knowledge Management    | Upload, process, search and remove documents; citations                        |
+| Model Management        | Multiple models through a provider abstraction                                 |
+| Security                | Authentication, authorization, tenant isolation, encryption and audit logging  |
+| Usage Management        | Basic token, request and cost tracking                                         |
+| Observability           | Centralized logs, metrics and distributed tracing                              |
 
 ## 5.2 Post-MVP – Recommended
 
@@ -505,7 +449,6 @@ The following is a proposed MVP scope, subject to product approval.
 - Advanced agent and skill orchestration.
 - Assistant sharing and publishing.
 - Persistent user memory.
-- Organization SSO and SCIM provisioning.
 - Advanced subscription and billing workflows.
 - Advanced governance and audit reporting.
 - Notifications and long-running workflow management.
@@ -519,23 +462,15 @@ The following is a proposed MVP scope, subject to product approval.
 
 The following decisions need to be finalized before the requirements can be considered architecture-ready.
 
-| ID      | Area                    | Decision Required                                                                                                                                | Status                                                                                               |
-|---------|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
-| PD-01   | Workspace Model         | Every user receives a default workspace and can create multiple workspaces. The creator owns the workspace. Workspace sharing is not supported.  | User gets a default workspace and can create multiple workspace in same personal account of org      |
-| PD-02   | Resource Ownership      | Can assistants and knowledge bases be owned by users, organizations or both?                                                                     | Both                                                                                                 |
-| PD-03   | Subscription Model      | Are plans assigned to individual users, organization workspaces or both?                                                                         | Both                                                                                                 |
-| PD-04   | AI Provider Credentials | Will NAFU manage provider credentials centrally, support Bring Your Own Key (BYOK), or support both?                                             | MVP (Provider credentials centrally), Later Both                                                     |
-| PD-05   | Model Access            | Can users select any available model, or can organization administrators restrict model availability?                                            | Org can control                                                                                      |
-| PD-06   | Assistant Sharing       | Can assistants be shared outside an organization, or only within the owning workspace?                                                           | within the organization                                                                              |
-| PD-07   | Knowledge Access        | Should knowledge permissions be inherited from the workspace, or should individual documents support separate permissions?                       | Inherit from workspace                                                                               |
-| PD-08   | AI Memory               | Should memory be enabled by default, optional per assistant or controlled by organization policy?                                                | Configurable                                                                                         |
-| PD-09   | MCP Governance          | Who can register MCP servers, and who approves their use within an organization?                                                                 | End user registers MCP server + Organization admin reviews and approves + MCP tools become available |
-| PD-10   | Tool Execution          | Which operations require explicit user approval before execution?                                                                                | Payments, Before external file changes etc                                                           |
-| PD-11   | Data Retention          | What are the retention periods for conversations, files, generated media, logs and backups?                                                      | 180 days (beyond 200 conversations)                                                                  |
-| PD-12   | Deployment Geography    | Which regions and data-residency requirements must be supported?                                                                                 | India                                                                                                |
-| PD-13   | Client Applications     | Will MVP support web only, or should mobile applications also be included?                                                                       | MVP (Web), Post both                                                                                 |
-| PD-14   | Organization Identity   | Is enterprise SSO required for MVP or a later release?                                                                                           | Later release                                                                                        |
-| PD-15   | Scale                   | What are the expected MAU, DAU, concurrent sessions and peak AI request rates?                                                                   | MAU (Monthly active users = 1,00,000), DAU (Daily active Users = 10,000)                             |
+| ID    | Area                    | Decision Required                                                                                                                                | Status                                                                                          |
+|-------|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| PD-01 | Workspace Model         | Every user receives a default workspace and can create multiple workspaces. The creator owns the workspace. Workspace sharing is not supported.  | User gets a default workspace and can create multiple workspace in same personal account of org |
+| PD-02 | AI Provider Credentials | Will NAFU manage provider credentials centrally, support Bring Your Own Key (BYOK), or support both?                                             | Provider credentials centrally                                                                  |
+| PD-03 | Knowledge Access        | Should knowledge permissions be inherited from the workspace, or should individual documents support separate permissions?                       | Inherit from workspace                                                                          |
+| PD-04 | Tool Execution          | Which operations require explicit user approval before execution?                                                                                | Payments, Before external file changes etc                                                      |
+| PD-05 | Data Retention          | What are the retention periods for conversations, files, generated media, logs and backups?                                                      | 180 days                                                                                        |
+| PD-06 | Deployment Geography    | Which regions and data-residency requirements must be supported?                                                                                 | India                                                                                           |
+| PD-07 | Scale                   | What are the expected MAU, DAU, concurrent sessions and peak AI request rates?                                                                   | MAU (Monthly active users = 1,00,000), DAU (Daily active Users = 10,000)                        |
 
 ---
 
@@ -544,7 +479,7 @@ The following decisions need to be finalized before the requirements can be cons
 The following principles should guide future requirement changes and architecture decisions:
 
 1. **Security by design:** Security and authorization must be part of every feature, not added after implementation.
-2. **Tenant isolation:** Every resource must have clearly defined ownership and access boundaries.
+2. **User isolation:** Every resource must have clearly defined ownership and access boundaries.
 3. **Provider independence:** Core business logic should not depend directly on one AI provider's API.
 4. **Cost awareness:** Every AI capability should have measurable usage and cost.
 5. **Asynchronous processing:** Long-running operations such as document ingestion, media generation and complex agent workflows should not block normal API request processing.

@@ -17,7 +17,7 @@
 **Architecture Diagram:** https://app.eraser.io/workspace/gwO7bLXXGTMgMmZGNdXs
 
 
-![High Level Architecture](./docs/Layered_High_Level_Architecture.png)
+![High Level Architecture](./docs/layered_high_level_architecture_diagram.png)
 
 ---
 
@@ -55,22 +55,23 @@
 
 ## External Services
 
-| Name                                        | Purpose                                                                                     |
-|---------------------------------------------|---------------------------------------------------------------------------------------------|
-| Identity and Authorization Management (IAM) | User authentication, SSO (SAML/OIDC) and session management                                 |
-| API Gateway                                 | Rate limiting, authentication enforcement and traffic routing to downstream services        |
-| Load Balancer                               | Traffic distribution across service instances                                               |
-| Distributed Cache                           | Store frequently accessed data such as sessions, model catalog and assistant configuration  |
-| SQL Database                                | ACID-guaranteed storage for users, conversations, assistants, permissions and audit records |
-| NoSQL Database                              | Unstructured or flexible-schema data such as messages and media metadata                    |
-| Vector Database                             | Semantic search index for knowledge-base retrieval (RAG)                                    |
-| Distributed Messaging Service               | Async processing for ingestion pipelines, notifications and tool execution events           |
-| Blob Storage                                | Store uploaded files and generated images, audio and video                                  |
-| Elasticsearch database                      | Full-text search across conversations and knowledge bases                                   |
-| Kibana / Log Aggregation                    | Centralized application log storage and debugging                                           |
-| Configuration Management Service            | Externalized environment-specific application configuration                                 |
-| Secret Management Service                   | Secure storage and rotation of API keys and integration credentials                         |
-| LLM Provider                                | Large Language Model provider                                                               |
+| Name                                        | Purpose                                                                                      |
+|---------------------------------------------|----------------------------------------------------------------------------------------------|
+| Identity and Authorization Management (IAM) | User authentication, SSO (SAML/OIDC) and session management                                  |
+| Content Delivery Network (CDN)              | To cache UI pages for faster delivery and reduced latency                                    |
+| API Gateway                                 | Rate limiting, authentication enforcement and traffic routing to downstream services         |
+| Load Balancer                               | Traffic distribution across service instances                                                |
+| Distributed Cache                           | Store frequently accessed data such as sessions, model catalog and assistant configuration   |
+| SQL Database                                | ACID-guaranteed storage for users, conversations, assistants, permissions and audit records  |
+| NoSQL Database                              | Unstructured or flexible-schema data such as messages and media metadata                     |
+| Vector Database                             | Semantic search index for knowledge-base retrieval (RAG)                                     |
+| Distributed Messaging Service               | Async processing for ingestion pipelines, notifications and tool execution events            |
+| Blob Storage                                | Store uploaded files and generated images, audio and video                                   |
+| Elasticsearch database                      | Full-text search across conversations and knowledge bases                                    |
+| Kibana / Log Aggregation                    | Centralized application log storage and debugging                                            |
+| Configuration Management Service            | Externalized environment-specific application configuration                                  |
+| Secret Management Service                   | Secure storage and rotation of API keys and integration credentials                          |
+| LLM Provider                                | Large Language Model provider                                                                |
 
 ---
 
@@ -115,5 +116,5 @@
 }
 ```
 
-- For device/session management, lets store the sessionId in the token it self.
-- Define retension period for each data that is stored in the system.
+- For device/session management, let's store the sessionId in the token it self.
+- Define a retention period for each data that is stored in the system (file or conversations or memory etc).

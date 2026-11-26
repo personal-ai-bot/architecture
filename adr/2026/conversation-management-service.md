@@ -32,6 +32,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                    |
 | **Number of request per second** | 1                              |
 | **Idempotency**                  | Yes                            |
+| **Pagination**                   | No                             |
+| **Internal/External**            | Internal                       |
+| **Read/Write Heavy**             | Read Heavy                     |
 
 ### CMS-API-01 Create conversation
 
@@ -46,6 +49,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                          |
 | **Number of request per second** |                                      |
 | **Idempotency**                  | No                                   |
+| **Pagination**                   | No                                   |
+| **Internal/External**            | Internal                             |
+| **Read/Write Heavy**             | Write Heavy                          |
 
 ### CMS-API-02 Update conversation
 
@@ -60,6 +66,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                                           |
 | **Number of request per second** |                                                       |
 | **Idempotency**                  | Yes                                                   |
+| **Pagination**                   | No                                                    |
+| **Internal/External**            | Internal                                              |
+| **Read/Write Heavy**             | Write Heavy                                           |
 
 ### CMS-API-03 Delete conversation
 
@@ -74,6 +83,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                                           |
 | **Number of request per second** |                                                       |
 | **Idempotency**                  | Yes                                                   |
+| **Pagination**                   | No                                                    |
+| **Internal/External**            | Internal                                              |
+| **Read/Write Heavy**             | Write Heavy                                           |
 
 
 ### CMS-API-04 Create conversation Message
@@ -89,6 +101,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                                                   |
 | **Number of request per second** |                                                               |
 | **Idempotency**                  | No                                                            |
+| **Pagination**                   | No                                                            |
+| **Internal/External**            | Internal                                                      |
+| **Read/Write Heavy**             | Write Heavy                                                   |
 
 ### CMS-API-05 Update conversation Message
 
@@ -103,6 +118,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                                                               |
 | **Number of request per second** |                                                                           |
 | **Idempotency**                  | Yes                                                                       |
+| **Pagination**                   | No                                                                        |
+| **Internal/External**            | Internal                                                                  |
+| **Read/Write Heavy**             | Write Heavy                                                               |
 
 ### CMS-API-06 Delete conversation Message
 
@@ -117,6 +135,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                                                               |
 | **Number of request per second** |                                                                           |
 | **Idempotency**                  | Yes                                                                       |
+| **Pagination**                   | No                                                                        |
+| **Internal/External**            | Internal                                                                  |
+| **Read/Write Heavy**             | Write Heavy                                                               |
 
 
 ### CMS-API-07 Search conversation
@@ -132,6 +153,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                    |
 | **Number of request per second** |                                |
 | **Idempotency**                  | No                             |
+| **Pagination**                   | Yes                            |
+| **Internal/External**            | Internal                       |
+| **Read/Write Heavy**             | Read Heavy                     |
 
 
 ### CMS-API-08 Export conversation
@@ -147,6 +171,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                                     |
 | **Number of request per second** |                                                 |
 | **Idempotency**                  | No                                              |
+| **Pagination**                   | No                                              |
+| **Internal/External**            | Internal                                        |
+| **Read/Write Heavy**             | Read Heavy                                      |
 
 ### CMS-API-09 Create/Update Message Feedback
 
@@ -161,6 +188,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                                                                        |
 | **Number of request per second** |                                                                                    |
 | **Idempotency**                  | Yes                                                                                |
+| **Pagination**                   | No                                                                                 |
+| **Internal/External**            | Internal                                                                           |
+| **Read/Write Heavy**             | Write Heavy                                                                        |
 
 ### CMS-API-10 Delete Message Feedback
 
@@ -175,6 +205,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                                                                                      |
 | **Number of request per second** |                                                                                                  |
 | **Idempotency**                  | Yes                                                                                              |
+| **Pagination**                   | No                                                                                               |
+| **Internal/External**            | Internal                                                                                         |
+| **Read/Write Heavy**             | Write Heavy                                                                                      |
 
 
 ## Background JOB

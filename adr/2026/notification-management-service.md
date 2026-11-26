@@ -32,6 +32,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                    |
 | **Number of request per second** | 1                              |
 | **Idempotency**                  | Yes                            |
+| **Pagination**                   | No                             |
+| **Internal/External**            | Internal                       |
+| **Read/Write Heavy**             | Read Heavy                     |
 
 ### NMS-API-01 Send Email Notification
 
@@ -46,3 +49,6 @@
 | **Synchronous/Asynchronous**     | Synchronous                        |
 | **Number of request per second** |                                    |
 | **Idempotency**                  | No                                 |
+| **Pagination**                   | No                                 |
+| **Internal/External**            | Internal                           |
+| **Read/Write Heavy**             | Write Heavy                        |

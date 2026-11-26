@@ -32,6 +32,9 @@
 | **Synchronous/Asynchronous**     | Synchronous            |
 | **Number of request per second** | 1                      |
 | **Idempotency**                  | Yes                    |
+| **Pagination**                   | No                     |
+| **Internal/External**            | External               |
+| **Read/Write Heavy**             | Read Heavy             |
 
 ### UMS-API-01 Register User
 
@@ -46,6 +49,9 @@
 | **Synchronous/Asynchronous**     | Synchronous              |
 | **Number of request per second** |                          |
 | **Idempotency**                  | No                       |
+| **Pagination**                   | No                       |
+| **Internal/External**            | External                 |
+| **Read/Write Heavy**             | Write Heavy              |
 
 ### UMS-API-02 Activate User
 
@@ -60,6 +66,9 @@
 | **Synchronous/Asynchronous**     | Synchronous              |
 | **Number of request per second** |                          |
 | **Idempotency**                  | No                       |
+| **Pagination**                   | No                       |
+| **Internal/External**            | External                 |
+| **Read/Write Heavy**             | Write Heavy              |
 
 ### UMS-API-03 Login
 
@@ -74,6 +83,9 @@
 | **Synchronous/Asynchronous**     | Synchronous           |
 | **Number of request per second** |                       |
 | **Idempotency**                  | No                    |
+| **Pagination**                   | No                    |
+| **Internal/External**            | External              |
+| **Read/Write Heavy**             | Read Heavy            |
 
 ### UMS-API-04 Logout
 
@@ -89,6 +101,9 @@
 | **Number of request per second** |                                                                                                                                   |
 | **Idempotency**                  | No                                                                                                                                |
 | **Comment**                      | Same endpoint handles multiple sessions; invalidates all active sessions or a specific session token depending on request payload |
+| **Pagination**                   | No                                                                                                                                |
+| **Internal/External**            | External                                                                                                                          |
+| **Read/Write Heavy**             | Write Heavy                                                                                                                       |
 
 ### UMS-API-05 Password Reset
 
@@ -103,6 +118,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                    |
 | **Number of request per second** |                                |
 | **Idempotency**                  | No                             |
+| **Pagination**                   | No                             |
+| **Internal/External**            | External                       |
+| **Read/Write Heavy**             | Write Heavy                    |
 
 ### UMS-API-06 Update Profile
 
@@ -117,6 +135,9 @@
 | **Synchronous/Asynchronous**     | Synchronous                    |
 | **Number of request per second** |                                |
 | **Idempotency**                  | Yes                            |
+| **Pagination**                   | No                             |
+| **Internal/External**            | External                       |
+| **Read/Write Heavy**             | Write Heavy                    |
 
 ### UMS-API-07 Export User Data
 
@@ -132,6 +153,9 @@
 | **Number of request per second** |                                                                                                                                                                                                                                                   |
 | **Idempotency**                  | Yes                                                                                                                                                                                                                                               |
 | **Comment**                      | Initiates an async export job. Once complete, the user is notified (in-app or email) with a download link to a point-in-time ZIP archive. Archive filename includes datetime to ensure uniqueness (e.g., `export-{userId}-{YYYYMMDD-HHmmss}.zip`) |
+| **Pagination**                   | No                                                                                                                                                                                                                                                |
+| **Internal/External**            | External                                                                                                                                                                                                                                          |
+| **Read/Write Heavy**             | Read Heavy                                                                                                                                                                                                                                        |
 
 ### UMS-API-08 Delete Account
 
@@ -147,4 +171,7 @@
 | **Number of request per second** |                                                                                                                                     |
 | **Idempotency**                  | Yes                                                                                                                                 |
 | **Comment**                      | Initiates an async account deletion job. Once complete, the user is notified (in-app or email) that their account has been deleted. |
+| **Pagination**                   | No                                                                                                                                  |
+| **Internal/External**            | External                                                                                                                            |
+| **Read/Write Heavy**             | Write Heavy                                                                                                                         |
 

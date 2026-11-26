@@ -33,6 +33,9 @@
 | **Number of request per second** | 1                             |
 | **Idempotency**                  | Yes                           |
 | **Public/Private Endpoint**      | Private                       |
+| **Pagination**                   | No                            |
+| **Internal/External**            | Internal                      |
+| **Read/Write Heavy**             | Read Heavy                    |
 
 ### SMS-API-01 List Subscriptions
 
@@ -48,6 +51,9 @@
 | **Number of request per second** |                                      |
 | **Idempotency**                  | Yes                                  |
 | **Public/Private Endpoint**      | Public                               |
+| **Pagination**                   | Yes                                  |
+| **Internal/External**            | External                             |
+| **Read/Write Heavy**             | Read Heavy                           |
 
 ### SMS-API-02 Create/Purchase Subscriptions
 
@@ -63,6 +69,9 @@
 | **Number of request per second** |                                                                            |
 | **Idempotency**                  | Yes (can't purchase same subscription twice and pay twice for same period) |
 | **Public/Private Endpoint**      | Public                                                                     |
+| **Pagination**                   | No                                                                         |
+| **Internal/External**            | External                                                                   |
+| **Read/Write Heavy**             | Write Heavy                                                                |
 
 ### SMS-API-03 Upgrade/Downgrade/Cancel Subscriptions
 
@@ -78,6 +87,9 @@
 | **Number of request per second** |                                                      |
 | **Idempotency**                  | Yes                                                  |
 | **Public/Private Endpoint**      | Public                                               |
+| **Pagination**                   | No                                                   |
+| **Internal/External**            | External                                             |
+| **Read/Write Heavy**             | Write Heavy                                          |
 
 ## Background JOB
 
