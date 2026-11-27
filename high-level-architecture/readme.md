@@ -2,22 +2,17 @@
 
 **Application:** NAFU (Natural AI for You)  
 **Tagline:** Your AI. Your way.  
-**Description:** NAFU is a personalized AI assistant platform that enables individuals and organizations to create, configure, manage and interact with intelligent AI assistants.
+**Description:** NAFU is a personalized AI assistant platform that enables individuals to create, configure, manage and interact with intelligent AI assistants.
 
 ## Table of Contents
 
 - [Architecture Style](#architecture-style)
+- [Layered Architecture](#layered-architecture)
+- [High Level Architecture](#high-level-architecture)
 - [Services](#services)
 - [External Services](#external-services)
 - [Tech Stack](#tech-stack)
 - [Guidelines](#guidelines)
-
----
-
-**Architecture Diagram:** https://app.eraser.io/workspace/gwO7bLXXGTMgMmZGNdXs
-
-
-![High Level Architecture](./docs/layered_high_level_architecture_diagram.png)
 
 ---
 
@@ -31,25 +26,34 @@
 
 ---
 
+## Layered Architecture
+
+**Architecture Diagram:** ![Layered Architecture](./docs/Layered_HLAD.png)
+
+---
+
+## High Level Architecture
+
+**Architecture Diagram:** ![High Level Architecture](./docs/High_Level_Architecture_Diagram.png)
+
+---
+
 ## Services
 
-| Service                                       | Responsibility                                                                                          |
-|-----------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| User Management Service                       | User registration, login, logout, password reset, profile, account deletion and data export             |
-| Notification Management Service               | Email and in-app notifications for account events and async operation status                            |
-| Subscription & Entitlement Service            | Manage subscription plans opted by the user, payments etc                                               |
-| AI Orchestrator Service                       | Handle user queries, coordinate model calls, tool execution and response streaming                      |
-| AI Model gateway Service                      | Responsible for managing AI model integrations and exposing a common API to the orchestrator service    |
-| Metering Service                              | Enforce subscription-based quotas, usage limits and abuse-prevention controls                           |
-| Response Formatting and Presentation Service  | Generate and render responses across supported modalities (text, image, audio, video)                   |
-| Conversation Management Service               | Store and retrieve conversations, manage feedback, support export and retention policies                |
-| Knowledge Management Service                  | RAG pipeline — file and URL ingestion, chunking, indexing, retrieval and citations                      |
-| AI Integration Service                        | Manage MCP server registrations, agents, skills, credentials and tool execution                         |
-| Organization and Workspace Management Service | Organization provisioning, member invitations, role assignment and deprovisioning, workspace management |
-| Memory Management Service                     | Store and manage permitted user preferences and contextual memory per workspace policy                  |
-| AI Assistant Management Service               | Create, configure, publish, share and delete AI assistants                                              |
-| AI Guardrail Service                          | Ensure AI assistants operate within defined ethical and safety guidelines                               |
-| Audit Service                                 | Capture user actions and system events for auditing purposes                                            |
+| Service               | Responsibility                                                                                          |
+|-----------------------|---------------------------------------------------------------------------------------------------------|
+| Identity Service      | User registration, login, logout, password reset, profile, account deletion and data export             |
+| Notification Service  | Email and in-app notifications for account events and async operation status                            |
+| Subscription Service  | Manage subscription plans opted by the user, payments etc                                               |
+| Orchestration Service | Handle user queries, coordinate model calls, tool execution and response streaming                      |
+| Usage Service         | Usage tracking and quota management                                                                     |
+| Conversation Service  | Store and retrieve conversations, manage feedback, support export and retention policies                |
+| Knowledge Service     | RAG pipeline — file and URL ingestion, chunking, indexing, retrieval and citations                      |
+| Assistant Service     | Organization provisioning, member invitations, role assignment and deprovisioning, workspace management |
+| Memory Service        | Store and manage permitted user preferences and contextual memory per workspace policy                  |
+| Asset Service         | File and Media management                                                                               |
+| Audit Service         | User activity and audit trails                                                                          |
+
 
 ---
 
@@ -65,13 +69,13 @@
 | SQL Database                                | ACID-guaranteed storage for users, conversations, assistants, permissions and audit records  |
 | NoSQL Database                              | Unstructured or flexible-schema data such as messages and media metadata                     |
 | Vector Database                             | Semantic search index for knowledge-base retrieval (RAG)                                     |
-| Distributed Messaging Service               | Async processing for ingestion pipelines, notifications and tool execution events            |
+| Message Broker                              | Async processing for ingestion pipelines, notifications and tool execution events            |
 | Blob Storage                                | Store uploaded files and generated images, audio and video                                   |
 | Elasticsearch database                      | Full-text search across conversations and knowledge bases                                    |
 | Kibana / Log Aggregation                    | Centralized application log storage and debugging                                            |
-| Configuration Management Service            | Externalized environment-specific application configuration                                  |
-| Secret Management Service                   | Secure storage and rotation of API keys and integration credentials                          |
-| LLM Provider                                | Large Language Model provider                                                                |
+| Configuration Service                       | Externalized environment-specific application configuration                                  |
+| Secret Service                              | Secure storage and rotation of API keys and integration credentials                          |
+| AI Model Provider                           | Large Language Model provider                                                                |
 
 ---
 
@@ -82,7 +86,6 @@
 | Docker     | Container image creation            |
 | Kubernetes | Container orchestration and scaling |
 | Java 28+   | Backend services                    |
-| Python     | ML/AI pipeline and backend services |
 | ReactJS    | Frontend web application            |
 
 ---

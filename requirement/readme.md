@@ -1,3 +1,3 @@
 # Requirements
 
-- [Initial Product Requirement](./2026/requirement-0.md)
+- [Initial Product Requirement](./2026/mvp-requirement.md)
