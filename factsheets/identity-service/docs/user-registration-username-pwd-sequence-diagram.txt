@@ -1,0 +1,38 @@
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend
+    participant ID as Identity Service
+    participant DB as Identity DB
+    participant AS as Authorization Server
+    participant NS as Notification Service
+
+    User->>FE: Enter email and password
+    FE->>ID: Submit registration details
+
+    ID->>ID: Validate details
+    ID->>ID: Generate User UUID
+    ID->>DB: Create user (PENDING_REGISTRATION)
+    DB-->>ID: User record created
+
+    ID->>AS: Provision user account
+    AS-->>ID: Return external subject ID
+
+    ID->>ID: Generate email verification OTP
+    ID->>NS: Send OTP email
+    NS-->>User: Deliver OTP email
+
+    User->>FE: Submit OTP
+    FE->>ID: Verify OTP
+    ID->>ID: Validate OTP
+
+    ID->>ID: Activate user email
+    ID->>AS: Assign USER role
+    AS-->>ID: Role assigned
+
+    ID->>DB: Update user status to ACTIVE
+    DB-->>ID: User activated
+
+    ID-->>FE: Registration successful
+    FE-->>User: Display registration success

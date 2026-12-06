@@ -1,0 +1,44 @@
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend
+    participant ID as Identity Service
+    participant AS as Authorization Server
+    participant SP as Social Identity Provider
+    participant DB as Identity DB
+
+    User->>FE: Select social identity provider
+    FE->>ID: Initiate social registration
+
+    ID->>AS: Initiate federated authentication
+    AS-->>ID: Return authorization URL
+    ID-->>FE: Return authorization URL
+
+    FE->>SP: Redirect to authorization URL
+    User->>SP: Authenticate and grant permissions
+    SP->>AS: Return authentication response
+
+    AS->>AS: Validate social identity
+    AS->>AS: Process federated login
+    AS-->>FE: Redirect with authorization code
+
+    FE->>ID: Submit authorization code
+    ID->>AS: Exchange authorization code
+    AS-->>ID: Return identity claims and subject ID
+
+    ID->>DB: Check whether user exists
+
+    alt New User
+        ID->>ID: Generate User UUID
+        ID->>DB: Create user (ACTIVE)
+        ID->>DB: Link external subject ID
+        ID->>AS: Assign USER role
+        AS-->>ID: Role assigned
+    else Existing User
+        ID->>DB: Retrieve existing user
+        DB-->>ID: Return user record
+    end
+
+    ID-->>FE: Authentication successful
+    FE->>User: Redirect to home page

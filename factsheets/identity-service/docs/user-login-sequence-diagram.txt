@@ -1,0 +1,55 @@
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant FE as Frontend
+    participant ID as Identity Service
+    participant AS as Authorization Server
+    participant SP as Social Identity Provider
+    participant NS as Notification Service
+    participant DB as Identity DB
+
+    User->>FE: Open login page
+
+    alt Email and Password Login
+        User->>FE: Enter email and password
+        FE->>ID: Submit credentials
+        ID->>AS: Authenticate using email and password
+        AS->>AS: Validate credentials
+        AS-->>ID: Return authentication result
+
+    else Social Identity Provider Login
+        User->>FE: Select social identity provider
+        FE->>ID: Initiate social login
+        ID->>AS: Initiate federated authentication
+        AS-->>ID: Return authorization URL
+        ID-->>FE: Return authorization URL
+        FE->>SP: Redirect to authorization URL
+        User->>SP: Authenticate and grant permissions
+        SP->>AS: Return authentication response
+        AS->>AS: Validate social identity
+        AS-->>FE: Redirect with authorization code
+        FE->>ID: Submit authorization code
+        ID->>AS: Exchange authorization code
+        AS-->>ID: Return identity claims and tokens
+
+    else Email OTP Login
+        User->>FE: Enter email address
+        FE->>ID: Request login OTP
+        ID->>DB: Check user account
+        DB-->>ID: Return user record
+        ID->>ID: Generate OTP
+        ID->>NS: Request OTP email delivery
+        NS-->>User: Send OTP email
+        ID-->>FE: OTP sent
+        User->>FE: Submit OTP
+        FE->>ID: Verify OTP
+        ID->>ID: Validate OTP
+        ID->>AS: Authenticate user
+        AS-->>ID: Return authentication result
+    end
+
+    ID->>DB: Retrieve user details
+    DB-->>ID: Return user record
+    ID-->>FE: Authentication successful
+    FE->>User: Redirect to Application Home Page
