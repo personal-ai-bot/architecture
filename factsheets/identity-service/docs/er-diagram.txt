@@ -1,0 +1,83 @@
+
+
+// 1. User
+Table users {
+  id uuid [primary key]
+  email varchar [not null, unique]
+  account_status varchar [not null]
+  email_verified_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+// 2. User Authentication Identity
+Table user_auth_identity {
+  id uuid [primary key]
+  user_id uuid [not null]
+  provider varchar [not null]
+  provider_subject_id varchar [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+
+  indexes {
+    (provider, provider_subject_id) [unique]
+  }
+}
+
+// 3. OTP
+Table otp {
+  id uuid [primary key]
+  user_id uuid [not null]
+  purpose varchar [not null, note: 'EMAIL_VERIFICATION, PASSWORD_RESET']
+  otp_hash varchar [not null]
+  otp_expiry timestamp [not null]
+  attempt_count integer [not null, default: 0]
+  status varchar [not null, note: 'PENDING, VERIFIED, EXPIRED, INVALIDATED']
+  verified_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+// 4. User Profile
+Table user_profile {
+  user_id uuid [primary key]
+  first_name varchar
+  last_name varchar
+  display_name varchar
+  profile_picture varchar
+  preferred_language varchar
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+// 5. Device
+Table device {
+  id uuid [primary key]
+  user_id uuid [not null]
+  name varchar
+  type varchar
+  platform varchar
+  browser varchar
+  ip varchar
+  last_seen timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+// 6. Outbox Events
+Table outbox_events {
+  id uuid [primary key]
+  event_type varchar [not null]
+  payload text [not null, note: 'Notification event payload']
+  retry_count integer [not null, default: 0]
+  status varchar [not null, note: 'PENDING, PUBLISHED, FAILED']
+  published_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+// Relationships
+Ref: users.id < user_auth_identity.user_id
+Ref: users.id < otp.user_id
+Ref: users.id - user_profile.user_id
+Ref: users.id < device.user_id

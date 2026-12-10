@@ -2,7 +2,23 @@
 
 ## Table of Contents
 
+- [Non-Functional Requirements](#non-functional-requirements)
 - [API Guidelines](#api-guidelines)
+
+## Non-Functional Requirements
+
+| ID | Category                                            | Description                                                                     |
+|----|-----------------------------------------------------|---------------------------------------------------------------------------------|
+| 01 | Security                                            | All communication must use HTTPS/TLS                                            |
+| 02 | Availability                                        | Target 99.9% service availability.                                              |
+| 03 | Performance                                         | API response time: P95 under 500 ms, excluding external service execution time. |
+| 04 | Scalability                                         | Support horizontal scaling of application component instances.                  |
+| 05 | Reliability                                         | Retry transient failures without affecting the operations.                      |
+| 06 | Observability                                       | Maintain structured logs, metrics and distributed traces.                       |
+| 07 | Auditability                                        | Record important access and modification events for auditing purposes.          |
+| 08 | Maintainability                                     | Support independent deployment and configuration of the application components. |
+| 09 | Disaster recovery – RTO (Recovery Time Objective)   | 1 hour, Maximum acceptable time to restore the service after a disaster.        |
+| 10 | Disaster recovery – RPO (Recovery Point Objective)  | 15 min, Maximum acceptable amount of data loss, measured in time.               |
 
 ## API Guidelines
 
