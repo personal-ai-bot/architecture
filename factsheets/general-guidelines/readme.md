@@ -3,6 +3,7 @@
 ## Table of Contents
 
 - [Non-Functional Requirements](#non-functional-requirements)
+- [Security Guidelines](#security-guidelines)
 - [API Guidelines](#api-guidelines)
 
 ## Non-Functional Requirements
@@ -19,6 +20,18 @@
 | 08 | Maintainability                                     | Support independent deployment and configuration of the application components. |
 | 09 | Disaster recovery – RTO (Recovery Time Objective)   | 1 hour, Maximum acceptable time to restore the service after a disaster.        |
 | 10 | Disaster recovery – RPO (Recovery Point Objective)  | 15 min, Maximum acceptable amount of data loss, measured in time.               |
+
+## Security Guidelines
+
+- All communication must use HTTPS/TLS to ensure data confidentiality and integrity.
+- Data at rest must be encrypted using industry-standard encryption algorithms.
+- The principle of least privilege must be applied to all access controls.
+- All sensitive information, such as passwords and API keys, must be stored securely and not hard-coded in the source code.
+- All user input must be validated and sanitized to prevent injection attacks.
+- All APIs must implement proper authentication and authorization mechanisms, such as OAuth 2.0 or JWT.
+- Regular security audits and vulnerability assessments must be conducted to identify and mitigate potential security risks.
+- All third-party libraries and dependencies must be kept up to date to avoid known vulnerabilities.
+
 
 ## API Guidelines
 

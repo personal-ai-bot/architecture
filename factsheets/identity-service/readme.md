@@ -10,32 +10,35 @@
 - [Technology and architecture decisions](#technology-and-architecture-decisions)
 - [Detailed Design](#detailed-design)
   - [Database Design](#database-design)
+    - [Chosen Database](#chosen-database)
     - [Entity Relationship Diagram](#entity-relationship-diagram)
     - [Database Schema](#database-schema)
   - [API Specifications](#api-specifications)
     - [Health Check Endpoint API](#health-check-endpoint-api)
     - [User Registration API](#user-registration-api)
-    - [Verify OTP API](#verify-otp-api)
+    - [Verify Email Using OTP API](#verify-email-using-otp-api)
+    - [Resend Verification OTP API](#resend-verification-otp-api)
     - [User Login API](#user-login-api)
+    - [User Login Confirmation API](#user-login-confirmation-api)
+    - [Refresh Access Token API](#refresh-access-token-api)
     - [User Logout API](#user-logout-api)
     - [Update Profile Details API](#update-profile-details-api)
     - [Read Profile Details API](#read-profile-details-api)
-    - [Export User Data API](#export-user-data-api)
+    - [List Active Sessions API](#list-active-sessions-api)
+    - [Revoke Active Session API](#revoke-active-session-api)
+    - [Revoke all Sessions API](#revoke-all-sessions-api)
     - [Delete User Account API](#delete-user-account-api)
+  - [Scheduled Jobs](#scheduled-jobs)
   - [Sequence Diagrams](#sequence-diagrams)
-    - [User Registration](#user-registration)
-    - [User Login](#user-login)
-    - [User Logout](#user-logout)
-    - [Password Reset](#password-reset)
-    - [Profile Management](#profile-management)
-    - [Account Deletion](#account-deletion)
-  - [Security Architecture](#security-architecture)
-  - [Error Handling and Logging](#error-handling-and-logging)
+    - [User Registration and Email Verification](#user-registration-and-email-verification)
+    - [User Login and Session Management](#user-login-and-session-management)
+    - [User Logout and Session Revocation](#user-logout-and-session-revocation)
+    - [User Profile Management](#user-profile-management)
+    - [Token Refresh Flow](#token-refresh-flow)
+    - [Delete User Account Flow](#delete-user-account-flow)
 - [Dependencies](#dependencies)
     - [Application Services](#application-services)
     - [Infrastructure Service](#infrastructure-service)
-- [Security](#security)
-- [Non Functional Requirements](#non-functional-requirements)
 
 ---
 
@@ -121,6 +124,30 @@
 ## Detailed Design
 
 ### Database Design
+
+#### Chosen Database
+
+| Attribute                             | Requirement                   |
+|---------------------------------------|-------------------------------|
+| **ACID**                              | Yes                           |
+| **CAP**                               | Consistency over Availability |
+| **Structured / Unstructured**         | Structured                    |
+| **Read Heavy / Write Heavy**          | Write Heavy                   |
+| **High Availability**                 | Yes                           |
+| **Multi-AZ support**                  | Required                      |
+| **Read Replicas**                     | Required                      |
+| **Automated backups**                 | Required                      |
+| **Point in time recovery**            | Required                      |
+| **Encryption at rest and in transit** | Required                      |
+| **Multi-region disaster recovery**    | Required                      |
+
+- Based on the characteristics and requirements of the Identity Service, a relational database is recommended for storing user, profile, device and authentication identity data.
+
+- A relational database provides ACID transaction support, strong consistency, structured data management, referential integrity and unique constraints. These capabilities are particularly important for registration, email verification and the Transactional Outbox Pattern.
+
+- It is also suitable for the service's write-oriented workload, where multiple related records may need to be created or updated atomically.
+
+- We can go with Amazon RDS for PostgreSQL for identity service Database.
 
 #### Entity Relationship Diagram
 
@@ -214,60 +241,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ### API Specifications
 
-### Sequence Diagrams
-
-### Security Architecture
-
-### Error Handling and Logging
----
-
-## Use cases
-
-### User Registration
-
-- Users should be able to register using their email address and password.
-- First, we need to verify if the email address is valid and not already in use.
-- If already in use, the user should be informed and prompted to log in instead.
-- If the email address is valid and not in use, the user should be prompted to create a password or use a one-time password (OTP) sent to their email address for verification.
-- Once the user has successfully created a password or verified the OTP, their account should be activated, and they should be able to see the home page.
-- The user should receive a confirmation email upon successful registration.
-- The User should be able to register using external identity providers such as Google, Microsoft and LinkedIn.
-
-### User Login
-
-- Users should be able to log in securely using their registered email address and password.
-- Users should be able to log in using external identity providers such as Google, Microsoft and LinkedIn.
-- Users should be able to log in using a one-time password (OTP) sent to their email address.
-
-### User Logout
-
-- Users should be able to log out securely from the system, terminating their session and invalidating any active tokens.
-
-### Password Reset
-
-- Users should be able to reset forgotten passwords through a secure password-reset process.
-- Users should receive a password reset link or OTP via email to initiate the password reset process.
-- Once the user has successfully reset their password, they should be able to log in with the new password.
-
-### Profile Management
-
-- Users should be able to manage their profile information, including name, profile picture and preferred language.
-- Users should be able to update their profile information securely.
-- Users should be able to view their profile information and make changes as needed.
-
-### Account Deletion
-
-- Users should be able to delete their accounts, which will remove all personal data associated with the account from the system.
-- Users should receive a confirmation email upon successful account deletion.
-
-### Data Export
-
-- Users should be able to export their personal data in a zip file (e.g., JSON, CSV) for their records or to transfer to another service.
-- Users should receive a confirmation email upon successful data export with a link to download the exported data.
-
-## API Endpoints
-
-### Health Check Endpoint API
+#### Health Check Endpoint API
 
 | Attribute                        | Value                               | 
 |----------------------------------|-------------------------------------|
@@ -294,67 +268,117 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 }
 ```
 
+#### User Registration API
 
-### User Registration API
-
-| Attribute                        | Value                             | 
-|----------------------------------|-----------------------------------|
-| **Protocol**                     | HTTP                              |  
-| **Method**                       | POST                              |  
-| **Endpoint**                     | `/identity/api/v1/registration`   |
-| **Authentication**               | No                                |
-| **Authorization**                | No                                |
-| **Caching**                      | No                                |
-| **Audit**                        | Yes                               |
-| **Synchronous/Asynchronous**     | ASynchronous                      |
-| **Number of request per second** |                                   |
-| **Idempotency**                  | Yes                               |
-| **Pagination**                   | NA                                |
-| **Internal/External**            | External                          |
-| **Read/Write Heavy**             | Write Heavy                       |
-
-**Request Payload**:
-
-```json
-{
-  "email": "<email_address>",
-  "password": "<password>",
-  "type": "<type>" // type can be PASSWORD or OTP
-}
-```
-
-**Response Payload**: NA
-
-### Verify Email (Verify OTP) API
-
-| Attribute                        | Value                                                                                           | 
-|----------------------------------|-------------------------------------------------------------------------------------------------|
-| **Protocol**                     | HTTP                                                                                            |  
-| **Method**                       | POST                                                                                            |  
-| **Endpoint**                     | `/identity/api/v1/registration/confirmation` and `/identity/api/v1/password/reset/confirmation` |
-| **Authentication**               | No                                                                                              |
-| **Authorization**                | No                                                                                              |
-| **Caching**                      | No                                                                                              |
-| **Audit**                        | Yes                                                                                             |
-| **Synchronous/Asynchronous**     | Synchronous                                                                                     |
-| **Number of request per second** |                                                                                                 |
-| **Idempotency**                  | No                                                                                              |
-| **Pagination**                   | NA                                                                                              |
-| **Internal/External**            | External                                                                                        |
-| **Read/Write Heavy**             | Write Heavy                                                                                     |
+| Attribute                        | Value                            | 
+|----------------------------------|----------------------------------|
+| **Protocol**                     | HTTP                             |  
+| **Method**                       | POST                             |  
+| **Endpoint**                     | `/identity/api/v1/registrations` |
+| **Authentication**               | No                               |
+| **Authorization**                | No                               |
+| **Caching**                      | No                               |
+| **Audit**                        | Yes                              |
+| **Synchronous/Asynchronous**     | Synchronous                      |
+| **Number of request per second** |                                  |
+| **Idempotency**                  | Yes                              |
+| **Pagination**                   | NA                               |
+| **Internal/External**            | External                         |
+| **Read/Write Heavy**             | Write Heavy                      |
 
 **Request Payload**:
 
 ```json
 {
-  "email": "<email_address>",
-  "otp": "<otp>"
+  "email": "user@example.com",
+  "password": "examplePassword@123"
+}
+```
+
+**Response Payload**: 
+
+```json
+{
+  "requestId": "547ac10b-58cc-4372-a567-0e02b2c3d479",
+  "message": "Registration initiated. Please verify your email address.",
+  "status": "PENDING_VERIFICATION"
+}
+```
+
+
+#### Verify Email Using OTP API
+
+| Attribute                        | Value                                    | 
+|----------------------------------|------------------------------------------|
+| **Protocol**                     | HTTP                                     |  
+| **Method**                       | POST                                     |  
+| **Endpoint**                     | `/identity/api/v1/email-verifications`   |
+| **Authentication**               | No                                       |
+| **Authorization**                | No                                       |
+| **Caching**                      | No                                       |
+| **Audit**                        | Yes                                      |
+| **Synchronous/Asynchronous**     | Synchronous                              |
+| **Number of request per second** |                                          |
+| **Idempotency**                  | No                                       |
+| **Pagination**                   | NA                                       |
+| **Internal/External**            | External                                 |
+| **Read/Write Heavy**             | Write Heavy                              |
+
+**Request Payload**:
+
+```json
+{
+  "email": "user@example.com",
+  "otp": "12345"
+}
+```
+
+**Response Payload**: 
+
+```json
+{
+  "userId": "547ac10b-58cc-4372-a567-0e02b2c3d479",
+  "email": "user@example.com",
+  "emailVerified" : true,
+  "status": "ACTIVE",
+  "tokens": {
+    "accessToken": "<access-token>",
+    "refreshToken": "<refresh-token>",
+    "tokenType": "Bearer",
+    "expiresIn": 3600
+  }
+}
+```
+
+#### Resend Verification OTP API
+
+| Attribute                        | Value                                          | 
+|----------------------------------|------------------------------------------------|
+| **Protocol**                     | HTTP                                           |  
+| **Method**                       | POST                                           |  
+| **Endpoint**                     | `/identity/api/v1/email-verifications/resend`  |
+| **Authentication**               | No                                             |
+| **Authorization**                | No                                             |
+| **Caching**                      | No                                             |
+| **Audit**                        | Yes                                            |
+| **Synchronous/Asynchronous**     | Synchronous                                    |
+| **Number of request per second** |                                                |
+| **Idempotency**                  | No                                             |
+| **Pagination**                   | NA                                             |
+| **Internal/External**            | External                                       |
+| **Read/Write Heavy**             | Write Heavy                                    |
+
+**Request Payload**:
+
+```json
+{
+  "email": "<email_address>"
 }
 ```
 
 **Response Payload**: NA
 
-### User Login API
+#### User Login API
 
 | Attribute                        | Value                      | 
 |----------------------------------|----------------------------|
@@ -376,16 +400,121 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ```json
 {
-  "email": "<email_address>",
-  "type": "<type>", // type can be PASSWORD or OTP
-  "password": "<password>",
-  "otp": "<otp>"
+  "authenticationMethod": "PASSWORD/EMAIL_OTP",
+  "email": "user@example.com",
+  "password": "SecurePassword@123" // optional if using EMAIL_OTP
 }
 ```
 
-**Response Payload**: NA
+**Response Payload**: 
 
-### User Logout API
+- Response — Password login successful (200 OK)
+
+```json
+{
+  "authenticationStatus": "AUTHENTICATED",
+  "tokens": {
+    "accessToken": "<access-token>",
+    "refreshToken": "<refresh-token>",
+    "tokenType": "Bearer",
+    "expiresIn": 3600
+  }
+}
+```
+
+- Response — OTP challenge initiated (200 OK)
+
+```json
+{
+  "authenticationStatus": "OTP_VERIFICATION_REQUIRED",
+  "challengeId": "<challenge-session>",
+  "challengeType": "EMAIL_OTP",
+  "message": "OTP sent to your registered email address."
+}
+```
+
+
+#### User Login Confirmation API
+
+| Attribute                        | Value                                 | 
+|----------------------------------|---------------------------------------|
+| **Protocol**                     | HTTP                                  |  
+| **Method**                       | POST                                  |  
+| **Endpoint**                     | `/identity/api/v1/login/confirmation` |
+| **Authentication**               | No                                    |
+| **Authorization**                | No                                    |
+| **Caching**                      | No                                    |
+| **Audit**                        | Yes                                   |
+| **Synchronous/Asynchronous**     | Synchronous                           |
+| **Number of request per second** |                                       |
+| **Idempotency**                  | No                                    |
+| **Pagination**                   | NA                                    |
+| **Internal/External**            | External                              |
+| **Read/Write Heavy**             | Write Heavy                           |
+
+**Request Payload**:
+
+```json
+{
+  "challengeId": "<challenge-session>",
+  "challengeType": "EMAIL_OTP",
+  "email": "user@example.com",
+  "otp": "123456"
+}
+```
+
+**Response Payload**: 
+
+```json
+{
+  "authenticationStatus": "AUTHENTICATED",
+  "tokens": {
+    "accessToken": "<access-token>",
+    "refreshToken": "<refresh-token>",
+    "tokenType": "Bearer",
+    "expiresIn": 3600
+  }
+}
+```
+
+#### Refresh Access Token API
+
+| Attribute                        | Value                            | 
+|----------------------------------|----------------------------------|
+| **Protocol**                     | HTTP                             |  
+| **Method**                       | POST                             |  
+| **Endpoint**                     | `/identity/api/v1/token/refresh` |
+| **Authentication**               | No                               |
+| **Authorization**                | No                               |
+| **Caching**                      | No                               |
+| **Audit**                        | No                               |
+| **Synchronous/Asynchronous**     | Synchronous                      |
+| **Number of request per second** |                                  |
+| **Idempotency**                  | No                               |
+| **Pagination**                   | NA                               |
+| **Internal/External**            | External                         |
+| **Read/Write Heavy**             | Write Heavy                      |
+
+**Request Payload**: NA
+
+```json
+{
+  "refreshToken": "<refresh-token>"
+}
+```
+
+**Response Payload**:
+
+```json
+{
+  "accessToken": "<new-access-token>",
+  "refreshToken": "<new-refresh-token>",
+  "tokenType": "Bearer",
+  "expiresIn": 3600
+}
+```
+
+#### User Logout API
 
 | Attribute                        | Value                     | 
 |----------------------------------|---------------------------|
@@ -411,9 +540,15 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 }
 ```
 
-**Response Payload**: NA
+**Response Payload**: 
 
-### Update Profile Details API
+```json
+{
+  "message": "User logged out successfully."
+}
+```
+
+#### Update Profile Details API
 
 | Attribute                        | Value                       | 
 |----------------------------------|-----------------------------|
@@ -435,17 +570,31 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ```json
 {
-  "first_name": "<name>",
-  "last_name": "<name>",
-  "display_name": "<name>",
-  "profile_picture": "<profilePicture>",
-  "preferred_language": "<preferredLanguage>"
+  "firstName": "John",
+  "lastName": "Doe",
+  "displayName": "John Doe",
+  "profilePicture": "https://example.com/profile.jpg",
+  "preferredLanguage": "en"
 }
 ```
 
-**Response Payload**: NA
+**Response Payload**: 
 
-### Read Profile Details API
+```json
+{
+  "userId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "email": "user@example.com",
+  "firstName": "John",
+  "lastName": "Doe",
+  "displayName": "John Doe",
+  "profilePicture": "https://example.com/profile.jpg",
+  "preferredLanguage": "en",
+  "createdAt": "2026-12-12T09:30:00Z",
+  "updatedAt": "2026-12-12T09:30:00Z"
+}
+```
+
+#### Read Profile Details API
 
 | Attribute                        | Value                      | 
 |----------------------------------|----------------------------|
@@ -469,15 +618,112 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ```json
 {
-  "first_name": "<name>",
-  "last_name": "<name>",
-  "display_name": "<name>",
-  "profile_picture": "<profilePicture>",
-  "preferred_language": "<preferredLanguage>"
+  "userId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "email": "user@example.com",
+  "firstName": "John",
+  "lastName": "Doe",
+  "displayName": "John Doe",
+  "profilePicture": "https://example.com/profile.jpg",
+  "preferredLanguage": "en",
+  "createdAt": "2026-12-12T09:30:00Z",
+  "updatedAt": "2026-12-12T09:30:00Z"
 }
 ```
 
-### Delete User Account API
+#### List Active Sessions API
+
+| Attribute                        | Value                       | 
+|----------------------------------|-----------------------------|
+| **Protocol**                     | HTTP                        |  
+| **Method**                       | GET                         |  
+| **Endpoint**                     | `/identity/api/v1/sessions` |
+| **Authentication**               | Yes                         |
+| **Authorization**                | No                          |
+| **Caching**                      | No                          |
+| **Audit**                        | Yes                         |
+| **Synchronous/Asynchronous**     | Synchronous                 |
+| **Number of request per second** |                             |
+| **Idempotency**                  | Yes                         |
+| **Pagination**                   | NA                          |
+| **Internal/External**            | External                    |
+| **Read/Write Heavy**             | Read Heavy                  |
+
+**Request Payload**: NA
+
+**Response Payload**: 
+
+```json
+{
+  "sessions": [
+    {
+      "sessionId": "device-123",
+      "deviceName": "MacBook Pro",
+      "platform": "macOS",
+      "browser": "Chrome",
+      "lastActiveAt": "2026-12-12T09:30:00Z",
+      "isCurrentSession": true
+    }
+  ]
+}
+```
+
+#### Revoke Active Session API
+
+| Attribute                        | Value                                   | 
+|----------------------------------|-----------------------------------------|
+| **Protocol**                     | HTTP                                    |  
+| **Method**                       | DELETE                                  |  
+| **Endpoint**                     | `/identity/api/v1/sessions/{sessionId}` |
+| **Authentication**               | Yes                                     |
+| **Authorization**                | No                                      |
+| **Caching**                      | No                                      |
+| **Audit**                        | Yes                                     |
+| **Synchronous/Asynchronous**     | Synchronous                             |
+| **Number of request per second** |                                         |
+| **Idempotency**                  | Yes                                     |
+| **Pagination**                   | NA                                      |
+| **Internal/External**            | External                                |
+| **Read/Write Heavy**             | Read Heavy                              |
+
+**Request Payload**: NA
+
+**Response Payload**: 
+
+```json
+{
+  "message": "Session revoked successfully."
+}
+```
+
+#### Revoke all Sessions API
+
+| Attribute                        | Value                       | 
+|----------------------------------|-----------------------------|
+| **Protocol**                     | HTTP                        |  
+| **Method**                       | DELETE                      |  
+| **Endpoint**                     | `/identity/api/v1/sessions` |
+| **Authentication**               | Yes                         |
+| **Authorization**                | No                          |
+| **Caching**                      | No                          |
+| **Audit**                        | Yes                         |
+| **Synchronous/Asynchronous**     | Synchronous                 |
+| **Number of request per second** |                             |
+| **Idempotency**                  | Yes                         |
+| **Pagination**                   | NA                          |
+| **Internal/External**            | External                    |
+| **Read/Write Heavy**             | Read Heavy                  |
+
+**Request Payload**: NA
+
+**Response Payload**:
+
+```json
+{
+  "message": "All sessions revoked successfully."
+}
+```
+
+#### Delete User Account API
 
 | Attribute                        | Value                      | 
 |----------------------------------|----------------------------|
@@ -497,21 +743,74 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 **Request Payload**: NA
 
-**Response Payload**: NA
+**Response Payload**: 
+
+```json
+{
+  "requestId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "status": "DELETION_INITIATED",
+  "message": "Account deletion request accepted."
+}
+```
+
+### Scheduled Jobs
+
+#### IDS-BG-01 Expired OTP cleanup
+
+| Attribute                    | Value                                          | 
+|------------------------------|------------------------------------------------|
+| **Description**              | Delete expired or old OTP records              |  
+| **Interval**                 | Daily once                                     |
+| **Leader election required** | Yes                                            |
+
+#### IDS-BG-02 Old outbox cleanup
+
+| Attribute                        | Value                                                               | 
+|----------------------------------|---------------------------------------------------------------------|
+| **Description**                  | Delete/archive successfully published events after retention period |  
+| **Interval**                     | Daily once                                                          |
+| **Leader election required**     | Yes                                                                 |
 
 
-### Decide Database
+#### IDS-BG-03 Incomplete registration cleanup
 
-| Attribute                     | Description                   |
-|-------------------------------|-------------------------------|
-| **ACID**                      | No                            |
-| **CAP**                       | Consistency over Availability |
-| **Structured / Unstructured** | Structured                    |
-| **Read Heavy / Write Heavy**  | Write Heavy                   |
+| Attribute                        | Value                                                                   | 
+|----------------------------------|-------------------------------------------------------------------------|
+| **Description**                  | Identify registrations that remain unverified beyond the allowed period |  
+| **Interval**                     | Daily once                                                              |
+| **Leader election required**     | Yes                                                                     |
 
-- Based on the characteristics of the Identity Service, a relational database is recommended for storing user and device data. 
-- A relational database provides strong consistency guarantees, supports structured data, and is well-suited for write-heavy workloads.
 
+#### IDS-BG-04 Account deletion retry
+
+| Attribute                        | Value                                       | 
+|----------------------------------|---------------------------------------------|
+| **Description**                  | Retry incomplete account deletion workflows |  
+| **Interval**                     | 1 hour                                      |
+| **Leader election required**     | Yes                                         |
+
+
+#### IDS-BG-04 Outbox failed event retry
+
+| Attribute                        | Value                                                                          | 
+|----------------------------------|--------------------------------------------------------------------------------|
+| **Description**                  | Retry publishing pending outbox events or events that failed during publishing |  
+| **Interval**                     | every 1 minutes                                                                |
+| **Leader election required**     | Yes                                                                            |
+
+### Sequence Diagrams
+
+#### User Registration and Email Verification
+
+#### User Login and Session Management
+
+#### User Logout and Session Revocation
+
+#### User Profile Management
+
+#### Token Refresh Flow
+
+#### Delete User Account Flow
 
 ## Dependencies
 
@@ -520,7 +819,6 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | Attribute            | Description                              |
 |----------------------|------------------------------------------|
 | Notification Service | For sending email notifications to users |
-| Asset Service        | For profile picture upload               |
 
 ### Infrastructure Service
 
@@ -532,31 +830,3 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | Email Service         | For sending email notifications          |
 | Authorization Service | For managing user, permissions and roles |
 
-
-## Security
-
-
-How would token refresh be hanlded ? API gateway ?
-### Operations
-
-- Query by user email
-- Query by user email and status
-- 
-
-### IDS-BG-01 Remove Expired OTP from DB
-
-| Attribute                    | Value                                          | 
-|------------------------------|------------------------------------------------|
-| **Description**              | Remove the expired OTP from the DB             |  
-| **Interval**                 | Once every 5 minutes                           |
-| **Comment**                  | Update the expired OTP and expiry time to NULL |
-| **Leader election required** | Yes                                            |
-
-### IDS-BG-02 Republish Unsent Email Notifications
-
-| Attribute                        | Value                                        | 
-|----------------------------------|----------------------------------------------|
-| **Description**                  | Republish unsent email notifications         |  
-| **Interval**                     | Once every 1 minutes                         |
-| **Comment**                      | Publishes the unsent email and update the DB |
-| **Leader election required**     | Yes                                          |
