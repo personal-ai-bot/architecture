@@ -31,9 +31,8 @@
   - [Scheduled Jobs](#scheduled-jobs)
   - [Sequence Diagrams](#sequence-diagrams)
     - [User Registration and Email Verification](#user-registration-and-email-verification)
-    - [User Login and Session Management](#user-login-and-session-management)
-    - [User Logout and Session Revocation](#user-logout-and-session-revocation)
-    - [User Profile Management](#user-profile-management)
+    - [User Login](#user-login)
+    - [User Logout](#user-logout)
     - [Token Refresh Flow](#token-refresh-flow)
     - [Delete User Account Flow](#delete-user-account-flow)
 - [Dependencies](#dependencies)
@@ -479,21 +478,21 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Refresh Access Token API
 
-| Attribute                        | Value                            | 
-|----------------------------------|----------------------------------|
-| **Protocol**                     | HTTP                             |  
-| **Method**                       | POST                             |  
-| **Endpoint**                     | `/identity/api/v1/token/refresh` |
-| **Authentication**               | No                               |
-| **Authorization**                | No                               |
-| **Caching**                      | No                               |
-| **Audit**                        | No                               |
-| **Synchronous/Asynchronous**     | Synchronous                      |
-| **Number of request per second** |                                  |
-| **Idempotency**                  | No                               |
-| **Pagination**                   | NA                               |
-| **Internal/External**            | External                         |
-| **Read/Write Heavy**             | Write Heavy                      |
+| Attribute                        | Value                       | 
+|----------------------------------|-----------------------------|
+| **Protocol**                     | HTTP                        |  
+| **Method**                       | POST                        |  
+| **Endpoint**                     | `/iam/api/v1/token/refresh` |
+| **Authentication**               | No                          |
+| **Authorization**                | No                          |
+| **Caching**                      | No                          |
+| **Audit**                        | No                          |
+| **Synchronous/Asynchronous**     | Synchronous                 |
+| **Number of request per second** |                             |
+| **Idempotency**                  | No                          |
+| **Pagination**                   | NA                          |
+| **Internal/External**            | External                    |
+| **Read/Write Heavy**             | Write Heavy                 |
 
 **Request Payload**: NA
 
@@ -513,6 +512,8 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
   "expiresIn": 3600
 }
 ```
+
+**Note**: The endpoint is not exposed in identity service, it's an endpoint exposed in gateway service to redirect the request to IAM service for token refresh. The identity service will not handle the refresh token directly.
 
 #### User Logout API
 
@@ -802,15 +803,261 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### User Registration and Email Verification
 
-#### User Login and Session Management
+![User Registration and Email Verification](./docs/user-registration.svg)
 
-#### User Logout and Session Revocation
+##### 1. Initial Registration Flow
 
-#### User Profile Management
+1. User opens the registration page.
+2. User enters their email and password and clicks the **Register** button.
+3. Web Application sends a `POST /registrations` request to the Identity Service.
+4. Identity Service validates the registration details.
+5. Identity Service checks whether the email is already registered.
+6. Identity Service calls the IAM Service to create the user in an unconfirmed state.
+7. IAM Service creates the user and returns the user details.
+8. Identity Service starts a database transaction in PostgreSQL:
+  - Creates the internal user record with `PENDING_VERIFICATION` status.
+  - Generates an OTP, stores its hash and expiry details.
+  - Creates an outbox event for the registration OTP notification.
+9. Identity Service commits the transaction.
+10. Identity Service returns `202 Accepted` to the Web Application.
+11. Web Application displays the OTP verification screen to the user.
+
+##### 2. Registration OTP Notification Flow
+
+1. The internal Outbox Publisher, running within the Identity Service, periodically polls PostgreSQL for pending OTP outbox events.
+2. Identity Service retrieves the pending registration OTP notification event.
+3. Identity Service publishes the event to the Message Broker.
+4. After successful broker acknowledgement, Identity Service marks the outbox event as published.
+5. Notification Service consumes the event from the Message Broker.
+6. Notification Service sends the registration OTP email to the user.
+
+##### 3. OTP Resend Flow
+
+1. User clicks the **Resend OTP** button on the OTP verification screen.
+2. Web Application sends a `POST /email-verifications/resend` request to the Identity Service.
+3. Identity Service checks whether the registration is still in `PENDING_VERIFICATION` status.
+4. Identity Service validates the OTP resend cooldown and rate limits.
+5. Identity Service generates a new OTP and its hash.
+6. Identity Service starts a database transaction in PostgreSQL:
+  - Invalidates the previously generated pending OTP.
+  - Stores the new OTP hash, expiry and attempt count.
+  - Creates a new outbox event for the OTP resend notification.
+7. Identity Service commits the transaction.
+8. Identity Service returns `202 Accepted` to the Web Application.
+9. Web Application displays a resend confirmation message.
+10. The internal Outbox Publisher periodically polls PostgreSQL for pending OTP outbox events.
+11. Identity Service retrieves the OTP resend notification event.
+12. Identity Service publishes the event to the Message Broker.
+13. After successful broker acknowledgement, Identity Service marks the outbox event as published.
+14. Notification Service consumes the event.
+15. Notification Service sends the new OTP email to the user.
+
+##### 4. OTP Verification Flow
+
+1. User enters the OTP received through email.
+2. Web Application sends a `POST /email-verifications` request containing the email and OTP to the Identity Service.
+3. Identity Service validates the OTP against the stored hash and checks its expiry and attempt count.
+
+###### 4.1 Valid OTP
+
+4. Identity Service confirms that the OTP is valid.
+5. Identity Service calls the IAM Service to confirm the previously created user.
+6. IAM Service confirms the user and returns the confirmation result.
+7. Identity Service updates the following records in PostgreSQL:
+  - Marks the OTP as `VERIFIED`.
+  - Updates the user's account status to `ACTIVE`.
+  - Sets the email verification timestamp.
+8. Identity Service calls the IAM Service to authenticate the user.
+9. IAM Service authenticates the user and returns the authentication tokens.
+10. Identity Service returns the user details and tokens to the Web Application.
+11. Web Application navigates the user to the home page.
+
+###### 4.2 Invalid OTP
+
+4. Identity Service determines that the OTP is invalid or expired.
+5. Identity Service returns a verification failure response to the Web Application.
+6. Web Application displays an appropriate error message to the user.
+
+##### 5. Important Considerations
+
+- Only one pending OTP should be valid for a registration at any given time.
+- Resending an OTP must invalidate the previously generated OTP.
+- OTP expiry, maximum verification attempts, resend cooldown and rate limits must be enforced.
+- OTP values must never be stored in plain text or included in application logs.
+- Outbox events should be marked as published only after successful broker acknowledgement.
+- Notification Service should handle duplicate events idempotently because the Outbox Publisher may publish an event more than once.
+- Failed message publishing and email delivery should be handled through retries and a Dead Letter Queue (DLQ).
+- IAM Service and PostgreSQL do not participate in a single ACID transaction. The registration workflow must account for partial failures, such as IAM user creation succeeding while the local database transaction fails.
+
+##### 6. IAM Service Responsibility
+
+In this architecture, IAM Service is an external identity and authorization provider responsible for:
+
+- User credential management.
+- User authentication.
+- User confirmation and account status management.
+- Authentication challenge handling, where applicable.
+- Access token, ID token and refresh token issuance.
+- Token refresh and revocation.
+
+#### User Login
+
+![User Login Flow](./docs/user-login.svg)
+
+##### 1. Password-based login
+1. User opens the login page.
+2. User enters email and password and selects the Password login method.
+3. Web Application sends POST /login with authenticationMethod = PASSWORD, email and password.
+4. Identity Service validates the request.
+5. Identity Service forwards the authentication request to the IAM Service.
+6. IAM Service validates the credentials.
+7. If credentials are valid, IAM Service authenticates the user and generates authentication tokens.
+8. IAM Service returns the tokens to the Identity Service.
+9. Identity Service maps the IAM user identifier to the internal user UUID.
+10. Identity Service returns user details and tokens to the Web Application.
+11. Web Application securely stores the tokens and navigates the user to the home page.
+12. If credentials are invalid, Identity Service returns an authentication failure response.
+    
+##### 2. Email OTP-based login
+1. User selects the Email OTP login method and enters their email.
+2. Web Application sends POST /login with authenticationMethod = EMAIL_OTP and email.
+3. Identity Service validates the request and checks the user's eligibility to log in.
+4. Identity Service generates a secure OTP.
+5. Identity Service starts a PostgreSQL transaction:
+  - Stores the OTP hash, expiry and attempt count.
+  - Creates an outbox event for the login OTP notification.
+6. Identity Service commits the transaction.
+7. Identity Service returns 202 Accepted to the Web Application.
+8. Web Application displays the OTP verification screen.
+9. The internal Outbox Publisher publishes the OTP notification event to the Message Broker.
+10. Notification Service consumes the event and sends the OTP email.
+11. User enters the OTP.
+12. Web Application sends POST /login/confirmation with email and OTP.
+13. Identity Service validates the OTP, expiry and attempt count.
+14. If valid, Identity Service marks the OTP as verified.
+15. Identity Service invokes the IAM authentication mechanism to authenticate the user and obtain tokens.
+16. IAM Service returns authentication tokens.
+17. Identity Service maps the IAM user identifier to the internal user UUID.
+18. Identity Service returns user details and tokens to the Web Application.
+19. Web Application securely stores the tokens and navigates the user to the home page.
+20. If the OTP is invalid or expired, Identity Service returns an authentication failure response.
+
+#### User Logout
+
+![User Logout Flow](./docs/user-logout.svg)
+
+##### **1. Logout from Current Session**
+
+1. User clicks the **Logout** button in the Web Application.
+2. Web Application sends a `POST /identity/api/v1/logout` request with `scope = CURRENT_SESSION` to the Identity Service.
+3. Identity Service validates the access token and identifies the authenticated user.
+4. Identity Service requests the IAM Service to revoke the current session.
+5. IAM Service revokes the current session and returns the result.
+6. Identity Service deletes the corresponding device record from PostgreSQL, if one exists.
+7. Identity Service returns a successful response to the Web Application.
+8. Web Application clears the locally stored access and refresh tokens.
+9. Web Application redirects the user to the login page.
+
+##### **2. Logout from All Sessions**
+
+1. User selects **Logout from all devices** in the Web Application.
+2. Web Application sends a `POST /identity/api/v1/logout` request with `scope = ALL_SESSIONS` to the Identity Service.
+3. Identity Service validates the access token and identifies the authenticated user.
+4. Identity Service requests the IAM Service to revoke all active sessions belonging to the authenticated user.
+5. IAM Service revokes all active sessions and returns the result.
+6. Identity Service deletes all corresponding device records for the user from PostgreSQL, if maintained.
+7. Identity Service returns a successful response to the Web Application.
+8. Web Application clears the locally stored access and refresh tokens.
+9. Web Application redirects the user to the login page.
+
+##### **Important considerations**
+
+- IAM Service owns session and token revocation.
+- Identity Service must not independently revoke IAM tokens.
+- The authenticated user's identity must be derived from the validated access token.
+- Device records are metadata, not the source of truth for active sessions.
+- Delete device records only after successful IAM revocation.
+- If local device-record deletion fails after successful revocation, handle it through retry or reconciliation.
+- Already-issued access tokens might remain valid until expiry, depending on the IAM provider's revocation and token-validation mechanisms.
 
 #### Token Refresh Flow
 
+![Token Refresh Flow](./docs/refresh-token.svg)
+
+1. Web Application detects that the access token has expired or is about to expire.
+
+2. Web Application sends a token refresh request to the API Gateway using the refresh token.
+
+3. API Gateway forwards the request to the IAM token endpoint.
+
+4. IAM validates the refresh token.
+
+5. If the refresh token is valid:
+  - IAM generates a new access token.
+  - IAM generates a new refresh token if refresh token rotation is enabled.
+  - IAM returns the new tokens to API Gateway.
+  - API Gateway forwards the response to Web Application.
+  - Web Application securely updates the stored tokens.
+  - The user continues the existing application session.
+
+6. If the refresh token is invalid or expired:
+  - IAM returns an authentication error.
+  - API Gateway forwards the error to Web Application.
+  - Web Application clears the stored tokens.
+  - User is redirected to the login page.
+
+7. Identity Service is not involved in the token refresh flow.
+
+
 #### Delete User Account Flow
+
+![Delete User Account Flow](./docs/user-account-deletion.svg)
+
+1. User selects **Delete Account** in the Web Application.
+
+2. Web Application sends `DELETE /identity/api/v1/account` to Identity Service.
+
+3. Identity Service validates the access token and verifies that the account is eligible for deletion.
+
+4. Identity Service starts a database transaction:
+  - Changes the account status to `DELETION_PENDING`.
+  - Creates an account deletion request with a unique `deletionRequestId`.
+  - Creates an `ACCOUNT_DELETION_REQUESTED` event in the outbox.
+
+5. Identity Service commits the transaction and returns `202 Accepted` to the Web Application.
+
+6. Web Application informs the user that account deletion has been initiated.
+
+7. The internal Outbox Publisher publishes the `ACCOUNT_DELETION_REQUESTED` event to the Message Broker.
+
+8. Each application service that maintains user data consumes the deletion event and:
+  - Identifies the user's data using the user ID.
+  - Deletes or anonymizes the data it owns.
+  - Publishes a `USER_DATA_DELETION_COMPLETED` event after successful cleanup.
+  - Handles failures through retries.
+
+9. Identity Service consumes the cleanup completion events and updates the corresponding service cleanup statuses using the `deletionRequestId`.
+
+10. Identity Service periodically checks whether all mandatory service cleanup tasks have completed. Failed or pending tasks are retried.
+
+11. Once all application services confirm successful cleanup, Identity Service requests IAM to revoke all active sessions and delete the user account.
+
+12. IAM deletes the user account and confirms successful deletion.
+
+13. Identity Service deletes or anonymizes the remaining local user data, including profile, authentication identity, OTP and device records.
+
+14. Identity Service marks the account deletion request as `COMPLETED` and the user account as `DELETED`.
+
+15. The deletion workflow is considered complete.
+
+## Important Considerations
+
+- Until deletion is completed, the account remains `DELETION_PENDING` and the user must not be allowed to access the application.
+- Failed cleanup operations must remain retryable without repeating already completed operations.
+- Each service must handle duplicate deletion events idempotently.
+- Each service is responsible for cleaning up only the data it owns.
+- Data subject to legal or regulatory retention requirements must be handled according to the applicable retention policy.
+
 
 ## Dependencies
 
@@ -822,11 +1069,11 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ### Infrastructure Service
 
-| Attribute             | Description                              |
-|-----------------------|------------------------------------------|
-| Secret Service        | For central secret management            |
-| Configuration Service | For central configuration management     |
-| SQL Database          | For storing user and device data         |
-| Email Service         | For sending email notifications          |
-| Authorization Service | For managing user, permissions and roles |
+| Attribute                              | Description                              |
+|----------------------------------------|------------------------------------------|
+| Secret Service                         | For central secret management            |
+| Configuration Service                  | For central configuration management     |
+| SQL Database                           | For storing user and device data         |
+| Email Service                          | For sending email notifications          |
+| Identity and Access Management Service | For managing user, permissions and roles |
 

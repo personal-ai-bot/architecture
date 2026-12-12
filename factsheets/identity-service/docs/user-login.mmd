@@ -1,0 +1,65 @@
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Identity as Identity Service
+    participant DB as PostgreSQL
+    participant Broker as Message Broker
+    participant Notification as Notification Service
+    participant IAM as Identity and Access Management
+
+    User->>Client: Enter email and select login method
+    Client->>Identity: POST /login
+
+    alt PASSWORD authentication
+        Identity->>Identity: Validate request
+        Identity->>IAM: Authenticate using email and password
+        IAM->>IAM: Validate credentials
+
+        alt Credentials valid
+            IAM-->>Identity: Authentication successful + tokens
+            Identity->>Identity: Map IAM user ID to internal user UUID
+            Identity-->>Client: Return user details and tokens
+            Client-->>User: Navigate to home
+        else Credentials invalid
+            IAM-->>Identity: Authentication failure
+            Identity-->>Client: Return authentication error
+            Client-->>User: Display error
+        end
+
+    else EMAIL_OTP authentication
+        Identity->>Identity: Validate request and user eligibility
+        Identity->>Identity: Generate OTP
+        Identity->>DB: Transaction: store OTP hash and outbox event
+        DB-->>Identity: Commit successful
+        Identity-->>Client: 202 Accepted
+        Client-->>User: Display OTP verification screen
+
+        Note over Identity,DB: Internal Outbox Publisher periodically polls pending events
+        Identity->>DB: Fetch pending OTP outbox events
+        DB-->>Identity: Login OTP notification event
+        Identity->>Broker: Publish OTP event
+        Identity->>DB: Mark event as published
+        Broker->>Notification: Deliver event
+        Notification->>User: Send login OTP email
+
+        User->>Client: Submit OTP
+        Client->>Identity: POST /login/confirmation
+        Identity->>DB: Validate OTP, expiry and attempts
+
+        alt OTP valid
+            DB-->>Identity: OTP valid
+            Identity->>DB: Mark OTP as verified
+            DB-->>Identity: Update successful
+            Identity->>IAM: Authenticate user using supported OTP authentication mechanism
+            IAM-->>Identity: Authentication successful + tokens
+            Identity->>Identity: Map IAM user ID to internal user UUID
+            Identity-->>Client: Return user details and tokens
+            Client-->>User: Navigate to home
+        else OTP invalid or expired
+            DB-->>Identity: OTP invalid or expired
+            Identity-->>Client: Return authentication failure
+            Client-->>User: Display error
+        end
+    end
