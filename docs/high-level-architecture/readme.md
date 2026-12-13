@@ -1,8 +1,8 @@
-# NAFU – High Level Architecture
+# Personal AI Assistant – High Level Architecture
 
-**Application:** NAFU (Natural AI for You)  
+**Application:** Personal AI Assistant (Natural AI for You)  
 **Tagline:** Your AI. Your way.  
-**Description:** NAFU is a personalized AI assistant platform that enables individuals to create, configure, manage and interact with intelligent AI assistants.
+**Description:** Personal AI Assistant is a personalized AI assistant platform that enables individuals to create, configure, manage and interact with intelligent AI assistants.
 
 ## Table of Contents
 

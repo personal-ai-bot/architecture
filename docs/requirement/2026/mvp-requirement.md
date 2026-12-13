@@ -1,4 +1,4 @@
-# NAFU – Product Requirements Document
+# Personal AI Assistant – Product Requirements Document
 
 ## Table of Contents
 
@@ -36,21 +36,20 @@
 
 ## 1. Product Overview
 
-| Attribute         | Description                        |
-|-------------------|------------------------------------|
-| Application Name  | NAFU                               |
-| Full Form         | Natural AI for You                 |
-| Tagline           | Your AI. Your way.                 |
-| Application Type  | Personalized AI Assistant Platform |
-| Target Audience   | Individuals and Organizations      |
+| Attribute         | Description                           |
+|-------------------|---------------------------------------|
+| Application Name  | Personal AI Assistant                 |
+| Tagline           | Your AI. Your way.                    |
+| Application Type  | Personalized AI Assistant Platform    |
+| Target Audience   | Individuals and Organizations         |
 
 ### 1.1 Application Description
 
-NAFU is a personalized AI assistant platform that enables individuals to create, configure, manage and interact with intelligent AI assistants.
+Personal AI Assistant is a personalized AI assistant platform that enables individuals to create, configure, manage and interact with intelligent AI assistants.
 
 The platform leverages AI technologies to provide personalized and interactive experiences. Users can interact with assistants through natural language, provide custom knowledge, select AI models, customize assistant behavior and extend capabilities through external tools, MCP integrations, agents and skills.
 
-NAFU aims to go beyond answering user queries. Assistants should be able to understand context, retrieve relevant information, remember permitted preferences and perform authorized tasks through secure integrations.
+Personal AI Assistant aims to go beyond answering user queries. Assistants should be able to understand context, retrieve relevant information, remember permitted preferences and perform authorized tasks through secure integrations.
 
 ### 1.2 Product Objectives
 
@@ -416,7 +415,7 @@ These metrics will help determine application capacity, database sizing, queue t
 
 # 5. Proposed MVP Scope
 
-The complete vision of NAFU is broad. Implementing every capability in the first release would create unnecessary complexity and delay validation of the core product.
+The complete vision of Personal AI Assistant is broad. Implementing every capability in the first release would create unnecessary complexity and delay validation of the core product.
 
 The following is a proposed MVP scope, subject to product approval.
 
@@ -462,15 +461,15 @@ The following is a proposed MVP scope, subject to product approval.
 
 The following decisions need to be finalized before the requirements can be considered architecture-ready.
 
-| ID    | Area                    | Decision Required                                                                                                                                | Status                                                                                          |
-|-------|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| PD-01 | Workspace Model         | Every user receives a default workspace and can create multiple workspaces. The creator owns the workspace. Workspace sharing is not supported.  | User gets a default workspace and can create multiple workspace in same personal account of org |
-| PD-02 | AI Provider Credentials | Will NAFU manage provider credentials centrally, support Bring Your Own Key (BYOK), or support both?                                             | Provider credentials centrally                                                                  |
-| PD-03 | Knowledge Access        | Should knowledge permissions be inherited from the workspace, or should individual documents support separate permissions?                       | Inherit from workspace                                                                          |
-| PD-04 | Tool Execution          | Which operations require explicit user approval before execution?                                                                                | Payments, Before external file changes etc                                                      |
-| PD-05 | Data Retention          | What are the retention periods for conversations, files, generated media, logs and backups?                                                      | 180 days                                                                                        |
-| PD-06 | Deployment Geography    | Which regions and data-residency requirements must be supported?                                                                                 | India                                                                                           |
-| PD-07 | Scale                   | What are the expected MAU, DAU, concurrent sessions and peak AI request rates?                                                                   | MAU (Monthly active users = 1,00,000), DAU (Daily active Users = 10,000)                        |
+| ID    | Area                    | Decision Required                                                                                                                               | Status                                                                                          |
+|-------|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| PD-01 | Workspace Model         | Every user receives a default workspace and can create multiple workspaces. The creator owns the workspace. Workspace sharing is not supported. | User gets a default workspace and can create multiple workspace in same personal account of org |
+| PD-02 | AI Provider Credentials | Will Personal AI Assistant manage provider credentials centrally, support Bring Your Own Key (BYOK), or support both?                           | Provider credentials centrally                                                                  |
+| PD-03 | Knowledge Access        | Should knowledge permissions be inherited from the workspace, or should individual documents support separate permissions?                      | Inherit from workspace                                                                          |
+| PD-04 | Tool Execution          | Which operations require explicit user approval before execution?                                                                               | Payments, Before external file changes etc                                                      |
+| PD-05 | Data Retention          | What are the retention periods for conversations, files, generated media, logs and backups?                                                     | 180 days                                                                                        |
+| PD-06 | Deployment Geography    | Which regions and data-residency requirements must be supported?                                                                                | India                                                                                           |
+| PD-07 | Scale                   | What are the expected MAU, DAU, concurrent sessions and peak AI request rates?                                                                  | MAU (Monthly active users = 1,00,000), DAU (Daily active Users = 10,000)                        |
 
 ---
 

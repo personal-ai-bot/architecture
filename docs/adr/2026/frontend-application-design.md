@@ -1,4 +1,4 @@
-## NAFU Front end Application Design
+## Personal AI Assistant Front end Application Design
 
 - Application should have a Registration and Login page for users to create an account and login to the application.
 - Application should have a Forgot Password page to allow users to reset their password.

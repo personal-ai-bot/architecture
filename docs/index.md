@@ -1,8 +1,8 @@
-# NAFU
+# Personal AI Assistant
 
-- Application Name: NAFU (Natural AI for You)
+- Application Name: Personal AI Assistant
 - Application Tag line: Your AI. Your way.
-- Application Description: NAFU is a cutting-edge Enterprise AI application designed to provide personalized AI assistant experiences.
+- Application Description: Personal AI Assistant is a cutting-edge AI application designed to provide personalized AI assistant experiences.
 
 ## Requirements
 
@@ -19,5 +19,5 @@
 ## References
 
 - [GitHub Repository](https://github.com/personal-ai-bot/architecture)
-- [Sequence Diagrams](https://mermaid.ai/app/projects/132781de-b071-4534-b565-7b4562a0d389/diagrams/4099befe-2a13-48aa-9970-80f28018da0d/edit)
+- [Sequence Diagrams](https://mermaid.ai/)
 - [Entity Relationship Diagrams](https://dbdiagram.io/)

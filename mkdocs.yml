@@ -1,5 +1,5 @@
 site_name: Personal AI Assistant
-site_description: NAFU (Natural AI for You) - architecture, ADRs and service factsheets
+site_description: Personal AI Assistant - architecture, ADR's and service factsheets
 site_url: https://personal-ai-bot.github.io/architecture
 repo_url: https://github.com/personal-ai-bot/architecture
 repo_name: personal-ai-bot/architecture
@@ -18,7 +18,7 @@ theme:
     - navigation.instant        # SPA-style page loads
     - navigation.instant.progress
     - navigation.tracking       # URL follows the active heading
-    - navigation.tabs           # top-level sections as tabs
+#    - navigation.tabs           # top-level sections as tabs
     - navigation.sections
     - navigation.indexes        # readme.md/index.md becomes the section page
     - navigation.top            # back-to-top button
