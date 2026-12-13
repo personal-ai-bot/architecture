@@ -1,83 +1,112 @@
 
 
 // 1. User
-Table users {
-  id uuid [primary key]
-  email varchar [not null, unique]
-  account_status varchar [not null]
-  email_verified_at timestamp
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
+Table USERS {
+  ID uuid [primary key]
+  EMAIL varchar [not null, unique]
+  ACCOUNT_STATUS varchar [not null]
+  EMAIL_VERIFIED_AT timestamp
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
 }
 
 // 2. User Authentication Identity
-Table user_auth_identity {
-  id uuid [primary key]
-  user_id uuid [not null]
-  provider varchar [not null]
-  provider_subject_id varchar [not null]
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
+Table USER_AUTH_IDENTITY {
+  ID uuid [primary key]
+  USER_ID uuid [not null]
+  PROVIDER varchar [not null]
+  PROVIDER_SUBJECT_ID varchar [not null]
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
 
   indexes {
-    (provider, provider_subject_id) [unique]
+    (PROVIDER, PROVIDER_SUBJECT_ID) [unique]
   }
 }
 
 // 3. OTP
-Table otp {
-  id uuid [primary key]
-  user_id uuid [not null]
-  purpose varchar [not null, note: 'EMAIL_VERIFICATION, PASSWORD_RESET']
-  otp_hash varchar [not null]
-  otp_expiry timestamp [not null]
-  attempt_count integer [not null, default: 0]
-  status varchar [not null, note: 'PENDING, VERIFIED, EXPIRED, INVALIDATED']
-  verified_at timestamp
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
+Table OTP {
+  ID uuid [primary key]
+  USER_ID uuid [not null]
+  PURPOSE varchar [not null, note: 'EMAIL_VERIFICATION, PASSWORD_RESET']
+  OTP_HASH varchar [not null]
+  OTP_EXPIRY timestamp [not null]
+  ATTEMPT_COUNT integer [not null, default: 0]
+  STATUS varchar [not null, note: 'PENDING, VERIFIED, EXPIRED, INVALIDATED']
+  VERIFIED_AT timestamp
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
 }
 
 // 4. User Profile
-Table user_profile {
-  user_id uuid [primary key]
-  first_name varchar
-  last_name varchar
-  display_name varchar
-  profile_picture varchar
-  preferred_language varchar
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
+Table USER_PROFILE {
+  USER_ID uuid [primary key]
+  FIRST_NAME varchar
+  LAST_NAME varchar
+  DISPLAY_NAME varchar
+  PROFILE_PICTURE varchar
+  PREFERRED_LANGUAGE varchar
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
 }
 
 // 5. Device
-Table device {
-  id uuid [primary key]
-  user_id uuid [not null]
-  name varchar
-  type varchar
-  platform varchar
-  browser varchar
-  ip varchar
-  last_seen timestamp
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
+Table DEVICE {
+  ID uuid [primary key]
+  USER_ID uuid [not null]
+  NAME varchar
+  TYPE varchar
+  PLATFORM varchar
+  BROWSER varchar
+  IP varchar
+  LAST_SEEN timestamp
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
 }
 
 // 6. Outbox Events
-Table outbox_events {
-  id uuid [primary key]
-  event_type varchar [not null]
-  payload text [not null, note: 'Notification event payload']
-  retry_count integer [not null, default: 0]
-  status varchar [not null, note: 'PENDING, PUBLISHED, FAILED']
-  published_at timestamp
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
+Table OUTBOX_EVENTS {
+  ID uuid [primary key]
+  EVENT_TYPE varchar [not null]
+  PAYLOAD text [not null, note: 'Notification event payload']
+  RETRY_COUNT integer [not null, default: 0]
+  STATUS varchar [not null, note: 'PENDING, PUBLISHED, FAILED']
+  PUBLISHED_AT timestamp
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
 }
 
+Table ACCOUNT_DELETION_REQUESTS {
+  ID uuid [primary key]
+  USER_ID uuid [not null]
+  STATUS varchar [not null, note: 'PENDING, IN_PROGRESS, COMPLETED, FAILED']
+  REQUESTED_AT timestamp [not null]
+  COMPLETED_AT timestamp
+
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
+}
+
+Table ACCOUNT_DELETION_TASKS {
+  ID uuid [primary key]
+  DELETION_REQUEST_ID uuid [not null]
+  SERVICE_NAME varchar [not null, note: 'CONVERSATION_SERVICE, ASSET_SERVICE, MEMORY_SERVICE, ASSISTANT_SERVICE, KNOWLEDGE_SERVICE']
+  STATUS varchar [not null, note: 'PENDING, IN_PROGRESS, COMPLETED, FAILED']
+  RETRY_COUNT integer [not null, default: 0]
+
+  LAST_ATTEMPT_AT timestamp [not null]
+  COMPLETED_AT timestamp
+  ERROR_MESSAGE text
+
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
+}
+
+
 // Relationships
-Ref: users.id < user_auth_identity.user_id
-Ref: users.id < otp.user_id
-Ref: users.id - user_profile.user_id
-Ref: users.id < device.user_id
+Ref: USERS.ID < USER_AUTH_IDENTITY.USER_ID
+Ref: USERS.ID < OTP.USER_ID
+Ref: USERS.ID - USER_PROFILE.USER_ID
+Ref: USERS.ID < DEVICE.USER_ID
+Ref: USERS.ID - ACCOUNT_DELETION_REQUESTS.USER_ID
+Ref: ACCOUNT_DELETION_REQUESTS.ID - ACCOUNT_DELETION_TASKS.DELETION_REQUEST_ID

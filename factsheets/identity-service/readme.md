@@ -158,85 +158,233 @@ Below are the six tables with recommended sizes, assuming **PostgreSQL**.
 
 Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage size. UUID occupies 16 bytes and TIMESTAMP typically occupies 8 bytes.
 
-##### **1. users**
+##### **1. USERS**
 
 | Column            | Data Type | Size       | Constraint    | Description                                        |
 |-------------------|-----------|------------|---------------|----------------------------------------------------|
-| id                | UUID      | 16 bytes   | PK            | Unique internal user identifier                    |
-| email             | VARCHAR   | 254        | NOT NULL, UK  | User's email address                               |
-| account_status    | VARCHAR   | 30         | NOT NULL      | ACTIVE, PENDING_VERIFICATION, DEACTIVATED, DELETED |
-| email_verified_at | TIMESTAMP | 8 bytes    | Nullable      | Email verification timestamp                       |
-| created_at        | TIMESTAMP | 8 bytes    | NOT NULL      | Record creation timestamp                          |
-| updated_at        | TIMESTAMP | 8 bytes    | NOT NULL      | Last updated timestamp                             |
+| ID                | UUID      | 16 bytes   | PK            | Unique internal user identifier                    |
+| EMAIL             | VARCHAR   | 254        | NOT NULL, UK  | User's email address                               |
+| ACCOUNT_STATUS    | VARCHAR   | 30         | NOT NULL      | ACTIVE, PENDING_VERIFICATION, DEACTIVATED, DELETED |
+| EMAIL_VERIFIED_AT | TIMESTAMP | 8 bytes    | Nullable      | Email verification timestamp                       |
+| CREATED_AT        | TIMESTAMP | 8 bytes    | NOT NULL      | Record creation timestamp                          |
+| UPDATED_AT        | TIMESTAMP | 8 bytes    | NOT NULL      | Last updated timestamp                             |
 
-##### **2. user_auth_identity**
+**Constraints**
+
+| Constraint Name          | Constraint Type | Definition                                                                                                    |
+|--------------------------|-----------------|---------------------------------------------------------------------------------------------------------------|
+| PK_USERS                 | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                                                            |
+| UK_USERS_EMAIL           | UNIQUE          | `UNIQUE (EMAIL)`                                                                                              |
+| CHK_USERS_ACCOUNT_STATUS | CHECK           | `CHECK (ACCOUNT_STATUS IN ('ACTIVE', 'PENDING_VERIFICATION', 'DEACTIVATED', 'DELETED', 'DELETION_PENDING'))`  |
+
+**Additional Indexes**
+
+| Index Name                 | Definition                 | Purpose                                  |
+|----------------------------|----------------------------|------------------------------------------|
+| IDX_USERS_ACCOUNT_STATUS   | `INDEX (ACCOUNT_STATUS)`   | Retrieve users based on account status   |
+
+##### **2. USER_AUTH_IDENTITY**
 
 | Column              | Data Type | Size      | Constraint   | Description                                 |
 |---------------------|-----------|-----------|--------------|---------------------------------------------|
-| id                  | UUID      | 16 bytes  | PK           | Unique authentication identity identifier   |
-| user_id             | UUID      | 16 bytes  | FK, NOT NULL | Reference to users.id                       |
-| provider            | VARCHAR   | 50        | NOT NULL     | LOCAL, GOOGLE, MICROSOFT, etc.              |
-| provider_subject_id | VARCHAR   | 255       | NOT NULL     | Provider-specific user identifier           |
-| created_at          | TIMESTAMP | 8 bytes   | NOT NULL     | Record creation timestamp                   |
-| updated_at          | TIMESTAMP | 8 bytes   | NOT NULL     | Last updated timestamp                      |
+| ID                  | UUID      | 16 bytes  | PK           | Unique authentication identity identifier   |
+| USER_ID             | UUID      | 16 bytes  | FK, NOT NULL | Reference to USERS.ID                       |
+| PROVIDER            | VARCHAR   | 50        | NOT NULL     | LOCAL, GOOGLE, MICROSOFT, etc.              |
+| PROVIDER_SUBJECT_ID | VARCHAR   | 255       | NOT NULL     | Provider-specific user identifier           |
+| CREATED_AT          | TIMESTAMP | 8 bytes   | NOT NULL     | Record creation timestamp                   |
+| UPDATED_AT          | TIMESTAMP | 8 bytes   | NOT NULL     | Last updated timestamp                      |
 
-**Unique constraint:** `(provider, provider_subject_id)`
+**Constraints**
 
-##### **3. otp**
+| Constraint Name                        | Constraint Type | Definition                                                     |
+|----------------------------------------|-----------------|----------------------------------------------------------------|
+| PK_USER_AUTH_IDENTITY                  | PRIMARY KEY     | `PRIMARY KEY (ID)`                                             |
+| FK_USER_AUTH_IDENTITY_USER             | FOREIGN KEY     | `FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE` |
+| UK_USER_AUTH_IDENTITY_PROVIDER_SUBJECT | UNIQUE          | `UNIQUE (PROVIDER, PROVIDER_SUBJECT_ID)`                       |
+| CHK_USER_AUTH_IDENTITY_PROVIDER        | CHECK           | `CHECK (PROVIDER IN ('LOCAL', 'GOOGLE', 'MICROSOFT'))`         |
+
+**Additional Indexes**
+
+| Index Name                       | Definition         | Purpose                                                     |
+|----------------------------------|--------------------|-------------------------------------------------------------|
+| IDX_USER_AUTH_IDENTITY_USER_ID   | `INDEX (USER_ID)`  | Retrieve authentication identities associated with a user   |
+
+
+##### **3. OTP**
 
 | Column          | Data Type  | Size     | Constraint          | Description                             |
 |-----------------|------------|----------|---------------------|-----------------------------------------|
-| id              | UUID       | 16 bytes | PK                  | Unique OTP challenge identifier         |
-| user_id         | UUID       | 16 bytes | FK, NOT NULL        | Reference to users.id                   |
-| purpose         | VARCHAR    | 50       | NOT NULL            | EMAIL_VERIFICATION, PASSWORD_RESET      |
-| otp_hash        | VARCHAR    | 255      | NOT NULL            | Securely hashed OTP                     |
-| otp_expiry      | TIMESTAMP  | 8 bytes  | NOT NULL            | OTP expiration timestamp                |
-| attempt_count   | INTEGER    | 4 bytes  | NOT NULL, DEFAULT 0 | Failed verification attempts            |
-| status          | VARCHAR    | 20       | NOT NULL            | PENDING, VERIFIED, EXPIRED, INVALIDATED |
-| verified_at     | TIMESTAMP  | 8 bytes  | Nullable            | OTP verification timestamp              |
-| created_at      | TIMESTAMP  | 8 bytes  | NOT NULL            | Record creation timestamp               |
-| updated_at      | TIMESTAMP  | 8 bytes  | NOT NULL            | Last updated timestamp                  |
+| ID              | UUID       | 16 bytes | PK                  | Unique OTP challenge identifier         |
+| USER_ID         | UUID       | 16 bytes | FK, NOT NULL        | Reference to USERS.ID                   |
+| PURPOSE         | VARCHAR    | 50       | NOT NULL            | EMAIL_VERIFICATION, PASSWORD_RESET      |
+| OTP_HASH        | VARCHAR    | 255      | NOT NULL            | Securely hashed OTP                     |
+| OTP_EXPIRY      | TIMESTAMP  | 8 bytes  | NOT NULL            | OTP expiration timestamp                |
+| ATTEMPT_COUNT   | INTEGER    | 4 bytes  | NOT NULL, DEFAULT 0 | Failed verification attempts            |
+| STATUS          | VARCHAR    | 20       | NOT NULL            | PENDING, VERIFIED, EXPIRED, INVALIDATED |
+| VERIFIED_AT     | TIMESTAMP  | 8 bytes  | Nullable            | OTP verification timestamp              |
+| CREATED_AT      | TIMESTAMP  | 8 bytes  | NOT NULL            | Record creation timestamp               |
+| UPDATED_AT      | TIMESTAMP  | 8 bytes  | NOT NULL            | Last updated timestamp                  |
 
-##### **4. user_profile**
+**Constraints**
+
+| Constraint Name       | Constraint Type | Definition                                                                                                    |
+|-----------------------|-----------------|---------------------------------------------------------------------------------------------------------------|
+| PK_OTP                | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                                                            |
+| FK_OTP_USER           | FOREIGN KEY     | `FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE`                                                |
+| CHK_OTP_PURPOSE       | CHECK           | `CHECK (PURPOSE IN ('EMAIL_VERIFICATION', 'LOGIN'))`                                                          |
+| CHK_OTP_STATUS        | CHECK           | `CHECK (STATUS IN ('PENDING', 'VERIFIED', 'EXPIRED', 'INVALIDATED'))`                                         |
+| CHK_OTP_ATTEMPT_COUNT | CHECK           | `CHECK (ATTEMPT_COUNT >= 0)`                                                                                  |
+| CHK_OTP_VERIFIED_AT   | CHECK           | `CHECK ((STATUS = 'VERIFIED' AND VERIFIED_AT IS NOT NULL) OR (STATUS <> 'VERIFIED' AND VERIFIED_AT IS NULL))` |
+
+**Additional Indexes**
+
+| Index Name            | Definition                   | Purpose                                              |
+|-----------------------|------------------------------|------------------------------------------------------|
+| IDX_OTP_USER_PURPOSE  | `INDEX (USER_ID, PURPOSE)`   | Retrieve OTP records for a user and purpose          |
+| IDX_OTP_STATUS_EXPIRY | `INDEX (STATUS, OTP_EXPIRY)` | Identify expired and pending OTP records for cleanup |
+
+##### **4. USER_PROFILE**
 
 | Column              | Data Type | Size       | Constraint   | Description                         |
 |---------------------|-----------|------------|--------------|-------------------------------------|
-| user_id             | UUID      | 16 bytes   | PK, FK       | Reference to users.id               |
-| first_name          | VARCHAR   | 100        | Nullable     | User's first name                   |
-| last_name           | VARCHAR   | 100        | Nullable     | User's last name                    |
-| display_name        | VARCHAR   | 150        | Nullable     | User's display name                 |
-| profile_picture     | VARCHAR   | 2048       | Nullable     | Profile picture URL                 |
-| preferred_language  | VARCHAR   | 20         | Nullable     | Preferred language (e.g. en, en-US) |
-| created_at          | TIMESTAMP | 8 bytes    | NOT NULL     | Record creation timestamp           |
-| updated_at          | TIMESTAMP | 8 bytes    | NOT NULL     | Last updated timestamp              |
+| USER_ID             | UUID      | 16 bytes   | PK, FK       | Reference to USERS.ID               |
+| FIRST_NAME          | VARCHAR   | 100        | Nullable     | User's first name                   |
+| LAST_NAME           | VARCHAR   | 100        | Nullable     | User's last name                    |
+| DISPLAY_NAME        | VARCHAR   | 150        | Nullable     | User's display name                 |
+| PROFILE_PICTURE     | VARCHAR   | 2048       | Nullable     | Profile picture URL                 |
+| PREFERRED_LANGUAGE  | VARCHAR   | 20         | Nullable     | Preferred language (e.g. en, en-US) |
+| CREATED_AT          | TIMESTAMP | 8 bytes    | NOT NULL     | Record creation timestamp           |
+| UPDATED_AT          | TIMESTAMP | 8 bytes    | NOT NULL     | Last updated timestamp              |
 
-##### **5. device**
+**Constraints**
+
+| Constraint Name      | Constraint Type | Definition                                                     |
+|----------------------|-----------------|----------------------------------------------------------------|
+| PK_USER_PROFILE      | PRIMARY KEY     | `PRIMARY KEY (USER_ID)`                                        |
+| FK_USER_PROFILE_USER | FOREIGN KEY     | `FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE` |
+
+
+##### **5. DEVICE**
 
 | Column      | Data Type  | Size           | Constraint    | Description                   |
 |-------------|------------|----------------|---------------|-------------------------------|
-| id          | UUID       | 16 bytes       | PK            | Unique device identifier      |
-| user_id     | UUID       | 16 bytes       | FK, NOT NULL  | Reference to users.id         |
-| name        | VARCHAR    | 150            | Nullable      | Device name                   |
-| type        | VARCHAR    | 30             | Nullable      | MOBILE, DESKTOP, TABLET       |
-| platform    | VARCHAR    | 50             | Nullable      | Android, iOS, Windows, macOS  |
-| browser     | VARCHAR    | 100            | Nullable      | Browser information           |
-| ip          | INET       | 4 or 16 bytes  | Nullable      | IPv4 or IPv6 address          |
-| last_seen   | TIMESTAMP  | 8 bytes        | Nullable      | Last activity timestamp       |
-| created_at  | TIMESTAMP  | 8 bytes        | NOT NULL      | Record creation timestamp     |
-| updated_at  | TIMESTAMP  | 8 bytes        | NOT NULL      | Last updated timestamp        |
+| ID          | UUID       | 16 bytes       | PK            | Unique device identifier      |
+| USER_ID     | UUID       | 16 bytes       | FK, NOT NULL  | Reference to USERS.ID         |
+| NAME        | VARCHAR    | 150            | Nullable      | Device name                   |
+| TYPE        | VARCHAR    | 30             | Nullable      | MOBILE, DESKTOP, TABLET       |
+| PLATFORM    | VARCHAR    | 50             | Nullable      | Android, iOS, Windows, macOS  |
+| BROWSER     | VARCHAR    | 100            | Nullable      | Browser information           |
+| IP          | INET       | 4 or 16 bytes  | Nullable      | IPv4 or IPv6 address          |
+| LAST_SEEN   | TIMESTAMP  | 8 bytes        | Nullable      | Last activity timestamp       |
+| CREATED_AT  | TIMESTAMP  | 8 bytes        | NOT NULL      | Record creation timestamp     |
+| UPDATED_AT  | TIMESTAMP  | 8 bytes        | NOT NULL      | Last updated timestamp        |
 
-##### **6. outbox_events**
+**Constraints**
+
+| Constraint Name | Constraint Type | Definition                                                        |
+|-----------------|-----------------|-------------------------------------------------------------------|
+| PK_DEVICE       | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                |
+| FK_DEVICE_USER  | FOREIGN KEY     | `FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE`    |
+| CHK_DEVICE_TYPE | CHECK           | `CHECK (TYPE IS NULL OR TYPE IN ('MOBILE', 'DESKTOP', 'TABLET'))` |
+
+**Additional Indexes**
+
+| Index Name           | Definition          | Purpose                                          |
+|----------------------|---------------------|--------------------------------------------------|
+| IDX_DEVICE_USER_ID   | `INDEX (USER_ID)`   | Retrieve device records associated with a user   |
+
+##### **6. OUTBOX_EVENTS**
 
 | Column        | Data Type  | Size       | Constraint          | Description                         |
 |---------------|------------|------------|---------------------|-------------------------------------|
-| id            | UUID       | 16 bytes   | PK                  | Unique event identifier             |
-| event_type    | VARCHAR    | 100        | NOT NULL            | Event type                          |
-| payload       | JSONB      | Variable   | NOT NULL            | Notification event payload          |
-| retry_count   | INTEGER    | 4 bytes    | NOT NULL, DEFAULT 0 | Number of publishing attempts       |
-| status        | VARCHAR    | 20         | NOT NULL            | PENDING, SKIPPED, PUBLISHED, FAILED |
-| published_at  | TIMESTAMP  | 8 bytes    | Nullable            | Successful publishing timestamp     |
-| created_at    | TIMESTAMP  | 8 bytes    | NOT NULL            | Record creation timestamp           |
-| updated_at    | TIMESTAMP  | 8 bytes    | NOT NULL            | Last updated timestamp              |
+| ID            | UUID       | 16 bytes   | PK                  | Unique event identifier             |
+| EVENT_TYPE    | VARCHAR    | 100        | NOT NULL            | Event type                          |
+| PAYLOAD       | JSONB      | Variable   | NOT NULL            | Notification event payload          |
+| RETRY_COUNT   | INTEGER    | 4 bytes    | NOT NULL, DEFAULT 0 | Number of publishing attempts       |
+| STATUS        | VARCHAR    | 20         | NOT NULL            | PENDING, SKIPPED, PUBLISHED, FAILED |
+| PUBLISHED_AT  | TIMESTAMP  | 8 bytes    | Nullable            | Successful publishing timestamp     |
+| CREATED_AT    | TIMESTAMP  | 8 bytes    | NOT NULL            | Record creation timestamp           |
+| UPDATED_AT    | TIMESTAMP  | 8 bytes    | NOT NULL            | Last updated timestamp              |
+
+**Constraints**
+
+| Constraint Name               | Constraint Type | Definition                                                        |
+|-------------------------------|-----------------|-------------------------------------------------------------------|
+| PK_OUTBOX_EVENTS              | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                |
+| CHK_OUTBOX_EVENTS_STATUS      | CHECK           | `CHECK (STATUS IN ('PENDING', 'SKIPPED', 'PUBLISHED', 'FAILED'))` |
+| CHK_OUTBOX_EVENTS_RETRY_COUNT | CHECK           | `CHECK (RETRY_COUNT >= 0)`                                        |
+| CHK_OUTBOX_EVENTS_PAYLOAD     | CHECK           | `CHECK (jsonb_typeof(PAYLOAD) = 'object')`                        |
+
+**Additional Indexes**
+
+| Index Name                   | Definition                                    | Purpose                                            |
+|------------------------------|-----------------------------------------------|----------------------------------------------------|
+| IDX_OUTBOX_EVENTS_PENDING    | `INDEX (CREATED_AT) WHERE STATUS = 'PENDING'` | Efficiently retrieve pending events for publishing |
+| IDX_OUTBOX_EVENTS_EVENT_TYPE | `INDEX (EVENT_TYPE)`                          | Filter events by event type                        |
+| IDX_OUTBOX_EVENTS_STATUS     | `INDEX (STATUS)`                              | Efficiently retrieve events based on status        |
+
+##### **7. ACCOUNT_DELETION_REQUESTS**
+
+| Column       | Data Type  | Size      | Constraint       | Description                                          |
+|--------------|------------|-----------|------------------|------------------------------------------------------|
+| ID           | UUID       | 16 bytes  | PK               | Unique account deletion request identifier           |
+| USER_ID      | UUID       | 16 bytes  | NOT NULL, FK, UK | Reference to the user whose account is being deleted |
+| STATUS       | VARCHAR    | 30        | NOT NULL         | PENDING, IN_PROGRESS, COMPLETED, FAILED              |
+| REQUESTED_AT | TIMESTAMP  | 8 bytes   | NOT NULL         | Timestamp when account deletion was requested        |
+| COMPLETED_AT | TIMESTAMP  | 8 bytes   | Nullable         | Timestamp when account deletion was completed        |
+| CREATED_AT   | TIMESTAMP  | 8 bytes   | NOT NULL         | Record creation timestamp                            |
+| UPDATED_AT   | TIMESTAMP  | 8 bytes   | NOT NULL         | Last updated timestamp                               |
+
+**Constraints**
+
+| Constraint Name                            | Constraint Type | Definition                                                                                                        |
+|--------------------------------------------|-----------------|-------------------------------------------------------------------------------------------------------------------|
+| PK_ACCOUNT_DELETION_REQUESTS               | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                                                                |
+| FK_ACCOUNT_DELETION_REQUESTS_USER          | FOREIGN KEY     | `FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE RESTRICT`                                                   |
+| UK_ACCOUNT_DELETION_REQUESTS_USER          | UNIQUE          | `UNIQUE (USER_ID)`                                                                                                |
+| CHK_ACCOUNT_DELETION_REQUESTS_STATUS       | CHECK           | `CHECK (STATUS IN ('PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED'))`                                             |
+| CHK_ACCOUNT_DELETION_REQUESTS_COMPLETED_AT | CHECK           | `CHECK ((STATUS = 'COMPLETED' AND COMPLETED_AT IS NOT NULL) OR (STATUS <> 'COMPLETED' AND COMPLETED_AT IS NULL))` |
+
+**Additional Indexes**
+
+| Index Name                            | Definition         | Purpose                                            |
+|---------------------------------------|--------------------|----------------------------------------------------|
+| IDX_ACCOUNT_DELETION_REQUESTS_STATUS  | `INDEX (STATUS)`   | Retrieve deletion requests based on their status   |
+
+##### **8. ACCOUNT_DELETION_TASKS**
+
+| Column                | Data Type  | Size      | Constraint           | Description                                                   |
+|-----------------------|------------|-----------|----------------------|---------------------------------------------------------------|
+| ID                    | UUID       | 16 bytes  | PK                   | Unique deletion task identifier                               |
+| DELETION_REQUEST_ID   | UUID       | 16 bytes  | NOT NULL, FK         | Reference to the account deletion request                     |
+| SERVICE_NAME          | VARCHAR    | 100       | NOT NULL             | Name of the application service responsible for data cleanup  |
+| STATUS                | VARCHAR    | 30        | NOT NULL             | PENDING, IN_PROGRESS, COMPLETED, FAILED                       |
+| RETRY_COUNT           | INTEGER    | 4 bytes   | NOT NULL, DEFAULT 0  | Number of cleanup retry attempts                              |
+| LAST_ATTEMPT_AT       | TIMESTAMP  | 8 bytes   | Nullable             | Timestamp of the last cleanup attempt                         |
+| COMPLETED_AT          | TIMESTAMP  | 8 bytes   | Nullable             | Timestamp when the service completed data cleanup             |
+| ERROR_MESSAGE         | TEXT       | Variable  | Nullable             | Details of the last cleanup failure                           |
+| CREATED_AT            | TIMESTAMP  | 8 bytes   | NOT NULL             | Record creation timestamp                                     |
+| UPDATED_AT            | TIMESTAMP  | 8 bytes   | NOT NULL             | Last updated timestamp                                        |
+
+**Constraints**
+
+
+| Constraint Name                           | Constraint Type | Definition                                                                                                        |
+|-------------------------------------------|-----------------|-------------------------------------------------------------------------------------------------------------------|
+| PK_ACCOUNT_DELETION_TASKS                 | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                                                                |
+| FK_ACCOUNT_DELETION_TASKS_REQUEST         | FOREIGN KEY     | `FOREIGN KEY (DELETION_REQUEST_ID) REFERENCES account_deletion_requests(ID) ON DELETE CASCADE`                    |
+| UK_ACCOUNT_DELETION_TASKS_REQUEST_SERVICE | UNIQUE          | `UNIQUE (DELETION_REQUEST_ID, SERVICE_NAME)`                                                                      |
+| CHK_ACCOUNT_DELETION_TASKS_STATUS         | CHECK           | `CHECK (STATUS IN ('PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED'))`                                             |
+| CHK_ACCOUNT_DELETION_TASKS_RETRY_COUNT    | CHECK           | `CHECK (RETRY_COUNT >= 0)`                                                                                        |
+| CHK_ACCOUNT_DELETION_TASKS_COMPLETED_AT   | CHECK           | `CHECK ((STATUS = 'COMPLETED' AND COMPLETED_AT IS NOT NULL) OR (STATUS <> 'COMPLETED' AND COMPLETED_AT IS NULL))` |
+
+**Additional Indexes**
+
+| Index Name                                  | Definition                              | Purpose                                                           |
+|---------------------------------------------|-----------------------------------------|-------------------------------------------------------------------|
+| IDX_ACCOUNT_DELETION_TASKS_REQUEST_STATUS   | `INDEX (DELETION_REQUEST_ID, STATUS)`   | Retrieve cleanup tasks and their statuses for a deletion request  |
+| IDX_ACCOUNT_DELETION_TASKS_STATUS           | `INDEX (STATUS)`                        | Identify pending or failed cleanup tasks across deletion requests |
+
 
 ### API Specifications
 
