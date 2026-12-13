@@ -1,5 +1,10 @@
 site_name: Personal AI Assistant
+site_description: NAFU (Natural AI for You) - architecture, ADRs and service factsheets
 site_url: https://personal-ai-bot.github.io/architecture
+repo_url: https://github.com/personal-ai-bot/architecture
+repo_name: personal-ai-bot/architecture
+edit_uri: edit/main/docs/
+
 theme:
   name: material
   font:
@@ -7,27 +12,63 @@ theme:
     code: Red Hat Mono
 #  logo: assets/logo.png
 #  favicon: assets/favicon.ico
+  icon:
+    repo: fontawesome/brands/github
   features:
+    - navigation.instant        # SPA-style page loads
+    - navigation.instant.progress
+    - navigation.tracking       # URL follows the active heading
+    - navigation.tabs           # top-level sections as tabs
+    - navigation.sections
+    - navigation.indexes        # readme.md/index.md becomes the section page
+    - navigation.top            # back-to-top button
     - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.action.edit       # "edit this page" pencil -> GitHub
+    - content.tabs.link
   palette:
-    ## Light Mode
-    - scheme: default
+    # Follow OS preference
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       primary: blue
       accent: deep orange
       toggle:
         icon: material/weather-night
-        name: Light Mode
-
-    ## Dark Mode
-    - scheme: slate
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
       primary: green
       accent: deep purple
       toggle:
         icon: material/weather-sunny
-        name: Dark Mode
+        name: Switch to system preference
+
+plugins:
+  - search
 
 markdown_extensions:
+  - abbr
   - attr_list
+  - md_in_html
+  - def_list
+  - footnotes
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+      # GitHub-style slugs so in-page links work both on GitHub and the site
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -44,12 +85,14 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
-  - admonition
-  - pymdownx.details
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.mark
+  - pymdownx.keys
 
 extra:
   social:
-    - icon: simple/linkedin
+    - icon: fontawesome/brands/linkedin
       link: https://www.linkedin.com/in/jannusuraj
 
 copyright: Copyright &copy; 2026 Suraj Jannu. All rights reserved.
