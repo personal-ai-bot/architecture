@@ -52,17 +52,16 @@
 
 ### Functional Requirements
 
-| ID | Description                       |
-|----|-----------------------------------|
-| 01 | Register using email and password |
-| 02 | Verify email address with otp     |
-| 03 | Login in using email and password |
-| 04 | Logout                            |
-| 05 | Forgot/Reset Password             |
-| 06 | Manege user profile               |
-| 07 | Manege active session             |
-| 08 | Deactivate/delete account         |
-| 09 | Refresh authorization session     |
+| ID | Description                           |
+|----|---------------------------------------|
+| 01 | Register using email and password     |
+| 02 | Verify email address with otp         |
+| 03 | Login in using email and password/otp |
+| 04 | Logout                                |
+| 05 | Manege user profile                   |
+| 06 | Manege active session                 |
+| 07 | Delete user account                   |
+| 08 | Refresh authorization session         |
 
 
 ### Non-Functional Requirements
@@ -77,17 +76,17 @@
 
 ## Responsibility and boundary definition
 
-| Responsibility                  | Identity Service                                  | Identity Service          |
-|---------------------------------|---------------------------------------------------|---------------------------|
-| User registration orchestration | Yes                                               | Supports account creation |
-| User identity mapping           | Yes                                               | Subject Identifier        |
-| Password Storage                | No                                                | Yes                       |
-| Password verification           | No                                                | Yes                       |
-| Authentication                  | No                                                | Yes                       |
-| Access-token issuance           | No                                                | Yes                       |
-| Refresh-token management        | No                                                | Yes                       |
-| User profile                    | Yes                                               | No                        |
-| Email for OTP                   | Partially (Will be sent by Notification Service)  | No                        |
+| Responsibility                  | Identity Service                                  | Identity and Access Management     |
+|---------------------------------|---------------------------------------------------|------------------------------------|
+| User registration orchestration | Yes                                               | Supports account creation          |
+| User identity mapping           | Yes                                               | Subject Identifier                 |
+| Password Storage                | No                                                | Yes                                |
+| Password verification           | No                                                | Yes                                |
+| Authentication                  | No                                                | Yes                                |
+| Access-token issuance           | No                                                | Yes                                |
+| Refresh-token management        | No                                                | Yes                                |
+| User profile                    | Yes                                               | No                                 |
+| Email for OTP                   | Partially (Will be sent by Notification Service)  | No                                 |
 
 ---
 
@@ -95,15 +94,15 @@
 
 ### Technology Decisions
 
-| SI No | Decision Area            | Decision Taken      |
-|-------|--------------------------|---------------------|
-| 01    | Backend framework        | Java, Spring Boot   |
-| 02    | Database                 | AWS RDS             |
-| 03    | Cache                    | Redis               |
-| 04    | Secret Management        | AWS Secrets Manager |
-| 05    | Configuration Management | AWS App Config      |
-| 06    | Identity Provider        | AWS Cognito         |
-| 07    | Messaging Service        | AWS SNS             |
+| SI No | Decision Area                  | Decision Taken      |
+|-------|--------------------------------|---------------------|
+| 01    | Backend framework              | Java, Spring Boot   |
+| 02    | Database                       | AWS RDS             |
+| 03    | Cache                          | Redis               |
+| 04    | Secret Management              | AWS Secrets Manager |
+| 05    | Configuration Management       | AWS Parameter Store |
+| 06    | Identity and Access Management | AWS Cognito         |
+| 07    | Messaging Service              | AWS SNS / Kafka     |
 
 ### Architecture Decisions
 
@@ -154,20 +153,20 @@
 
 #### Database Schema
 
-Below are the six tables with recommended sizes, assuming **PostgreSQL**.
+Below are the eight tables with recommended sizes, assuming **PostgreSQL**.
 
 Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage size. UUID occupies 16 bytes and TIMESTAMP typically occupies 8 bytes.
 
 ##### **1. USERS**
 
-| Column            | Data Type | Size       | Constraint    | Description                                        |
-|-------------------|-----------|------------|---------------|----------------------------------------------------|
-| ID                | UUID      | 16 bytes   | PK            | Unique internal user identifier                    |
-| EMAIL             | VARCHAR   | 254        | NOT NULL, UK  | User's email address                               |
-| ACCOUNT_STATUS    | VARCHAR   | 30         | NOT NULL      | ACTIVE, PENDING_VERIFICATION, DEACTIVATED, DELETED |
-| EMAIL_VERIFIED_AT | TIMESTAMP | 8 bytes    | Nullable      | Email verification timestamp                       |
-| CREATED_AT        | TIMESTAMP | 8 bytes    | NOT NULL      | Record creation timestamp                          |
-| UPDATED_AT        | TIMESTAMP | 8 bytes    | NOT NULL      | Last updated timestamp                             |
+| Column            | Data Type | Size       | Constraint    | Description                                                          |
+|-------------------|-----------|------------|---------------|----------------------------------------------------------------------|
+| ID                | UUID      | 16 bytes   | PK            | Unique internal user identifier                                      |
+| EMAIL             | VARCHAR   | 254        | NOT NULL, UK  | User's email address                                                 |
+| ACCOUNT_STATUS    | VARCHAR   | 30         | NOT NULL      | ACTIVE, PENDING_VERIFICATION, DEACTIVATED, DELETION_PENDING, DELETED |
+| EMAIL_VERIFIED_AT | TIMESTAMP | 8 bytes    | Nullable      | Email verification timestamp                                         |
+| CREATED_AT        | TIMESTAMP | 8 bytes    | NOT NULL      | Record creation timestamp                                            |
+| UPDATED_AT        | TIMESTAMP | 8 bytes    | NOT NULL      | Last updated timestamp                                               |
 
 **Constraints**
 
@@ -216,7 +215,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 |-----------------|------------|----------|---------------------|-----------------------------------------|
 | ID              | UUID       | 16 bytes | PK                  | Unique OTP challenge identifier         |
 | USER_ID         | UUID       | 16 bytes | FK, NOT NULL        | Reference to USERS.ID                   |
-| PURPOSE         | VARCHAR    | 50       | NOT NULL            | EMAIL_VERIFICATION, PASSWORD_RESET      |
+| PURPOSE         | VARCHAR    | 50       | NOT NULL            | EMAIL_VERIFICATION, LOGIN               |
 | OTP_HASH        | VARCHAR    | 255      | NOT NULL            | Securely hashed OTP                     |
 | OTP_EXPIRY      | TIMESTAMP  | 8 bytes  | NOT NULL            | OTP expiration timestamp                |
 | ATTEMPT_COUNT   | INTEGER    | 4 bytes  | NOT NULL, DEFAULT 0 | Failed verification attempts            |
