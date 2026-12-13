@@ -28,13 +28,13 @@
 
 ## Layered Architecture
 
-**Architecture Diagram:** ![Layered Architecture](./docs/Layered_HLAD.png)
+**Architecture Diagram:** ![Layered Architecture](docs/Layered_HLAD.png)
 
 ---
 
 ## High Level Architecture
 
-**Architecture Diagram:** ![High Level Architecture](./docs/High_Level_Architecture_Diagram.png)
+**Architecture Diagram:** ![High Level Architecture](docs/High_Level_Architecture_Diagram.png)
 
 ---
 

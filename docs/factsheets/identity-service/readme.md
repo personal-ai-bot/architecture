@@ -149,7 +149,7 @@
 
 #### Entity Relationship Diagram
 
-![ER Diagram](./docs/er-diagram.svg)
+![ER Diagram](docs/er-diagram.svg)
 
 #### Database Schema
 
@@ -950,7 +950,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### User Registration and Email Verification
 
-![User Registration and Email Verification](./docs/user-registration.svg)
+![User Registration and Email Verification](docs/user-registration.svg)
 
 ##### 1. Initial Registration Flow
 
@@ -1049,7 +1049,7 @@ In this architecture, IAM Service is an external identity and authorization prov
 
 #### User Login
 
-![User Login Flow](./docs/user-login.svg)
+![User Login Flow](docs/user-login.svg)
 
 ##### 1. Password-based login
 1. User opens the login page.
@@ -1091,7 +1091,7 @@ In this architecture, IAM Service is an external identity and authorization prov
 
 #### User Logout
 
-![User Logout Flow](./docs/user-logout.svg)
+![User Logout Flow](docs/user-logout.svg)
 
 ##### **1. Logout from Current Session**
 
@@ -1129,7 +1129,7 @@ In this architecture, IAM Service is an external identity and authorization prov
 
 #### Token Refresh Flow
 
-![Token Refresh Flow](./docs/refresh-token.svg)
+![Token Refresh Flow](docs/refresh-token.svg)
 
 1. Web Application detects that the access token has expired or is about to expire.
 
@@ -1158,7 +1158,7 @@ In this architecture, IAM Service is an external identity and authorization prov
 
 #### Delete User Account Flow
 
-![Delete User Account Flow](./docs/user-account-deletion.svg)
+![Delete User Account Flow](docs/user-account-deletion.svg)
 
 1. User selects **Delete Account** in the Web Application.
 
