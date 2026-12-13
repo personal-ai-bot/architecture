@@ -96,3 +96,21 @@ extra:
       link: https://www.linkedin.com/in/jannusuraj
 
 copyright: Copyright &copy; 2026 Suraj Jannu. All rights reserved.
+
+# Explicit order - otherwise MkDocs sorts alphabetically by file name.
+# New pages must be added here or they won't show in the menu (strict build warns).
+nav:
+  - Home: index.md
+  - Requirements:
+      - requirement/readme.md
+      - MVP Requirements: requirement/2026/mvp-requirement.md
+  - Architecture:
+      - High Level Architecture: high-level-architecture/readme.md
+  - Services:
+      - General Guidelines: factsheets/general-guidelines/readme.md
+      - Identity Service: factsheets/identity-service/readme.md
+      - Notification Service: factsheets/notification-service/readme.md
+  - Guidelines:
+      - Coding Guidelines: Coding-Guidelines.md
+      - API Guidelines: guidelines/api-guidelines.md
+      - Event Guidelines: guidelines/event-guidelines.md
