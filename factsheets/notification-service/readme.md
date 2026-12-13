@@ -25,30 +25,36 @@
 
 ## Introduction
 
+The Notification Service is responsible for sending notifications to users via various channels such as email, SMS, and push notifications. 
+
+It provides a unified interface for sending notifications and ensures that messages are delivered reliably and efficiently.
+
 ---
 
 ## Requirements
 
 ### Functional Requirements
 
-| ID | Description |
-|----|-------------|
-| 01 |             |
+| ID | Description                                                                          |
+|----|--------------------------------------------------------------------------------------|
+| 01 | User should be able to receive notifications via email, SMS, and push notifications. |
+| 02 | Priority management for notifications.                                               |
 
 
 ### Non-Functional Requirements
 
-| ID | Category | Description |
-|----|----------|-------------|
-| 01 |          |             |
+| ID | Category      | Description                                                                                                                 |
+|----|---------------|-----------------------------------------------------------------------------------------------------------------------------|
+| 01 | Performance   | The system should be able to handle a high volume of notifications without significant delays.                              |
+| 02 | Reliability   | The system should ensure that notifications are delivered successfully and provide retry mechanisms for failed deliveries.  |
 
 ---
 
 ## Responsibility and boundary definition
 
-| Responsibility | Identity Service | Identity and Access Management |
-|----------------|------------------|--------------------------------|
-|                |                  |                                |
+| Responsibility | Notification Service              | Email Service                  |
+|----------------|-----------------------------------|--------------------------------|
+| Sending email  | Triggered by Notification service | Responsible for sending emails |
 
 ---
 
@@ -56,21 +62,22 @@
 
 ### Technology Decisions
 
-| SI No | Decision Area                  | Decision Taken      |
-|-------|--------------------------------|---------------------|
-| 01    | Backend framework              | Java, Spring Boot   |
-| 02    | Database                       | AWS RDS             |
-| 03    | Cache                          | Redis               |
-| 04    | Secret Management              | AWS Secrets Manager |
-| 05    | Configuration Management       | AWS Parameter Store |
-| 06    | Messaging Service              | AWS SNS / Kafka     |
+| SI No | Decision Area            | Decision Taken                 |
+|-------|--------------------------|--------------------------------|
+| 01    | Backend framework        | Java, Spring Boot              |
+| 02    | Database                 | AWS RDS                        |
+| 03    | Cache                    | Redis                          |
+| 04    | Secret Management        | AWS Secrets Manager            |
+| 05    | Configuration Management | AWS Parameter Store            |
+| 06    | Messaging Service        | AWS SNS / Kafka                |
+| 07    | Email Service            | AWS SES (Simple email Service) |
 
 ### Architecture Decisions
 
-| SI No | Decision Area                     | Decision Taken                             |
-|-------|-----------------------------------|--------------------------------------------|
-| 01    | Service architecture              | Microservices                              |
-| 02    | API communication                 | REST APIs (Synchronous and Asynchronous)   |
+| SI No | Decision Area                     | Decision Taken                           |
+|-------|-----------------------------------|------------------------------------------|
+| 01    | Service architecture              | Microservices                            |
+| 02    | API communication                 | REST APIs (Synchronous and Asynchronous) |
 
 ### Notification Service Decisions
 
