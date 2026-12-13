@@ -111,6 +111,7 @@ nav:
       - Identity Service: factsheets/identity-service/readme.md
       - Notification Service: factsheets/notification-service/readme.md
   - Guidelines:
-      - Coding Guidelines: Coding-Guidelines.md
-      - API Guidelines: guidelines/api-guidelines.md
-      - Event Guidelines: guidelines/event-guidelines.md
+      - API : guidelines/api-guidelines.md
+      - Event : guidelines/event-guidelines.md
+      - Scheduled Background Job : guidelines/background-job-guidelines.md
+      - Coding : guidelines/coding-guidelines.md
