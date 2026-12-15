@@ -42,26 +42,23 @@
 
 ```json
 {
-  "error": [
-    {
-      "code": "<error_code>",
-      "service": "<service_name>",
-      "correlationId": "<correlation_id>",
-      "timestamp": "<timestamp>",
-      "technical_error": [
-        {
-          "component": "<component_name>", 
-          "message": "<technical error message>"
-        }
-      ],
-      "business_error": [
-        {
-          "component": "<component_name>",
-          "message": "<business error message>"
-        }
-      ]
-    }
-  ]
+  "code": "<error_code>",
+  "service": "<service_name>",
+  "correlationId": "<correlation_id>",
+  "timestamp": "<timestamp>",
+  "error": {
+    "technical_error": [
+      {
+        "message": "<technical error message>"
+      }
+    ],
+    "business_error": [
+      {
+        "component": "<component_name>",
+        "message": "<business error message>"
+      }
+    ]
+  }
 }
 ```
 
@@ -85,5 +82,3 @@
 - All external APIs must use HTTPS for secure communication. Internal APIs may use HTTP if they are not exposed to external clients, but HTTPS is recommended for all APIs to ensure data security.
 
 - Do not expose internal implementation details in error responses.
-
-- 

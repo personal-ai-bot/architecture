@@ -28,6 +28,7 @@
     - [Revoke Active Session API](#revoke-active-session-api)
     - [Revoke all Sessions API](#revoke-all-sessions-api)
     - [Delete User Account API](#delete-user-account-api)
+  - [Topic Specifications](#topic-specifications)
   - [Scheduled Jobs](#scheduled-jobs)
   - [Sequence Diagrams](#sequence-diagrams)
     - [User Registration and Email Verification](#user-registration-and-email-verification)
@@ -102,7 +103,7 @@
 | 04    | Secret Management              | AWS Secrets Manager |
 | 05    | Configuration Management       | AWS Parameter Store |
 | 06    | Identity and Access Management | AWS Cognito         |
-| 07    | Messaging Service              | AWS SNS / Kafka     |
+| 07    | Messaging Service              | Kafka               |
 
 ### Architecture Decisions
 
@@ -113,9 +114,7 @@
 
 ### Identity Service Decisions
 
-| SI No | Decision Area                                   | Decision Taken                    |
-|-------|-------------------------------------------------|-----------------------------------|
-| 01    | Technique to use for email notification publish | Use Transactional Outbox Pattern  |
+- Use Transactional Outbox Pattern for email notification publish.
 
 ---
 
@@ -389,20 +388,22 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Health Check Endpoint API
 
-| Attribute                        | Value                               | 
-|----------------------------------|-------------------------------------|
-| **Method**                       | GET                                 |  
-| **Endpoint**                     | `/internal/identity/api/v1/health`  |
-| **Authentication**               | No                                  |
-| **Authorization**                | No                                  |
-| **Caching**                      | No                                  |
-| **Audit**                        | No                                  |
-| **Synchronous/Asynchronous**     | Synchronous                         |
-| **Number of request per second** | 1                                   |
-| **Idempotency**                  | Yes                                 |
-| **Pagination**                   | No                                  |
-| **Internal/External**            | Internal                            |
-| **Read/Write Heavy**             | NA                                  |
+| Attribute                        | Value                              | 
+|----------------------------------|------------------------------------|
+| **Protocol**                     | REST                               | 
+| **Method**                       | GET                                |  
+| **Endpoint**                     | `/internal/identity/api/v1/health` |
+| **Authentication**               | No                                 |
+| **Authorization**                | No                                 |
+| **Caching**                      | No                                 |
+| **Audit**                        | No                                 |
+| **Synchronous/Asynchronous**     | Synchronous                        |
+| **Number of request per second** | 1                                  |
+| **Idempotency**                  | Yes                                |
+| **Pagination**                   | No                                 |
+| **Internal/External**            | Internal                           |
+| **Read/Write Heavy**             | NA                                 |
+| **Success Http Status Code**     | 200 OK                             |
 
 **Request Payload**: None
 
@@ -418,7 +419,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 | Attribute                        | Value                            | 
 |----------------------------------|----------------------------------|
-| **Protocol**                     | HTTP                             |  
+| **Protocol**                     | REST                             |  
 | **Method**                       | POST                             |  
 | **Endpoint**                     | `/identity/api/v1/registrations` |
 | **Authentication**               | No                               |
@@ -431,6 +432,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                               |
 | **Internal/External**            | External                         |
 | **Read/Write Heavy**             | Write Heavy                      |
+| **Success Http Status Code**     | 201 ACCEPTED                     |
 
 **Request Payload**:
 
@@ -454,21 +456,22 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Verify Email Using OTP API
 
-| Attribute                        | Value                                    | 
-|----------------------------------|------------------------------------------|
-| **Protocol**                     | HTTP                                     |  
-| **Method**                       | POST                                     |  
-| **Endpoint**                     | `/identity/api/v1/email-verifications`   |
-| **Authentication**               | No                                       |
-| **Authorization**                | No                                       |
-| **Caching**                      | No                                       |
-| **Audit**                        | Yes                                      |
-| **Synchronous/Asynchronous**     | Synchronous                              |
-| **Number of request per second** |                                          |
-| **Idempotency**                  | No                                       |
-| **Pagination**                   | NA                                       |
-| **Internal/External**            | External                                 |
-| **Read/Write Heavy**             | Write Heavy                              |
+| Attribute                        | Value                                  | 
+|----------------------------------|----------------------------------------|
+| **Protocol**                     | REST                                   |  
+| **Method**                       | POST                                   |  
+| **Endpoint**                     | `/identity/api/v1/email-verifications` |
+| **Authentication**               | No                                     |
+| **Authorization**                | No                                     |
+| **Caching**                      | No                                     |
+| **Audit**                        | Yes                                    |
+| **Synchronous/Asynchronous**     | Synchronous                            |
+| **Number of request per second** |                                        |
+| **Idempotency**                  | No                                     |
+| **Pagination**                   | NA                                     |
+| **Internal/External**            | External                               |
+| **Read/Write Heavy**             | Write Heavy                            |
+| **Success Http Status Code**     | 200 OK                                 |
 
 **Request Payload**:
 
@@ -498,21 +501,22 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Resend Verification OTP API
 
-| Attribute                        | Value                                          | 
-|----------------------------------|------------------------------------------------|
-| **Protocol**                     | HTTP                                           |  
-| **Method**                       | POST                                           |  
-| **Endpoint**                     | `/identity/api/v1/email-verifications/resend`  |
-| **Authentication**               | No                                             |
-| **Authorization**                | No                                             |
-| **Caching**                      | No                                             |
-| **Audit**                        | Yes                                            |
-| **Synchronous/Asynchronous**     | Synchronous                                    |
-| **Number of request per second** |                                                |
-| **Idempotency**                  | No                                             |
-| **Pagination**                   | NA                                             |
-| **Internal/External**            | External                                       |
-| **Read/Write Heavy**             | Write Heavy                                    |
+| Attribute                        | Value                                         | 
+|----------------------------------|-----------------------------------------------|
+| **Protocol**                     | REST                                          |  
+| **Method**                       | POST                                          |  
+| **Endpoint**                     | `/identity/api/v1/email-verifications/resend` |
+| **Authentication**               | No                                            |
+| **Authorization**                | No                                            |
+| **Caching**                      | No                                            |
+| **Audit**                        | Yes                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                   |
+| **Number of request per second** |                                               |
+| **Idempotency**                  | No                                            |
+| **Pagination**                   | NA                                            |
+| **Internal/External**            | External                                      |
+| **Read/Write Heavy**             | Write Heavy                                   |
+| **Success Http Status Code**     | 204 NO_CONTENT                                |
 
 **Request Payload**:
 
@@ -526,21 +530,22 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### User Login API
 
-| Attribute                        | Value                      | 
-|----------------------------------|----------------------------|
-| **Protocol**                     | HTTP                       |  
-| **Method**                       | POST                       |  
-| **Endpoint**                     | `/identity/api/v1/login`   |
-| **Authentication**               | No                         |
-| **Authorization**                | No                         |
-| **Caching**                      | No                         |
-| **Audit**                        | Yes                        |
-| **Synchronous/Asynchronous**     | Synchronous                |
-| **Number of request per second** |                            |
-| **Idempotency**                  | No                         |
-| **Pagination**                   | NA                         |
-| **Internal/External**            | External                   |
-| **Read/Write Heavy**             | Write Heavy                |
+| Attribute                        | Value                    | 
+|----------------------------------|--------------------------|
+| **Protocol**                     | REST                     |  
+| **Method**                       | POST                     |  
+| **Endpoint**                     | `/identity/api/v1/login` |
+| **Authentication**               | No                       |
+| **Authorization**                | No                       |
+| **Caching**                      | No                       |
+| **Audit**                        | Yes                      |
+| **Synchronous/Asynchronous**     | Synchronous              |
+| **Number of request per second** |                          |
+| **Idempotency**                  | No                       |
+| **Pagination**                   | NA                       |
+| **Internal/External**            | External                 |
+| **Read/Write Heavy**             | Write Heavy              |
+| **Success Http Status Code**     | 200 OK                   |
 
 **Request Payload**:
 
@@ -584,7 +589,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 | Attribute                        | Value                                 | 
 |----------------------------------|---------------------------------------|
-| **Protocol**                     | HTTP                                  |  
+| **Protocol**                     | REST                                  |  
 | **Method**                       | POST                                  |  
 | **Endpoint**                     | `/identity/api/v1/login/confirmation` |
 | **Authentication**               | No                                    |
@@ -597,6 +602,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                                    |
 | **Internal/External**            | External                              |
 | **Read/Write Heavy**             | Write Heavy                           |
+| **Success Http Status Code**     | 200 OK                                |
 
 **Request Payload**:
 
@@ -627,7 +633,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 | Attribute                        | Value                       | 
 |----------------------------------|-----------------------------|
-| **Protocol**                     | HTTP                        |  
+| **Protocol**                     | REST                        |  
 | **Method**                       | POST                        |  
 | **Endpoint**                     | `/iam/api/v1/token/refresh` |
 | **Authentication**               | No                          |
@@ -640,6 +646,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                          |
 | **Internal/External**            | External                    |
 | **Read/Write Heavy**             | Write Heavy                 |
+| **Success Http Status Code**     | 200 OK                      |
 
 **Request Payload**: NA
 
@@ -666,7 +673,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 | Attribute                        | Value                     | 
 |----------------------------------|---------------------------|
-| **Protocol**                     | HTTP                      |  
+| **Protocol**                     | REST                      |  
 | **Method**                       | POST                      |  
 | **Endpoint**                     | `/identity/api/v1/logout` |
 | **Authentication**               | Yes                       |
@@ -679,6 +686,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                        |
 | **Internal/External**            | External                  |
 | **Read/Write Heavy**             | Write Heavy               |
+| **Success Http Status Code**     | 200 OK                    |
 
 **Request Payload**:
 
@@ -698,21 +706,22 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Update Profile Details API
 
-| Attribute                        | Value                       | 
-|----------------------------------|-----------------------------|
-| **Protocol**                     | HTTP                        |  
-| **Method**                       | PUT                         |  
-| **Endpoint**                     | `/identity/api/v1/profile`  |
-| **Authentication**               | Yes                         |
-| **Authorization**                | No                          |
-| **Caching**                      | No                          |
-| **Audit**                        | No                          |
-| **Synchronous/Asynchronous**     | Synchronous                 |
-| **Number of request per second** |                             |
-| **Idempotency**                  | Yes                         |
-| **Pagination**                   | NA                          |
-| **Internal/External**            | External                    |
-| **Read/Write Heavy**             | Write Heavy                 |
+| Attribute                        | Value                      | 
+|----------------------------------|----------------------------|
+| **Protocol**                     | REST                       |  
+| **Method**                       | PUT                        |  
+| **Endpoint**                     | `/identity/api/v1/profile` |
+| **Authentication**               | Yes                        |
+| **Authorization**                | No                         |
+| **Caching**                      | No                         |
+| **Audit**                        | No                         |
+| **Synchronous/Asynchronous**     | Synchronous                |
+| **Number of request per second** |                            |
+| **Idempotency**                  | Yes                        |
+| **Pagination**                   | NA                         |
+| **Internal/External**            | External                   |
+| **Read/Write Heavy**             | Write Heavy                |
+| **Success Http Status Code**     | 200 OK                     |
 
 **Request Payload**:
 
@@ -746,7 +755,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 | Attribute                        | Value                      | 
 |----------------------------------|----------------------------|
-| **Protocol**                     | HTTP                       |  
+| **Protocol**                     | REST                       |  
 | **Method**                       | GET                        |  
 | **Endpoint**                     | `/identity/api/v1/profile` |
 | **Authentication**               | Yes                        |
@@ -759,6 +768,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                         |
 | **Internal/External**            | External                   |
 | **Read/Write Heavy**             | Write Heavy                |
+| **Success Http Status Code**     | 200 OK                     |
 
 **Request Payload**: NA
 
@@ -782,7 +792,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 | Attribute                        | Value                       | 
 |----------------------------------|-----------------------------|
-| **Protocol**                     | HTTP                        |  
+| **Protocol**                     | REST                        |  
 | **Method**                       | GET                         |  
 | **Endpoint**                     | `/identity/api/v1/sessions` |
 | **Authentication**               | Yes                         |
@@ -795,6 +805,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                          |
 | **Internal/External**            | External                    |
 | **Read/Write Heavy**             | Read Heavy                  |
+| **Success Http Status Code**     | 200 OK                     |
 
 **Request Payload**: NA
 
@@ -819,7 +830,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 | Attribute                        | Value                                   | 
 |----------------------------------|-----------------------------------------|
-| **Protocol**                     | HTTP                                    |  
+| **Protocol**                     | REST                                    |  
 | **Method**                       | DELETE                                  |  
 | **Endpoint**                     | `/identity/api/v1/sessions/{sessionId}` |
 | **Authentication**               | Yes                                     |
@@ -832,50 +843,40 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                                      |
 | **Internal/External**            | External                                |
 | **Read/Write Heavy**             | Read Heavy                              |
+| **Success Http Status Code**     | 204 NO_CONTENT                          |
 
 **Request Payload**: NA
 
-**Response Payload**: 
-
-```json
-{
-  "message": "Session revoked successfully."
-}
-```
+**Response Payload**: NA
 
 #### Revoke all Sessions API
 
-| Attribute                        | Value                       | 
-|----------------------------------|-----------------------------|
-| **Protocol**                     | HTTP                        |  
-| **Method**                       | DELETE                      |  
-| **Endpoint**                     | `/identity/api/v1/sessions` |
-| **Authentication**               | Yes                         |
-| **Authorization**                | No                          |
-| **Caching**                      | No                          |
-| **Audit**                        | Yes                         |
-| **Synchronous/Asynchronous**     | Synchronous                 |
-| **Number of request per second** |                             |
-| **Idempotency**                  | Yes                         |
-| **Pagination**                   | NA                          |
-| **Internal/External**            | External                    |
-| **Read/Write Heavy**             | Read Heavy                  |
+| Attribute                        | Value                            | 
+|----------------------------------|----------------------------------|
+| **Protocol**                     | REST                             |  
+| **Method**                       | DELETE                           |  
+| **Endpoint**                     | `/identity/api/v1/sessions`      |
+| **Authentication**               | Yes                              |
+| **Authorization**                | No                               |
+| **Caching**                      | No                               |
+| **Audit**                        | Yes                              |
+| **Synchronous/Asynchronous**     | Synchronous                      |
+| **Number of request per second** |                                  |
+| **Idempotency**                  | Yes                              |
+| **Pagination**                   | NA                               |
+| **Internal/External**            | External                         |
+| **Read/Write Heavy**             | Read Heavy                       |
+| **Success Http Status Code**     | 204 NO_CONTENT                   |
 
 **Request Payload**: NA
 
-**Response Payload**:
-
-```json
-{
-  "message": "All sessions revoked successfully."
-}
-```
+**Response Payload**: NA
 
 #### Delete User Account API
 
 | Attribute                        | Value                      | 
 |----------------------------------|----------------------------|
-| **Protocol**                     | HTTP                       |  
+| **Protocol**                     | REST                       |  
 | **Method**                       | DELETE                     |  
 | **Endpoint**                     | `/identity/api/v1/account` |
 | **Authentication**               | Yes                        |
@@ -888,6 +889,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                         |
 | **Internal/External**            | External                   |
 | **Read/Write Heavy**             | Write Heavy                |
+| **Success Http Status Code**     | 200 OK                     |
 
 **Request Payload**: NA
 
@@ -901,50 +903,175 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 }
 ```
 
+### Topic Specifications
+
+#### Email Notification Topic
+
+| Attribute            | Value                                                 | 
+|----------------------|-------------------------------------------------------|
+| **Topic Name**       | `paia.notification.sent-email-notification.dev.topic` |  
+| **Consumer Name**    | `paia.identity.sent-email-notification.dev.consumer`  |   
+| **DLQ Name**         | `paia.identity.sent-email-notification.dev.dlq`       |  
+| **Idempotency**      | Yes                                                   |
+| **Audit**            | No                                                    |
+| **Read/Write Heavy** | Write Heavy                                           |
+| **Batch Supported**  | No                                                    |
+| **Key**              | User Id (So that user emails are sent in sequence)    |
+
+**Kafka Success Payload**:
+
+```json
+{
+  "headers": {
+    "X-Correlation-ID": "<CorrelationId>"
+  },
+  "key": "<user id>",
+  "value": {
+    "eventId": "<UUID>",
+    "eventType": "USER_PARTIALLY_REGISTERED",
+    "status" : "SUCCESS"
+  }
+}
+```
+
+**Kafka Failure Payload**:
+
+```json
+{
+  "headers": {
+    "X-Correlation-ID": "<CorrelationId>"
+  },
+  "key": "<user id>",
+  "value": {
+    "eventId": "<UUID>",
+    "eventType": "USER_PARTIALLY_REGISTERED",
+    "status" : "FAILED",
+    "errors" : [
+      {
+        "code": "<error_code>",
+        "service": "<service_name>",
+        "correlationId": "<correlation_id>",
+        "timestamp": "<timestamp>",
+        "error": {
+          "technical_error": [
+            {
+              "message": "<technical error message>"
+            }
+          ],
+          "business_error": [
+            {
+              "component": "<component_name>",
+              "message": "<business error message>"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
 ### Scheduled Jobs
 
 #### IDS-BG-01 Expired OTP cleanup
 
-| Attribute                    | Value                                          | 
-|------------------------------|------------------------------------------------|
-| **Description**              | Delete expired or old OTP records              |  
-| **Interval**                 | Daily once                                     |
-| **Leader election required** | Yes                                            |
+| Attribute                     | Value                                      | 
+|-------------------------------|--------------------------------------------|
+| **Job Name**                  | Delete expired otp records                 |  
+| **Purpose**                   | Delete expired OTP records from the system |  
+| **Interval / Schedule**       | Daily                                      |
+| **Timezone**                  | UTC (unless explicitly required otherwise) |
+| **Leader election required**  | Yes                                        |
+| **Execution Mode**            | Single instance                            |
+| **Distributed Lock Required** | Yes                                        |
+| **Execution Timeout**         | 60 second                                  |
+| **Retry Policy**              | NA                                         |
+| **Failure Handling**          | Log and Skip                               |
+| **Idempotency**               | Yes                                        |
+| **Batch Size**                | NA                                         |
+| **Concurrency**               | Yes                                        |
+| **Monitoring and Alerting**   | NA                                         |
+| **Audit**                     | No                                         |
 
 #### IDS-BG-02 Old outbox cleanup
 
-| Attribute                        | Value                                                               | 
-|----------------------------------|---------------------------------------------------------------------|
-| **Description**                  | Delete/archive successfully published events after retention period |  
-| **Interval**                     | Daily once                                                          |
-| **Leader election required**     | Yes                                                                 |
-
+| Attribute                     | Value                                          | 
+|-------------------------------|------------------------------------------------|
+| **Job Name**                  | Delete unwanted outbox entries                 |  
+| **Purpose**                   | Delete unwanted outbox entries from the system |  
+| **Interval / Schedule**       | Daily                                          |
+| **Timezone**                  | UTC (unless explicitly required otherwise)     |
+| **Leader election required**  | Yes                                            |
+| **Execution Mode**            | Single instance                                |
+| **Distributed Lock Required** | Yes                                            |
+| **Execution Timeout**         | 60 second                                      |
+| **Retry Policy**              | NA                                             |
+| **Failure Handling**          | Log and Skip                                   |
+| **Idempotency**               | Yes                                            |
+| **Batch Size**                | NA                                             |
+| **Concurrency**               | Yes                                            |
+| **Monitoring and Alerting**   | NA                                             |
+| **Audit**                     | No                                             |
 
 #### IDS-BG-03 Incomplete registration cleanup
 
-| Attribute                        | Value                                                                   | 
-|----------------------------------|-------------------------------------------------------------------------|
-| **Description**                  | Identify registrations that remain unverified beyond the allowed period |  
-| **Interval**                     | Daily once                                                              |
-| **Leader election required**     | Yes                                                                     |
-
+| Attribute                     | Value                                                                             | 
+|-------------------------------|-----------------------------------------------------------------------------------|
+| **Job Name**                  | Incomplete Registration cleanup                                                   |  
+| **Purpose**                   | Cleanup incomplete registrations that remain unverified beyond the allowed period |  
+| **Interval / Schedule**       | 15 minute                                                                         |
+| **Timezone**                  | UTC (unless explicitly required otherwise)                                        |
+| **Leader election required**  | Yes                                                                               |
+| **Execution Mode**            | Single instance                                                                   |
+| **Distributed Lock Required** | Yes                                                                               |
+| **Execution Timeout**         | 60 second                                                                         |
+| **Retry Policy**              | NA                                                                                |
+| **Failure Handling**          | Log and Skip                                                                      |
+| **Idempotency**               | Yes                                                                               |
+| **Batch Size**                | 10                                                                                |
+| **Concurrency**               | Yes                                                                               |
+| **Monitoring and Alerting**   | NA                                                                                |
+| **Audit**                     | No                                                                                |
 
 #### IDS-BG-04 Account deletion retry
 
-| Attribute                        | Value                                       | 
-|----------------------------------|---------------------------------------------|
-| **Description**                  | Retry incomplete account deletion workflows |  
-| **Interval**                     | 1 hour                                      |
-| **Leader election required**     | Yes                                         |
-
+| Attribute                     | Value                                       | 
+|-------------------------------|---------------------------------------------|
+| **Job Name**                  | Account deletion retry                      |  
+| **Purpose**                   | Retry incomplete account deletion workflows |  
+| **Interval / Schedule**       | 1 hour                                      |
+| **Timezone**                  | UTC (unless explicitly required otherwise)  |
+| **Leader election required**  | Yes                                         |
+| **Execution Mode**            | Single instance                             |
+| **Distributed Lock Required** | Yes                                         |
+| **Execution Timeout**         | 60 second                                   |
+| **Retry Policy**              | NA                                          |
+| **Failure Handling**          | Log and Skip                                |
+| **Idempotency**               | Yes                                         |
+| **Batch Size**                | 100                                         |
+| **Concurrency**               | Yes                                         |
+| **Monitoring and Alerting**   | NA                                          |
+| **Audit**                     | No                                          |
 
 #### IDS-BG-04 Outbox failed event retry
 
-| Attribute                        | Value                                                                          | 
-|----------------------------------|--------------------------------------------------------------------------------|
-| **Description**                  | Retry publishing pending outbox events or events that failed during publishing |  
-| **Interval**                     | every 1 minutes                                                                |
-| **Leader election required**     | Yes                                                                            |
+| Attribute                     | Value                                                                           | 
+|-------------------------------|---------------------------------------------------------------------------------|
+| **Job Name**                  | Outbox failed event retry                                                       |  
+| **Purpose**                   | Retry publishing pending outbox events or events that failed during publishing  |  
+| **Interval / Schedule**       | 1 minute                                                                        |
+| **Timezone**                  | UTC (unless explicitly required otherwise)                                      |
+| **Leader election required**  | Yes                                                                             |
+| **Execution Mode**            | Single instance (Kafka publish will distribute the load)                        |
+| **Distributed Lock Required** | Yes                                                                             |
+| **Execution Timeout**         | 60 second                                                                       |
+| **Retry Policy**              | NA                                                                              |
+| **Failure Handling**          | Log and Skip                                                                    |
+| **Idempotency**               | Yes                                                                             |
+| **Batch Size**                | 100                                                                             |
+| **Concurrency**               | Yes                                                                             |
+| **Monitoring and Alerting**   | NA                                                                              |
+| **Audit**                     | No                                                                              |
 
 ### Sequence Diagrams
 

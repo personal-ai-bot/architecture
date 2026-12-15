@@ -1,0 +1,25 @@
+
+
+// 1. User
+Table EVENT {
+  ID uuid [primary key]
+  EVENT_ID varchar [not null, unique]
+  EVENT_TYPE varchar [not null, note: 'USER_PARTIALLY_REGISTERED, USER_REQUESTED_OTP']
+  CORRELATION_ID varchar [not null]
+
+  CHANNEL varchar [not null]
+
+  SOURCE varchar [not null]
+  KEY varchar
+  VALUE blob [not null, note: 'value is encrypted']
+  EVENT_TIMESTAMP timestamp [not null]
+  EXPIRY_TIMESTAMP timestamp
+  
+  ATTEMPT_COUNT integer [not null, default: 0]
+  STATUS varchar [not null, note: 'COMPLETED, FAILED, PROCESSING, PENDING, EXPIRED']
+  ERROR_MESSAGE text 
+  COMPLETED_AT timestamp
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
+}
+
