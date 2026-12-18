@@ -1,23 +1,56 @@
 # Personal AI Assistant
 
-- Application Name: Personal AI Assistant
-- Application Tag line: Your AI. Your way.
-- Application Description: Personal AI Assistant is a cutting-edge AI application designed to provide personalized AI assistant experiences.
+**Your AI. Your way.** Personal AI Assistant is an AI application that gives every user a personalised assistant experience.
+This site holds its requirements, architecture, decisions and per-component design.
 
-## Requirements
+<div class="grid cards" markdown>
 
-- [Requirements are documented in here](./requirement/readme.md)
+-   :material-clipboard-text-outline:{ .lg .middle } **Requirements**
 
-## High Level Architecture
+    ---
 
-- [High Level Architecture is documented in here](./high-level-architecture/readme.md)
+    What the MVP must do: product scope, features and constraints.
 
-## FactSheets of Services
+    [:octicons-arrow-right-24: Product Overview](requirement/2026/mvp/overview.md)
 
-- [FactSheets of Services are documented in here](./factsheets/readme.md)
+-   :material-sitemap-outline:{ .lg .middle } **Architecture**
 
-## References
+    ---
 
-- [GitHub Repository](https://github.com/personal-ai-bot/architecture)
-- [Sequence Diagrams](https://mermaid.ai/)
-- [Entity Relationship Diagrams](https://dbdiagram.io/)
+    Layered and high-level architecture of the platform.
+
+    [:octicons-arrow-right-24: High Level Design](high-level-design/readme.md)
+
+-   :material-scale-balance:{ .lg .middle } **Decision Records**
+
+    ---
+
+    Per-component API inventories and recorded design decisions.
+
+    [:octicons-arrow-right-24: Decision records](adr/2026/file-management-service.md)
+
+-   :material-server-network:{ .lg .middle } **Component Level Design**
+
+    ---
+
+    Factsheets: requirements, data model, APIs, topics, jobs and flows per component.
+
+    [:octicons-arrow-right-24: Common Standards](component-level-design/general-guidelines/readme.md)
+
+-   :material-book-check-outline:{ .lg .middle } **Guidelines**
+
+    ---
+
+    API, event, background-job and coding standards every component follows.
+
+    [:octicons-arrow-right-24: API guidelines](guidelines/api-guidelines.md)
+
+-   :material-tools:{ .lg .middle } **Tools**
+
+    ---
+
+    Diagram tools used in these docs, with live samples.
+
+    [:octicons-arrow-right-24: Mermaid](tools/mermaid.md)
+
+</div>

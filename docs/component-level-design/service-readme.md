@@ -1,32 +1,9 @@
-# <Service Name> Service
+# <Component Name> Component
 
-
-## Table of Contents
-
-- [Introduction](#introduction)
-- [Requirements](#requirements)
-    - [Functional Requirements](#functional-requirements)
-    - [Non-Functional Requirements](#non-functional-requirements)
-- [Responsibility and boundary definition](#responsibility-and-boundary-definition)
-- [Technology and architecture decisions](#technology-and-architecture-decisions)
-- [Detailed Design](#detailed-design)
-    - [Database Design](#database-design)
-        - [Chosen Database](#chosen-database)
-        - [Entity Relationship Diagram](#entity-relationship-diagram)
-        - [Database Schema](#database-schema)
-    - [API Specifications](#api-specifications)
-    - [Topic Specifications](#topic-specifications)
-    - [Scheduled Jobs](#scheduled-jobs)
-    - [Sequence Diagrams](#sequence-diagrams)
-- [Dependencies](#dependencies)
-    - [Application Services](#application-services)
-    - [Infrastructure Service](#infrastructure-service)
-
----
 
 ## Introduction
 
-- <One or two sentences on what the service is responsible for.>
+- <One or two sentences on what the component is responsible for.>
 
 ---
 
@@ -41,7 +18,7 @@
 
 ### Non-Functional Requirements
 
-Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). List only service-specific NFRs here.
+Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). List only component-specific NFRs here.
 
 | ID | Category | Description |
 |----|----------|-------------|
@@ -51,9 +28,9 @@ Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). L
 
 ## Responsibility and boundary definition
 
-| Responsibility | <Service Name> Service | <External / Neighbouring System> |
-|----------------|------------------------|----------------------------------|
-|                | Yes / No / Partially   | Yes / No / <detail>              |
+| Responsibility | <Component Name> Component | <External / Neighbouring System> |
+|----------------|----------------------------|----------------------------------|
+|                | Yes / No / Partially       | Yes / No / <detail>              |
 
 ---
 
@@ -68,16 +45,16 @@ Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). L
 | 03    | Cache                    | Redis               |
 | 04    | Secret Management        | AWS Secrets Manager |
 | 05    | Configuration Management | AWS Parameter Store |
-| 06    | Messaging Service        | Kafka               |
+| 06    | Messaging Provider       | Kafka               |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area        | Decision Taken                           |
-|-------|----------------------|------------------------------------------|
-| 01    | Service architecture | Microservices                            |
-| 02    | API communication    | REST APIs (Synchronous and Asynchronous) |
+| Sl No | Decision Area          | Decision Taken                           |
+|-------|------------------------|------------------------------------------|
+| 01    | Component architecture | Microservices                            |
+| 02    | API communication      | REST APIs (Synchronous and Asynchronous) |
 
-### <Service Name> Service Decisions
+### <Component Name> Component Decisions
 
 | Sl No | Decision Area | Decision Taken |
 |-------|---------------|----------------|
@@ -105,8 +82,8 @@ Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). L
 | **Encryption at rest and in transit** | Required                      |
 | **Multi-region disaster recovery**    | Required                      |
 
-- <Why this database type fits the service's characteristics.>
-- We can go with <engine, e.g. Amazon RDS for PostgreSQL> for the <Service Name> Service database.
+- <Why this database type fits the component's characteristics.>
+- We can go with <engine, e.g. Amazon RDS for PostgreSQL> for the <Component Name> Component database.
 
 #### Entity Relationship Diagram
 
@@ -154,9 +131,9 @@ View required: **Yes / No**. <Why: e.g. a business rule or multi-table join reus
 
 <If Yes, list each view and give its creation statement:>
 
-| View Name   | Purpose |
-|-------------|---------|
-| V_<NAME>    |         |
+| View Name | Purpose |
+|-----------|---------|
+| V_<NAME>  |         |
 
 ```sql
 CREATE VIEW V_<NAME> AS
@@ -185,15 +162,18 @@ SELECT ...;
 | **Read/Write Heavy**             | NA                                  |
 | **Success Http Status Code**     | 200 OK                              |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "status": "UP"
-}
-```
+=== "Response"
+
+    ```json
+    {
+      "status": "UP"
+    }
+    ```
+
 
 ### Topic Specifications
 
@@ -202,7 +182,7 @@ SELECT ...;
 | Attribute            | Value                                                 |
 |----------------------|-------------------------------------------------------|
 | **Topic Name**       | `paia.<event-category>.<env>.topic`                   |
-| **Owner**            | <Owning service>                                      |
+| **Owner**            | <Owning component>                                    |
 | **Consumer Name**    | `paia.<consumers>.<event-category>.<env>.consumer`    |
 | **DLQ Name**         | `paia.<consumers>.<event-category>.<env>.dlq`         |
 | **Idempotency**      | Yes                                                   |
@@ -211,68 +191,69 @@ SELECT ...;
 | **Batch Supported**  | No                                                    |
 | **Key**              | <Stable business id> (<why: ordering / partitioning>) |
 
-**Kafka Success Payload**:
+=== "Kafka Success"
 
-```json
-{
-  "headers": {
-    "X-Correlation-Id": "<CorrelationId>"
-  },
-  "key": "<PartitionKey>",
-  "value": {
-    "eventId": "<UUID>",
-    "eventType": "<EVENT_TYPE>",
-    "source": "<producer-service>",
-    "timestamp": "<UTC timestamp>",
-    "expiryTimestamp": null,
-    "data": {
-      "...": "event-specific payload"
-    }
-  }
-}
-```
-
-**Kafka Failure Payload**:
-
-```json
-{
-  "headers": {
-    "X-Correlation-Id": "<CorrelationId>"
-  },
-  "key": "<PartitionKey>",
-  "value": {
-    "eventId": "<UUID>",
-    "eventType": "<EVENT_TYPE>_RESPONSE",
-    "source": "<consumer-service>",
-    "timestamp": "<UTC timestamp>",
-    "expiryTimestamp": null,
-    "data": {
-      "status": "FAILED"
-    },
-    "errors": [
-      {
-        "code": "<error_code>",
-        "service": "<service_name>",
-        "correlationId": "<correlation_id>",
-        "timestamp": "<timestamp>",
-        "error": {
-          "technical_error": [
-            {
-              "message": "<technical error message>"
-            }
-          ],
-          "business_error": [
-            {
-              "component": "<component_name>",
-              "message": "<business error message>"
-            }
-          ]
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
+      },
+      "key": "<PartitionKey>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "<EVENT_TYPE>",
+        "source": "<producer-service>",
+        "timestamp": "<UTC timestamp>",
+        "expiryTimestamp": null,
+        "data": {
+          "...": "event-specific payload"
         }
       }
-    ]
-  }
-}
-```
+    }
+    ```
+
+=== "Kafka Failure"
+
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
+      },
+      "key": "<PartitionKey>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "<EVENT_TYPE>_RESPONSE",
+        "source": "<consumer-service>",
+        "timestamp": "<UTC timestamp>",
+        "expiryTimestamp": null,
+        "data": {
+          "status": "FAILED"
+        },
+        "errors": [
+          {
+            "code": "<error_code>",
+            "service": "<service_name>",
+            "correlationId": "<correlation_id>",
+            "timestamp": "<timestamp>",
+            "error": {
+              "technical_error": [
+                {
+                  "message": "<technical error message>"
+                }
+              ],
+              "business_error": [
+                {
+                  "component": "<component_name>",
+                  "message": "<business error message>"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+    ```
+
 
 ### Scheduled Jobs
 
@@ -323,16 +304,16 @@ sequenceDiagram
 
 ## Dependencies
 
-### Application Services
+### Application Components
 
 | Attribute | Description |
 |-----------|-------------|
 |           |             |
 
-### Infrastructure Service
+### Infrastructure Providers
 
-| Attribute             | Description                          |
-|-----------------------|--------------------------------------|
-| Secret Service        | For central secret management        |
-| Configuration Service | For central configuration management |
-| SQL Database          | For storing <service> data           |
+| Attribute              | Description                          |
+|------------------------|--------------------------------------|
+| Secret Provider        | For central secret management        |
+| Configuration Provider | For central configuration management |
+| SQL Database           | For storing <component> data         |

@@ -32,10 +32,10 @@
 
 - Default Response Headers
 
-| Header Name          | Required | Comment                              |
-|----------------------|----------|--------------------------------------|
-| **X-Correlation-Id** | true     | The correlationId used for tracing   |
-| **Content-Type**     | true     | Must be `application/json`           |
+| Header Name          | Required | Comment                            |
+|----------------------|----------|------------------------------------|
+| **X-Correlation-Id** | true     | The correlationId used for tracing |
+| **Content-Type**     | true     | Must be `application/json`         |
 
 
 - **Distributed Tracing:** An `X-Correlation-Id` header must be propagated in all API requests and async messages (e.g., Kafka events) to enable end-to-end tracing and debugging.
@@ -64,7 +64,7 @@
 }
 ```
 
-- All APIs must use standardized **Http Status** codes for common scenarios to facilitate consistent error handling across services.
+- All APIs must use standardized **Http Status** codes for common scenarios to facilitate consistent error handling across components.
 
 | Scenario                                            | Status code                 |
 |-----------------------------------------------------|-----------------------------|

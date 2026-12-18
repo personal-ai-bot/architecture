@@ -1,62 +1,9 @@
-# Subscription Service
-
-## Table of Contents
-
-- [Introduction](#introduction)
-- [Requirements](#requirements)
-    - [Functional Requirements](#functional-requirements)
-    - [Non-Functional Requirements](#non-functional-requirements)
-- [Responsibility and boundary definition](#responsibility-and-boundary-definition)
-- [Technology and architecture decisions](#technology-and-architecture-decisions)
-- [Detailed Design](#detailed-design)
-    - [Database Design](#database-design)
-        - [Chosen Database](#chosen-database)
-        - [Entity Relationship Diagram](#entity-relationship-diagram)
-        - [Database Schema](#database-schema)
-    - [API Specifications](#api-specifications)
-        - [Health Check Endpoint API](#health-check-endpoint-api)
-        - [List Plans API](#list-plans-api)
-        - [Read Plan Details API](#read-plan-details-api)
-        - [Create Plan API](#create-plan-api)
-        - [Update Plan API](#update-plan-api)
-        - [Disable Plan API](#disable-plan-api)
-        - [List Features API](#list-features-api)
-        - [Read Feature Details API](#read-feature-details-api)
-        - [Create Feature API](#create-feature-api)
-        - [Update Feature API](#update-feature-api)
-        - [Disable Feature API](#disable-feature-api)
-        - [List Usage Limits API](#list-usage-limits-api)
-        - [Read Usage Limit Details API](#read-usage-limit-details-api)
-        - [Create Usage Limit API](#create-usage-limit-api)
-        - [Update Usage Limit API](#update-usage-limit-api)
-        - [Disable Usage Limit API](#disable-usage-limit-api)
-        - [Read Current Subscription API](#read-current-subscription-api)
-        - [Create Subscription API](#create-subscription-api)
-        - [Change Subscription Plan API](#change-subscription-plan-api)
-        - [Cancel Subscription API](#cancel-subscription-api)
-        - [Payment Provider Webhook API](#payment-provider-webhook-api)
-    - [Topic Specifications](#topic-specifications)
-        - [Subscription Lifecycle Topic](#subscription-lifecycle-topic)
-        - [Email Notification Topic](#email-notification-topic)
-    - [Scheduled Jobs](#scheduled-jobs)
-        - [SUB-BG-01 Subscription Expiration](#sub-bg-01-subscription-expiration)
-        - [SUB-BG-02 Failed Payment Notification](#sub-bg-02-failed-payment-notification)
-        - [SUB-BG-03 Outbox Failed Event Retry](#sub-bg-03-outbox-failed-event-retry)
-        - [SUB-BG-04 Old Outbox Cleanup](#sub-bg-04-old-outbox-cleanup)
-    - [Sequence Diagrams](#sequence-diagrams)
-        - [New Subscription Flow](#new-subscription-flow)
-        - [Subscription Cancellation Flow](#subscription-cancellation-flow)
-- [Important Considerations](#important-considerations)
-- [Dependencies](#dependencies)
-    - [Application Services](#application-services)
-    - [Infrastructure Service](#infrastructure-service)
-
----
+# Subscription Component
 
 ## Introduction
 
-- The Subscription Service manages subscription plans and individual user subscriptions. It maintains plan information, manages the subscription lifecycle, integrates with payment providers and handles subscription upgrades, downgrades, renewals and cancellations.
-- The service works with the Entitlement Service to determine the features and limits applicable to a user's subscription.
+- The Subscription Component manages subscription plans and individual user subscriptions. It maintains plan information, manages the subscription lifecycle, integrates with payment providers and handles subscription upgrades, downgrades, renewals and cancellations.
+- The component works with the Entitlement Component to determine the features and limits applicable to a user's subscription.
 
 ---
 
@@ -64,23 +11,23 @@
 
 ### Functional Requirements
 
-| ID | Description                                                                               |
-|----|-------------------------------------------------------------------------------------------|
-| 01 | Support product-defined subscription plans such as Free, Go, Plus and Pro                 |
-| 02 | Manage subscription plans, including pricing, currency and validity period                |
-| 03 | Support individual user subscriptions                                                     |
-| 04 | Provide a default Free plan for every registered user                                     |
-| 05 | Support subscription purchases through an integrated payment provider                     |
-| 06 | Track subscription payment status                                                         |
-| 07 | Automatically update subscription status when it expires                                  |
-| 08 | Notify users about payment failures, subscription cancellations and expirations           |
-| 09 | Provide users with their current subscription information                                 |
-| 10 | Integrate with the Entitlement Service to make the applicable plan entitlements available |
-| 11 | Manage the catalog of features and usage limits that plans are composed of                |
+| ID | Description                                                                                 |
+|----|---------------------------------------------------------------------------------------------|
+| 01 | Support product-defined subscription plans such as Free, Go, Plus and Pro                   |
+| 02 | Manage subscription plans, including pricing, currency and validity period                  |
+| 03 | Support individual user subscriptions                                                       |
+| 04 | Provide a default Free plan for every registered user                                       |
+| 05 | Support subscription purchases through an integrated payment provider                       |
+| 06 | Track subscription payment status                                                           |
+| 07 | Automatically update subscription status when it expires                                    |
+| 08 | Notify users about payment failures, subscription cancellations and expirations             |
+| 09 | Provide users with their current subscription information                                   |
+| 10 | Integrate with the Entitlement Component to make the applicable plan entitlements available |
+| 11 | Manage the catalog of features and usage limits that plans are composed of                  |
 
 ### Non-Functional Requirements
 
-Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md). Service-specific NFRs:
+Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md). Component-specific NFRs:
 
 | ID | Category     | Description                                                                                                      |
 |----|--------------|------------------------------------------------------------------------------------------------------------------|
@@ -97,7 +44,7 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 
 ## Responsibility and boundary definition
 
-### Subscription Service responsibilities
+### Subscription Component responsibilities
 
 - Manage subscription plans.
 - Maintain plan pricing and validity information.
@@ -109,12 +56,12 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 - Handle subscription renewal and cancellation.
 - Identify expired subscriptions.
 - Publish subscription lifecycle events.
-- Notify users through the Notification Service.
-- Coordinate with the Entitlement Service when a user's applicable plan changes.
+- Notify users through the Notification Component.
+- Coordinate with the Entitlement Component when a user's applicable plan changes.
 
 ### Boundary definition
 
-Out of scope for the Subscription Service:
+Out of scope for the Subscription Component:
 
 - Authentication and user identity management.
 - Defining or enforcing feature access.
@@ -124,14 +71,14 @@ Out of scope for the Subscription Service:
 - Sending emails directly.
 - Storing payment credentials or card information.
 
-| Service              | Responsibility                                        |
-|----------------------|-------------------------------------------------------|
-| Identity Service     | User registration and identity lifecycle              |
-| Subscription Service | Plans, subscriptions, pricing and payment lifecycle   |
-| Entitlement Service  | Feature access, model access and usage limits         |
-| Usage Service        | Usage tracking, quota consumption and usage reporting |
-| Notification Service | Email and other notification delivery                 |
-| Payment Provider     | Payment processing and transaction confirmation       |
+| Component              | Responsibility                                        |
+|------------------------|-------------------------------------------------------|
+| Identity Component     | User registration and identity lifecycle              |
+| Subscription Component | Plans, subscriptions, pricing and payment lifecycle   |
+| Entitlement Component  | Feature access, model access and usage limits         |
+| Usage Component        | Usage tracking, quota consumption and usage reporting |
+| Notification Component | Email and other notification delivery                 |
+| Payment Provider       | Payment processing and transaction confirmation       |
 
 ---
 
@@ -146,19 +93,19 @@ Out of scope for the Subscription Service:
 | 03    | Cache                    | Redis (if required)         |
 | 04    | Secret Management        | AWS Secrets Manager         |
 | 05    | Configuration Management | AWS Parameter Store         |
-| 06    | Messaging Service        | Kafka                       |
+| 06    | Messaging Provider       | Kafka                       |
 | 07    | Database Access          | Spring Data JPA / Hibernate |
 | 08    | Payment Integration      | External payment provider   |
 | 09    | Deployment               | Containerized application   |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area        | Decision Taken                           |
-|-------|----------------------|------------------------------------------|
-| 01    | Service architecture | Microservices                            |
-| 02    | API communication    | REST APIs (Synchronous and Asynchronous) |
+| Sl No | Decision Area          | Decision Taken                           |
+|-------|------------------------|------------------------------------------|
+| 01    | Component architecture | Microservices                            |
+| 02    | API communication      | REST APIs (Synchronous and Asynchronous) |
 
-### Subscription Service Decisions
+### Subscription Component Decisions
 
 | Sl No | Decision Area          | Decision Taken                                                                                                                     |
 |-------|------------------------|------------------------------------------------------------------------------------------------------------------------------------|
@@ -172,12 +119,14 @@ Out of scope for the Subscription Service:
 | 08    | Expiration             | An expired paid subscription falls back to the Free plan, if the account remains eligible                                          |
 | 09    | Payment failure        | Failed payments are tracked and the user is notified to retry payment                                                              |
 | 10    | Payment verification   | Payment status is updated based on verified payment-provider notifications, not browser redirects                                  |
-| 11    | Entitlements           | Applicable entitlements are determined by the Entitlement Service                                                                  |
-| 12    | Usage                  | Usage tracking and reporting belong to the Usage Service                                                                           |
+| 11    | Entitlements           | Applicable entitlements are determined by the Entitlement Component                                                                |
+| 12    | Usage                  | Usage tracking and reporting belong to the Usage Component                                                                         |
 | 13    | Event publishing       | Use the Transactional Outbox Pattern for subscription lifecycle and notification events                                            |
 | 14    | Features and limits    | Features and usage limits are reusable catalog entries linked to plans (many-to-many). They are disabled, never physically deleted |
 
-**Note:** Upgrade payment and proration rules are still to be finalized (see [Open Questions](#open-questions)).
+!!! note
+
+    Upgrade payment and proration rules are still to be finalized (see [Open Questions](#open-questions)).
 
 ---
 
@@ -203,7 +152,7 @@ Out of scope for the Subscription Service:
 
 - A relational database is recommended because subscription and payment operations require transactional consistency and structured relationships.
 - ACID transactions and unique constraints are needed to prevent conflicting subscriptions, to process payment notifications idempotently and to support the Transactional Outbox Pattern.
-- We can go with Amazon RDS for PostgreSQL for the Subscription Service database.
+- We can go with Amazon RDS for PostgreSQL for the Subscription Component database.
 
 #### Entity Relationship Diagram
 
@@ -364,7 +313,7 @@ Stores user subscription information.
 | Column          | Data Type   | Size | Constraint   | Description                                         |
 |-----------------|-------------|------|--------------|-----------------------------------------------------|
 | ID              | UUID        | -    | PK, NOT NULL | Unique user subscription identifier                 |
-| USER_ID         | UUID        | -    | NOT NULL     | Reference to the user (owned by Identity Service)   |
+| USER_ID         | UUID        | -    | NOT NULL     | Reference to the user (owned by Identity Component) |
 | PLAN_ID         | UUID        | -    | FK, NOT NULL | Reference to PLAN.ID                                |
 | START_DATE      | TIMESTAMPTZ | -    | NULL         | Subscription start date                             |
 | EXPIRATION_DATE | TIMESTAMPTZ | -    | NULL         | Subscription expiration date                        |
@@ -467,11 +416,12 @@ Stores events to be published to Kafka (Transactional Outbox Pattern).
 | IDX_OUTBOX_EVENTS_STATUS  | `INDEX (STATUS)`                              | Efficiently retrieve events based on status        |
 
 **Views**
+{ #views }
 
 View required: **Yes**. The "current applicable subscription" rule (`ACTIVE` or `CANCELLED`, not yet expired, latest expiration wins) is used by the Read Current Subscription API and the Create/Change/Cancel Subscription validations. One view keeps that rule in one place.
 
-| View Name                   | Purpose                                                                                        |
-|-----------------------------|------------------------------------------------------------------------------------------------|
+| View Name                   | Purpose                                                                                           |
+|-----------------------------|---------------------------------------------------------------------------------------------------|
 | V_USER_CURRENT_SUBSCRIPTION | One row per user with their current applicable paid subscription and plan; no row means Free plan |
 
 ```sql
@@ -515,15 +465,18 @@ ORDER BY US.USER_ID, US.EXPIRATION_DATE DESC;
 | **Read/Write Heavy**             | NA                                      |
 | **Success Http Status Code**     | 200 OK                                  |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "status": "UP"
-}
-```
+=== "Response"
+
+    ```json
+    {
+      "status": "UP"
+    }
+    ```
+
 
 #### List Plans API
 
@@ -547,13 +500,77 @@ Returns the list of enabled subscription plans.
 | **Read/Write Heavy**             | Read Heavy                    |
 | **Success Http Status Code**     | 200 OK                        |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "plans": [
+=== "Response"
+
+    ```json
+    {
+      "plans": [
+        {
+          "id": "<plan_id>",
+          "name": "<plan_name>",
+          "plan": "<plan_code>",
+          "amount": 0,
+          "currency": "USD",
+          "validityPeriodDays": 30,
+          "features": [
+            {
+              "id": "<feature_id>",
+              "name": "<feature_name>",
+              "value": "<feature_value>"
+            }
+          ],
+          "usageLimits": [
+            {
+              "id": "<usage_limit_id>",
+              "name": "<usage_limit_name>",
+              "value": "<usage_limit_value>",
+              "unit": "<usage_limit_unit>",
+              "period": "<usage_limit_period>"
+            }
+          ]
+        }
+      ]
+    }
+    ```
+
+
+#### Read Plan Details API
+
+Returns details of a specific subscription plan, including its features and limits.
+
+!!! note
+
+    Plan responses include only enabled features and usage limits.
+
+| Attribute                        | Value                                  |
+|----------------------------------|----------------------------------------|
+| **Protocol**                     | REST                                   |
+| **Method**                       | GET                                    |
+| **Endpoint**                     | `/subscriptions/api/v1/plans/{planId}` |
+| **Timeout**                      | 60 seconds                             |
+| **Authentication**               | Yes                                    |
+| **Authorization**                | No                                     |
+| **Caching**                      | Yes                                    |
+| **Audit**                        | No                                     |
+| **Synchronous/Asynchronous**     | Synchronous                            |
+| **Number of request per second** |                                        |
+| **Idempotency**                  | Yes                                    |
+| **Pagination**                   | NA                                     |
+| **Internal/External**            | External                               |
+| **Read/Write Heavy**             | Read Heavy                             |
+| **Success Http Status Code**     | 200 OK                                 |
+
+=== "Request"
+
+    None
+
+=== "Response"
+
+    ```json
     {
       "id": "<plan_id>",
       "name": "<plan_name>",
@@ -578,64 +595,8 @@ Returns the list of enabled subscription plans.
         }
       ]
     }
-  ]
-}
-```
+    ```
 
-#### Read Plan Details API
-
-Returns details of a specific subscription plan, including its features and limits.
-
-**Note**: Plan responses include only enabled features and usage limits.
-
-| Attribute                        | Value                                  |
-|----------------------------------|----------------------------------------|
-| **Protocol**                     | REST                                   |
-| **Method**                       | GET                                    |
-| **Endpoint**                     | `/subscriptions/api/v1/plans/{planId}` |
-| **Timeout**                      | 60 seconds                             |
-| **Authentication**               | Yes                                    |
-| **Authorization**                | No                                     |
-| **Caching**                      | Yes                                    |
-| **Audit**                        | No                                     |
-| **Synchronous/Asynchronous**     | Synchronous                            |
-| **Number of request per second** |                                        |
-| **Idempotency**                  | Yes                                    |
-| **Pagination**                   | NA                                     |
-| **Internal/External**            | External                               |
-| **Read/Write Heavy**             | Read Heavy                             |
-| **Success Http Status Code**     | 200 OK                                 |
-
-**Request Payload**: None
-
-**Response Payload**:
-
-```json
-{
-  "id": "<plan_id>",
-  "name": "<plan_name>",
-  "plan": "<plan_code>",
-  "amount": 0,
-  "currency": "USD",
-  "validityPeriodDays": 30,
-  "features": [
-    {
-      "id": "<feature_id>",
-      "name": "<feature_name>",
-      "value": "<feature_value>"
-    }
-  ],
-  "usageLimits": [
-    {
-      "id": "<usage_limit_id>",
-      "name": "<usage_limit_name>",
-      "value": "<usage_limit_value>",
-      "unit": "<usage_limit_unit>",
-      "period": "<usage_limit_period>"
-    }
-  ]
-}
-```
 
 #### Create Plan API
 
@@ -659,27 +620,32 @@ Creates a new subscription plan. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                   |
 | **Success Http Status Code**     | 201 CREATED                   |
 
-**Request Payload**:
+=== "Request"
 
-```json
-{
-  "name": "<plan_name>",
-  "plan": "<plan_code>",
-  "amount": 0,
-  "currency": "USD",
-  "validityPeriodDays": 30,
-  "featureIds": [
-    "<feature_id>"
-  ],
-  "usageLimitIds": [
-    "<usage_limit_id>"
-  ]
-}
-```
+    ```json
+    {
+      "name": "<plan_name>",
+      "plan": "<plan_code>",
+      "amount": 0,
+      "currency": "USD",
+      "validityPeriodDays": 30,
+      "featureIds": [
+        "<feature_id>"
+      ],
+      "usageLimitIds": [
+        "<usage_limit_id>"
+      ]
+    }
+    ```
 
-**Response Payload**: The created plan, in the same shape as the Read Plan Details API response (features and usage limits with their actual values).
+=== "Response"
 
-**Note**: Every `featureIds` and `usageLimitIds` entry must reference an existing, enabled feature or limit, and a plan may not contain two limits with the same name. Otherwise the API returns `400 BAD_REQUEST`.
+    The created plan, in the same shape as the Read Plan Details API response (features and usage limits with their actual values).
+
+
+!!! note
+
+    Every `featureIds` and `usageLimitIds` entry must reference an existing, enabled feature or limit, and a plan may not contain two limits with the same name. Otherwise the API returns `400 BAD_REQUEST`.
 
 #### Update Plan API
 
@@ -703,11 +669,18 @@ Updates an existing subscription plan. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                            |
 | **Success Http Status Code**     | 200 OK                                 |
 
-**Request Payload**: Same as the Create Plan API.
+=== "Request"
 
-**Response Payload**: The updated plan, in the same shape as the Read Plan Details API response.
+    Same as the Create Plan API.
 
-**Note**: The `featureIds` and `usageLimitIds` lists replace the plan's current links. The same validation as the Create Plan API applies.
+=== "Response"
+
+    The updated plan, in the same shape as the Read Plan Details API response.
+
+
+!!! note
+
+    The `featureIds` and `usageLimitIds` lists replace the plan's current links. The same validation as the Create Plan API applies.
 
 #### Disable Plan API
 
@@ -731,11 +704,18 @@ Disables a subscription plan. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                            |
 | **Success Http Status Code**     | 204 NO_CONTENT                         |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**: None
+    None
 
-**Note**: The plan is disabled (`ENABLED = false`), not physically deleted, because existing subscriptions may still reference it.
+=== "Response"
+
+    None
+
+
+!!! note
+
+    The plan is disabled (`ENABLED = false`), not physically deleted, because existing subscriptions may still reference it.
 
 #### List Features API
 
@@ -759,22 +739,25 @@ Returns all features, including disabled ones. Administrative API.
 | **Read/Write Heavy**             | Read Heavy                       |
 | **Success Http Status Code**     | 200 OK                           |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "features": [
+=== "Response"
+
+    ```json
     {
-      "id": "<feature_id>",
-      "name": "<feature_name>",
-      "value": "<feature_value>",
-      "enabled": true
+      "features": [
+        {
+          "id": "<feature_id>",
+          "name": "<feature_name>",
+          "value": "<feature_value>",
+          "enabled": true
+        }
+      ]
     }
-  ]
-}
-```
+    ```
+
 
 #### Read Feature Details API
 
@@ -798,18 +781,21 @@ Returns a specific feature. Administrative API.
 | **Read/Write Heavy**             | Read Heavy                                   |
 | **Success Http Status Code**     | 200 OK                                       |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "id": "<feature_id>",
-  "name": "<feature_name>",
-  "value": "<feature_value>",
-  "enabled": true
-}
-```
+=== "Response"
+
+    ```json
+    {
+      "id": "<feature_id>",
+      "name": "<feature_name>",
+      "value": "<feature_value>",
+      "enabled": true
+    }
+    ```
+
 
 #### Create Feature API
 
@@ -833,26 +819,27 @@ Creates a new feature. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                      |
 | **Success Http Status Code**     | 201 CREATED                      |
 
-**Request Payload**:
+=== "Request"
 
-```json
-{
-  "name": "<feature_name>",
-  "value": "<feature_value>",
-  "enabled": true
-}
-```
+    ```json
+    {
+      "name": "<feature_name>",
+      "value": "<feature_value>",
+      "enabled": true
+    }
+    ```
 
-**Response Payload**:
+=== "Response"
 
-```json
-{
-  "id": "<feature_id>",
-  "name": "<feature_name>",
-  "value": "<feature_value>",
-  "enabled": true
-}
-```
+    ```json
+    {
+      "id": "<feature_id>",
+      "name": "<feature_name>",
+      "value": "<feature_value>",
+      "enabled": true
+    }
+    ```
+
 
 #### Update Feature API
 
@@ -876,11 +863,18 @@ Updates an existing feature. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                                  |
 | **Success Http Status Code**     | 200 OK                                       |
 
-**Request Payload**: Same as the Create Feature API.
+=== "Request"
 
-**Response Payload**: The updated feature, in the same shape as the Read Feature Details API response.
+    Same as the Create Feature API.
 
-**Note**: The change applies to every plan that includes this feature.
+=== "Response"
+
+    The updated feature, in the same shape as the Read Feature Details API response.
+
+
+!!! note
+
+    The change applies to every plan that includes this feature.
 
 #### Disable Feature API
 
@@ -904,11 +898,18 @@ Disables a feature. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                                  |
 | **Success Http Status Code**     | 204 NO_CONTENT                               |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**: None
+    None
 
-**Note**: The feature is disabled (`ENABLED = false`), not physically deleted, because plans and existing subscriptions may still reference it. Disabled features are no longer returned in plan responses and cannot be added to plans.
+=== "Response"
+
+    None
+
+
+!!! note
+
+    The feature is disabled (`ENABLED = false`), not physically deleted, because plans and existing subscriptions may still reference it. Disabled features are no longer returned in plan responses and cannot be added to plans.
 
 #### List Usage Limits API
 
@@ -932,24 +933,27 @@ Returns all usage limits, including disabled ones. Administrative API.
 | **Read/Write Heavy**             | Read Heavy                           |
 | **Success Http Status Code**     | 200 OK                               |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "usageLimits": [
+=== "Response"
+
+    ```json
     {
-      "id": "<usage_limit_id>",
-      "name": "<usage_limit_name>",
-      "value": "<usage_limit_value>",
-      "unit": "<usage_limit_unit>",
-      "period": "<usage_limit_period>",
-      "enabled": true
+      "usageLimits": [
+        {
+          "id": "<usage_limit_id>",
+          "name": "<usage_limit_name>",
+          "value": "<usage_limit_value>",
+          "unit": "<usage_limit_unit>",
+          "period": "<usage_limit_period>",
+          "enabled": true
+        }
+      ]
     }
-  ]
-}
-```
+    ```
+
 
 #### Read Usage Limit Details API
 
@@ -973,20 +977,23 @@ Returns a specific usage limit. Administrative API.
 | **Read/Write Heavy**             | Read Heavy                                          |
 | **Success Http Status Code**     | 200 OK                                              |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "id": "<usage_limit_id>",
-  "name": "<usage_limit_name>",
-  "value": "<usage_limit_value>",
-  "unit": "<usage_limit_unit>",
-  "period": "<usage_limit_period>",
-  "enabled": true
-}
-```
+=== "Response"
+
+    ```json
+    {
+      "id": "<usage_limit_id>",
+      "name": "<usage_limit_name>",
+      "value": "<usage_limit_value>",
+      "unit": "<usage_limit_unit>",
+      "period": "<usage_limit_period>",
+      "enabled": true
+    }
+    ```
+
 
 #### Create Usage Limit API
 
@@ -1010,30 +1017,31 @@ Creates a new usage limit. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                               |
 | **Success Http Status Code**     | 201 CREATED                               |
 
-**Request Payload**:
+=== "Request"
 
-```json
-{
-  "name": "<usage_limit_name>",
-  "value": "<usage_limit_value>",
-  "unit": "<usage_limit_unit>",
-  "period": "<usage_limit_period>",
-  "enabled": true
-}
-```
+    ```json
+    {
+      "name": "<usage_limit_name>",
+      "value": "<usage_limit_value>",
+      "unit": "<usage_limit_unit>",
+      "period": "<usage_limit_period>",
+      "enabled": true
+    }
+    ```
 
-**Response Payload**:
+=== "Response"
 
-```json
-{
-  "id": "<usage_limit_id>",
-  "name": "<usage_limit_name>",
-  "value": "<usage_limit_value>",
-  "unit": "<usage_limit_unit>",
-  "period": "<usage_limit_period>",
-  "enabled": true
-}
-```
+    ```json
+    {
+      "id": "<usage_limit_id>",
+      "name": "<usage_limit_name>",
+      "value": "<usage_limit_value>",
+      "unit": "<usage_limit_unit>",
+      "period": "<usage_limit_period>",
+      "enabled": true
+    }
+    ```
+
 
 #### Update Usage Limit API
 
@@ -1057,11 +1065,18 @@ Updates an existing usage limit. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                                         |
 | **Success Http Status Code**     | 200 OK                                              |
 
-**Request Payload**: Same as the Create Usage Limit API.
+=== "Request"
 
-**Response Payload**: The updated usage limit, in the same shape as the Read Usage Limit Details API response.
+    Same as the Create Usage Limit API.
 
-**Note**: The change applies to every plan that includes this usage limit.
+=== "Response"
+
+    The updated usage limit, in the same shape as the Read Usage Limit Details API response.
+
+
+!!! note
+
+    The change applies to every plan that includes this usage limit.
 
 #### Disable Usage Limit API
 
@@ -1085,11 +1100,18 @@ Disables a usage limit. Administrative API.
 | **Read/Write Heavy**             | Write Heavy                                         |
 | **Success Http Status Code**     | 204 NO_CONTENT                                      |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**: None
+    None
 
-**Note**: The usage limit is disabled (`ENABLED = false`), not physically deleted, because plans and existing subscriptions may still reference it. Disabled usage limits are no longer returned in plan responses and cannot be added to plans.
+=== "Response"
+
+    None
+
+
+!!! note
+
+    The usage limit is disabled (`ENABLED = false`), not physically deleted, because plans and existing subscriptions may still reference it. Disabled usage limits are no longer returned in plan responses and cannot be added to plans.
 
 #### Read Current Subscription API
 
@@ -1113,26 +1135,31 @@ Returns the authenticated user's current applicable subscription. If the user ha
 | **Read/Write Heavy**             | Read Heavy                                |
 | **Success Http Status Code**     | 200 OK                                    |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "userSubscriptionId": "<user_subscription_id>",
-  "plan": {
-    "id": "<plan_id>",
-    "name": "Plus",
-    "plan": "PLUS"
-  },
-  "status": "ACTIVE",
-  "startDate": "2026-12-01T00:00:00Z",
-  "expirationDate": "2026-12-31T00:00:00Z",
-  "autoRenew": true
-}
-```
+=== "Response"
 
-**Note**: When the Free plan applies, `userSubscriptionId`, `startDate` and `expirationDate` are `null`.
+    ```json
+    {
+      "userSubscriptionId": "<user_subscription_id>",
+      "plan": {
+        "id": "<plan_id>",
+        "name": "Plus",
+        "plan": "PLUS"
+      },
+      "status": "ACTIVE",
+      "startDate": "2026-12-01T00:00:00Z",
+      "expirationDate": "2026-12-31T00:00:00Z",
+      "autoRenew": true
+    }
+    ```
+
+
+!!! note
+
+    When the Free plan applies, `userSubscriptionId`, `startDate` and `expirationDate` are `null`.
 
 #### Create Subscription API
 
@@ -1156,29 +1183,32 @@ Creates a subscription for the authenticated user and initiates payment.
 | **Read/Write Heavy**             | Write Heavy                                                      |
 | **Success Http Status Code**     | 202 ACCEPTED                                                     |
 
-**Request Payload**:
+=== "Request"
 
-```json
-{
-  "planId": "<plan_id>"
-}
-```
+    ```json
+    {
+      "planId": "<plan_id>"
+    }
+    ```
 
-**Response Payload**:
+=== "Response"
 
-```json
-{
-  "userSubscriptionId": "<user_subscription_id>",
-  "status": "CREATED",
-  "payment": {
-    "paymentId": "<payment_id>",
-    "status": "PENDING",
-    "checkoutReference": "<payment-provider checkout reference>"
-  }
-}
-```
+    ```json
+    {
+      "userSubscriptionId": "<user_subscription_id>",
+      "status": "CREATED",
+      "payment": {
+        "paymentId": "<payment_id>",
+        "status": "PENDING",
+        "checkoutReference": "<payment-provider checkout reference>"
+      }
+    }
+    ```
 
-**Note**: The client must not provide the payment amount or currency as authoritative values. These are always taken from the stored plan.
+
+!!! note
+
+    The client must not provide the payment amount or currency as authoritative values. These are always taken from the stored plan.
 
 #### Change Subscription Plan API
 
@@ -1202,17 +1232,22 @@ Upgrades or downgrades the user's subscription.
 | **Read/Write Heavy**             | Write Heavy                                                    |
 | **Success Http Status Code**     | 200 OK                                                         |
 
-**Request Payload**:
+=== "Request"
 
-```json
-{
-  "planId": "<new_plan_id>"
-}
-```
+    ```json
+    {
+      "planId": "<new_plan_id>"
+    }
+    ```
 
-**Response Payload**: The updated subscription, in the same shape as the Read Current Subscription API response.
+=== "Response"
 
-**Note**: Downgrade is applied immediately. Upgrade payment and proration rules are still to be finalized (see [Open Questions](#open-questions)).
+    The updated subscription, in the same shape as the Read Current Subscription API response.
+
+
+!!! note
+
+    Downgrade is applied immediately. Upgrade payment and proration rules are still to be finalized (see [Open Questions](#open-questions)).
 
 #### Cancel Subscription API
 
@@ -1236,18 +1271,21 @@ Cancels the user's subscription. Access continues until the expiration date.
 | **Read/Write Heavy**             | Write Heavy                                                       |
 | **Success Http Status Code**     | 200 OK                                                            |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "userSubscriptionId": "<user_subscription_id>",
-  "status": "CANCELLED",
-  "autoRenew": false,
-  "expirationDate": "2026-12-31T00:00:00Z"
-}
-```
+=== "Response"
+
+    ```json
+    {
+      "userSubscriptionId": "<user_subscription_id>",
+      "status": "CANCELLED",
+      "autoRenew": false,
+      "expirationDate": "2026-12-31T00:00:00Z"
+    }
+    ```
+
 
 #### Payment Provider Webhook API
 
@@ -1271,13 +1309,22 @@ Receives verified payment status notifications from the payment provider.
 | **Read/Write Heavy**             | Write Heavy                                       |
 | **Success Http Status Code**     | 200 OK                                            |
 
-**Request Payload**: Defined by the payment provider.
+=== "Request"
 
-**Response Payload**: None
+    Defined by the payment provider.
 
-**Note**: Payment status is updated only from this verified notification, never from browser redirects. Webhooks with an invalid signature are rejected and logged as security failures.
+=== "Response"
 
-**Note**: Usage reporting (`GET /usage/api/v1/user/usage`) belongs to the Usage Service and is not exposed by the Subscription Service.
+    None
+
+
+!!! note
+
+    Payment status is updated only from this verified notification, never from browser redirects. Webhooks with an invalid signature are rejected and logged as security failures.
+
+!!! note
+
+    Usage reporting (`GET /usage/api/v1/user/usage`) belongs to the Usage Component and is not exposed by the Subscription Component.
 
 ### Topic Specifications
 
@@ -1286,8 +1333,8 @@ Receives verified payment status notifications from the payment provider.
 | Attribute               | Value                                                                  |
 |-------------------------|------------------------------------------------------------------------|
 | **Topic Name**          | `paia.subscription-lifecycle.<env>.topic`                              |
-| **Publisher Service**   | Subscription Service                                                   |
-| **Consumer Service**    | Usage Service                                                          |
+| **Publisher Component** | Subscription Component                                                 |
+| **Consumer Component**  | Usage Component                                                        |
 | **Consumer Name**       | NA                                                                     |
 | **DLQ Name**            | NA                                                                     |
 | **Idempotency**         | Yes                                                                    |
@@ -1308,122 +1355,126 @@ Event types published on this topic:
 | SUBSCRIPTION_EXPIRED           | Subscription expiration            |
 | SUBSCRIPTION_PLAN_CHANGED      | Upgrade or downgrade               |
 
-**Kafka Success Payload**:
+=== "Kafka Success"
 
-```json
-{
-  "headers": {
-    "X-Correlation-Id": "<CorrelationId>"
-  },
-  "key": "<user id>",
-  "value": {
-    "eventId": "<UUID>",
-    "eventType": "SUBSCRIPTION_ACTIVATED",
-    "source": "subscription-service",
-    "timestamp": "2026-12-13T10:30:00Z",
-    "expiryTimestamp": null,
-    "data": {
-      "userSubscriptionId": "<user_subscription_id>",
-      "userId": "<user id>",
-      "planId": "<plan_id>",
-      "plan": "PLUS",
-      "status": "ACTIVE",
-      "startDate": "2026-12-01T00:00:00Z",
-      "expirationDate": "2026-12-31T00:00:00Z"
-    }
-  }
-}
-```
-
-**Kafka Failure Payload**:
-
-```json
-{
-  "headers": {
-    "X-Correlation-Id": "<CorrelationId>"
-  },
-  "key": "<user id>",
-  "value": {
-    "eventId": "<UUID>",
-    "eventType": "SUBSCRIPTION_ACTIVATION_FAILED",
-    "source": "entitlement-service",
-    "timestamp": "2026-12-13T10:30:00Z",
-    "expiryTimestamp": null,
-    "data": {
-      "status": "FAILED"
-    },
-    "errors": [
-      {
-        "code": "<error_code>",
-        "service": "<service_name>",
-        "correlationId": "<correlation_id>",
-        "timestamp": "<timestamp>",
-        "error": {
-          "technical_error": [
-            {
-              "message": "<technical error message>"
-            }
-          ],
-          "business_error": [
-            {
-              "component": "<component_name>",
-              "message": "<business error message>"
-            }
-          ]
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
+      },
+      "key": "<user id>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "SUBSCRIPTION_ACTIVATED",
+        "source": "subscription-service",
+        "timestamp": "2026-12-13T10:30:00Z",
+        "expiryTimestamp": null,
+        "data": {
+          "userSubscriptionId": "<user_subscription_id>",
+          "userId": "<user id>",
+          "planId": "<plan_id>",
+          "plan": "PLUS",
+          "status": "ACTIVE",
+          "startDate": "2026-12-01T00:00:00Z",
+          "expirationDate": "2026-12-31T00:00:00Z"
         }
       }
-    ]
-  }
-}
-```
+    }
+    ```
+
+=== "Kafka Failure"
+
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
+      },
+      "key": "<user id>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "SUBSCRIPTION_ACTIVATION_FAILED",
+        "source": "entitlement-service",
+        "timestamp": "2026-12-13T10:30:00Z",
+        "expiryTimestamp": null,
+        "data": {
+          "status": "FAILED"
+        },
+        "errors": [
+          {
+            "code": "<error_code>",
+            "service": "<service_name>",
+            "correlationId": "<correlation_id>",
+            "timestamp": "<timestamp>",
+            "error": {
+              "technical_error": [
+                {
+                  "message": "<technical error message>"
+                }
+              ],
+              "business_error": [
+                {
+                  "component": "<component_name>",
+                  "message": "<business error message>"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+    ```
+
 
 #### Email Notification Topic
 
-| Attribute              | Value                                              |
-|------------------------|----------------------------------------------------|
-| **Topic Name**         | `paia.send-email-notification.<env>.topic`         |
-| **Publisher Service**  | Subscription Service                               |
-| **Consumer Service**   | Notification Service                               |
-| **Consumer Name**      | NA                                                 |
-| **DLQ Name**           | NA                                                 |
-| **Idempotency**        | Yes                                                |
-| **Audit**              | No                                                 |
-| **Read/Write Heavy**   | Write Heavy                                        |
-| **Batch Supported**    | No                                                 |
-| **Key**                | User Id (So that user emails are sent in sequence) |
+| Attribute               | Value                                              |
+|-------------------------|----------------------------------------------------|
+| **Topic Name**          | `paia.send-email-notification.<env>.topic`         |
+| **Publisher Component** | Subscription Component                             |
+| **Consumer Component**  | Notification Component                             |
+| **Consumer Name**       | NA                                                 |
+| **DLQ Name**            | NA                                                 |
+| **Idempotency**         | Yes                                                |
+| **Audit**               | No                                                 |
+| **Read/Write Heavy**    | Write Heavy                                        |
+| **Batch Supported**     | No                                                 |
+| **Key**                 | User Id (So that user emails are sent in sequence) |
 
-**Kafka Success Payload**:
+=== "Kafka Success"
 
-```json
-{
-  "headers": {
-    "X-Correlation-Id": "<CorrelationId>"
-  },
-  "key": "<user id>",
-  "value": {
-    "eventId": "<UUID>",
-    "eventType": "SUBSCRIPTION_ACTIVATED_NOTIFICATION",
-    "source": "subscription-service",
-    "timestamp": "2026-12-13T10:30:00Z",
-    "expiryTimestamp": null,
-    "data": {
-      "template": {
-        "code": "<TemplateCode>",
-        "version": "<TemplateVersion>"
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
       },
-      "recipient": {
-        "userId": "<user id>"
-      },
-      "payload": {
-        "plan": "PLUS",
-        "expirationDate": "2026-12-31T00:00:00Z"
+      "key": "<user id>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "SUBSCRIPTION_ACTIVATED_NOTIFICATION",
+        "source": "subscription-service",
+        "timestamp": "2026-12-13T10:30:00Z",
+        "expiryTimestamp": null,
+        "data": {
+          "template": {
+            "code": "<TemplateCode>",
+            "version": "<TemplateVersion>"
+          },
+          "recipient": {
+            "userId": "<user id>"
+          },
+          "payload": {
+            "plan": "PLUS",
+            "expirationDate": "2026-12-31T00:00:00Z"
+          }
+        }
       }
     }
-  }
-}
-```
+    ```
 
-**Kafka Failure Payload**: NA
+=== "Kafka Failure"
+
+    NA
+
 
 
 ### Scheduled Jobs
@@ -1470,7 +1521,9 @@ Event types published on this topic:
 | **Monitoring and Alerting**   | Success/failure metrics, execution duration and alerts                                                  |
 | **Audit**                     | No                                                                                                      |
 
-**Note:** Payment failure notifications are primarily event-driven (published when the webhook reports a failure). This job is used for reminders and reconciliation.
+!!! note
+
+    Payment failure notifications are primarily event-driven (published when the webhook reports a failure). This job is used for reminders and reconciliation.
 
 #### SUB-BG-03 Outbox failed event retry
 
@@ -1548,13 +1601,13 @@ sequenceDiagram
 ```
 
 1. User selects a subscription plan.
-2. Web Application sends a `POST /user/subscription` request to the Subscription Service.
-3. Subscription Service validates that the plan exists and is enabled, and checks whether the user already has an applicable paid subscription.
-4. Subscription Service creates a USER_SUBSCRIPTION record with `CREATED` status and a PAYMENT record with `PENDING` status.
-5. Subscription Service initiates payment with the payment provider.
-6. Subscription Service returns `202 Accepted` with the payment checkout reference.
+2. Web Application sends a `POST /user/subscription` request to the Subscription Component.
+3. Subscription Component validates that the plan exists and is enabled, and checks whether the user already has an applicable paid subscription.
+4. Subscription Component creates a USER_SUBSCRIPTION record with `CREATED` status and a PAYMENT record with `PENDING` status.
+5. Subscription Component initiates payment with the payment provider.
+6. Subscription Component returns `202 Accepted` with the payment checkout reference.
 7. The payment provider processes the transaction and sends a signed payment notification to the webhook.
-8. Subscription Service verifies the notification and updates the PAYMENT record:
+8. Subscription Component verifies the notification and updates the PAYMENT record:
     - **On success:**
         - Update the subscription status to `ACTIVE`.
         - Set `START_DATE` and calculate `EXPIRATION_DATE` from the plan validity.
@@ -1562,7 +1615,7 @@ sequenceDiagram
     - **On failure:**
         - Update the payment status to `FAILED` and the subscription status to `PAYMENT_FAILED`.
         - Write a `SUBSCRIPTION_PAYMENT_FAILED` outbox event and an email notification event.
-9. The outbox publisher publishes the events to Kafka. The Entitlement Service and Notification Service consume them.
+9. The outbox publisher publishes the events to Kafka. The Entitlement Component and Notification Component consume them.
 
 #### Subscription Cancellation Flow
 
@@ -1584,13 +1637,13 @@ sequenceDiagram
 ```
 
 1. User requests cancellation.
-2. Subscription Service validates that the subscription belongs to the authenticated user and is eligible for cancellation.
-3. In one transaction, Subscription Service:
+2. Subscription Component validates that the subscription belongs to the authenticated user and is eligible for cancellation.
+3. In one transaction, Subscription Component:
     - Sets `AUTO_RENEW` to false.
     - Sets `STATUS` to `CANCELLED` and `CANCELLED_AT` to the current timestamp.
     - Keeps `EXPIRATION_DATE` unchanged.
     - Writes the `SUBSCRIPTION_CANCELLED` and email notification outbox events.
-4. Subscription Service returns `200 OK`.
+4. Subscription Component returns `200 OK`.
 5. The outbox publisher publishes the events. The user is notified, and access continues until expiration.
 
 
@@ -1609,24 +1662,24 @@ sequenceDiagram
 
 ## Dependencies
 
-### Application Services
+### Application Components
 
-| Attribute            | Description                                                                    |
-|----------------------|--------------------------------------------------------------------------------|
-| Identity Service     | Provides the authenticated user identity                                       |
-| Usage Service        | Tracks and reports actual usage                                                |
-| Notification Service | Sends subscription-related notifications                                       |
+| Attribute              | Description                              |
+|------------------------|------------------------------------------|
+| Identity Component     | Provides the authenticated user identity |
+| Usage Component        | Tracks and reports actual usage          |
+| Notification Component | Sends subscription-related notifications |
 
-### Infrastructure Service
+### Infrastructure Providers
 
-| Attribute             | Description                                                   |
-|-----------------------|---------------------------------------------------------------|
-| Secret Service        | For central secret management (payment provider credentials)  |
-| Configuration Service | For central configuration management                          |
-| SQL Database          | For storing plans, subscriptions, payments and outbox events  |
-| Distributed Cache     | Optional caching of plan and subscription information         |
-| Message Broker        | For publishing subscription lifecycle and notification events |
-| Payment Provider      | For processing subscription payments                          |
-| Log Aggregation       | For observability and operational monitoring                  |
+| Attribute              | Description                                                   |
+|------------------------|---------------------------------------------------------------|
+| Secret Provider        | For central secret management (payment provider credentials)  |
+| Configuration Provider | For central configuration management                          |
+| SQL Database           | For storing plans, subscriptions, payments and outbox events  |
+| Distributed Cache      | Optional caching of plan and subscription information         |
+| Message Broker         | For publishing subscription lifecycle and notification events |
+| Payment Provider       | For processing subscription payments                          |
+| Log Aggregation        | For observability and operational monitoring                  |
 
 ---

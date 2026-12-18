@@ -5,16 +5,16 @@
 - Events must represent something that has already happened.
 - Events must communicate business facts rather than implementation details.
 - Events should be immutable after publication.
-- Each event must have a clearly defined producer and owning service.
-- Services must not directly access another service's database to obtain event-related information.
+- Each event must have a clearly defined producer and owning component.
+- Components must not directly access another component's database to obtain event-related information.
 - Events should contain only the information required by their intended consumers.
-- Avoid creating events for internal operations that do not require communication with other services.
+- Avoid creating events for internal operations that do not require communication with other components.
 
 ## 2. Event Naming Conventions
 
 - Use meaningful and descriptive event names.
 - Use past-tense naming conventions.
-- Follow a consistent naming convention across services.
+- Follow a consistent naming convention across components.
 - Event names should represent business activities rather than technical operations.
 - Avoid ambiguous names such as `UserEvent`, `DataUpdated` or `ProcessCompleted`.
 
@@ -23,7 +23,7 @@
 <project>.<event-category>.<environment>.topic
 ```
 
-- Topic names do not include the producer, so every topic specification must state its **Owner** (the service accountable for the topic's schema). A topic that several services publish to, such as `send-email-notification`, is owned by its consumer (e.g. Notification Service).
+- Topic names do not include the producer, so every topic specification must state its **Owner** (the component accountable for the topic's schema). A topic that several components publish to, such as `send-email-notification`, is owned by its consumer (e.g. Notification Component).
 
 - Dead Letter Queue naming convention:
 ```
@@ -88,7 +88,7 @@ Recommended event structure:
 | Root     | `key`              | Conditional | Partitioning or routing key used by the messaging platform.                                  |
 | Value    | `eventId`          | Yes         | Globally unique identifier for the event. Used for deduplication.                            |
 | Value    | `eventType`        | Yes         | Name identifying the business event.                                                         |
-| Value    | `source`           | Yes         | Name of the service that produced the event.                                                 |
+| Value    | `source`           | Yes         | Name of the component that produced the event.                                               |
 | Value    | `timestamp`        | Yes         | UTC timestamp indicating when the business event occurred.                                   |
 | Value    | `expiryTimestamp`  | No          | UTC timestamp after which the event should no longer be processed, if applicable.            |
 | Value    | `data`             | No          | Event-specific business payload.                                                             |
@@ -141,7 +141,7 @@ Recommended event structure:
 ## 8. Delivery Guarantees and Idempotency
 
 - Event processing should be designed around at-least-once delivery unless the messaging platform and use case establish another guarantee.
-- Exactly-once guarantees must not be assumed across independent services and databases.
+- Exactly-once guarantees must not be assumed across independent components and databases.
 - Every event must have a unique `eventId`.
 - Consumers should maintain an event processing record or equivalent idempotency mechanism.
 - Duplicate events must not cause duplicate business operations.
@@ -173,7 +173,7 @@ Recommended event structure:
 
 - Use authenticated and authorized communication between producers and brokers.
 - Apply encryption in transit.
-- Restrict publishing and consuming permissions based on service responsibilities.
+- Restrict publishing and consuming permissions based on component responsibilities.
 - Avoid publishing sensitive or unnecessary personal information.
 - Define retention and deletion policies for events containing personal data.
 - Validate event source and schema where required.
@@ -196,18 +196,18 @@ Every event must have documented ownership and usage.
 
 Maintain the following information for each event:
 
-| Attribute            | Description                                    |
-|----------------------|------------------------------------------------|
-| Event Name           | Unique event name.                             |
-| Producer             | Service responsible for publishing the event.  |
-| Consumers            | Services consuming the event.                  |
-| Trigger              | Business operation that generates the event.   |
-| Payload Schema       | Definition of event attributes and data types. |
-| Delivery Requirement | Expected delivery guarantee.                   |
-| Ordering Requirement | Whether ordering is required.                  |
-| Retry Policy         | Retry count and backoff strategy.              |
-| Retention            | Event retention requirements.                  |
-| Sensitivity          | Data classification of the payload.            |
+| Attribute            | Description                                     |
+|----------------------|-------------------------------------------------|
+| Event Name           | Unique event name.                              |
+| Producer             | Component responsible for publishing the event. |
+| Consumers            | Components consuming the event.                 |
+| Trigger              | Business operation that generates the event.    |
+| Payload Schema       | Definition of event attributes and data types.  |
+| Delivery Requirement | Expected delivery guarantee.                    |
+| Ordering Requirement | Whether ordering is required.                   |
+| Retry Policy         | Retry count and backoff strategy.               |
+| Retention            | Event retention requirements.                   |
+| Sensitivity          | Data classification of the payload.             |
 
 ## 14. Event Lifecycle Management
 

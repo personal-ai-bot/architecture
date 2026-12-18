@@ -1,4 +1,4 @@
-# Knowledge Management Service
+# Knowledge Management Component
 
 ## API Guidelines
 
@@ -55,7 +55,7 @@
 | **Internal/External**            | External                 |
 | **Read/Write Heavy**             | Write Heavy              |
 
-- Create knowledge base uses files that are already uploaded by file management service.
+- Create knowledge base uses files that are already uploaded by file management component.
 - Keep the source information to show in user responses.
 - Maintain document versioning to support rollback and history.
 - Handle access management for knowledge base retrieval and updates.

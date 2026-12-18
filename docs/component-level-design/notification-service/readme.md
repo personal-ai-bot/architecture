@@ -1,31 +1,8 @@
-# Notification Service
-
-## Table of Contents
-
-- [Introduction](#introduction)
-- [Requirements](#requirements)
-    - [Functional Requirements](#functional-requirements)
-    - [Non-Functional Requirements](#non-functional-requirements)
-- [Responsibility and boundary definition](#responsibility-and-boundary-definition)
-- [Technology and architecture decisions](#technology-and-architecture-decisions)
-- [Detailed Design](#detailed-design)
-    - [Database Design](#database-design)
-        - [Chosen Database](#chosen-database)
-        - [Entity Relationship Diagram](#entity-relationship-diagram)
-        - [Database Schema](#database-schema)
-    - [API Specifications](#api-specifications)
-    - [Topic Specifications](#topic-specifications)
-    - [Scheduled Jobs](#scheduled-jobs)
-    - [Sequence Diagrams](#sequence-diagrams)
-- [Dependencies](#dependencies)
-    - [Application Services](#application-services)
-    - [Infrastructure Service](#infrastructure-service)
-
----
+# Notification Component
 
 ## Introduction
 
-The Notification Service is responsible for sending notifications to users via various channels such as email, SMS, and push notifications.
+The Notification Component is responsible for sending notifications to users via various channels such as email, SMS, and push notifications.
 
 It provides a unified interface for sending notifications and ensures that messages are delivered reliably and efficiently.
 
@@ -35,9 +12,9 @@ It provides a unified interface for sending notifications and ensures that messa
 
 ### Functional Requirements
 
-| ID | Description                                                                     |
-|----|---------------------------------------------------------------------------------|
-| 01 | Notification service should be able to send emails to registered user addresses |
+| ID | Description                                                                       |
+|----|-----------------------------------------------------------------------------------|
+| 01 | Notification component should be able to send emails to registered user addresses |
 
 ### Non-Functional Requirements
 
@@ -50,7 +27,7 @@ It provides a unified interface for sending notifications and ensures that messa
 
 ## Responsibility and boundary definition
 
-### Notification Service responsibilities
+### Notification Component responsibilities
 
 - Consume notification events from the message broker.
 - Validate and process incoming notification requests.
@@ -78,17 +55,17 @@ It provides a unified interface for sending notifications and ensures that messa
 | 03    | Cache                    | Redis                          |
 | 04    | Secret Management        | AWS Secrets Manager            |
 | 05    | Configuration Management | AWS Parameter Store            |
-| 06    | Messaging Service        | Kafka                          |
-| 07    | Email Service            | AWS SES (Simple email Service) |
+| 06    | Messaging Provider       | Kafka                          |
+| 07    | Email Provider           | AWS SES (Simple email Service) |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area        | Decision Taken                           |
-|-------|----------------------|------------------------------------------|
-| 01    | Service architecture | Microservices                            |
-| 02    | API communication    | REST APIs (Synchronous and Asynchronous) |
+| Sl No | Decision Area          | Decision Taken                           |
+|-------|------------------------|------------------------------------------|
+| 01    | Component architecture | Microservices                            |
+| 02    | API communication      | REST APIs (Synchronous and Asynchronous) |
 
-### Notification Service Decisions
+### Notification Component Decisions
 
 - Use Transactional Outbox Pattern for email notification publish.
 
@@ -114,14 +91,14 @@ It provides a unified interface for sending notifications and ensures that messa
 | **Encryption at rest and in transit** | Required                      |
 | **Multi-region disaster recovery**    | Required                      |
 
-- Based on the characteristics and requirements of the Notification Service, a relational database is recommended for storing notification data.
+- Based on the characteristics and requirements of the Notification Component, a relational database is recommended for storing notification data.
 
 - A relational database provides ACID transaction support, strong consistency, structured data management, referential integrity and unique constraints. These capabilities are particularly important
   for Transactional Outbox Pattern.
 
-- It is also suitable for the service's write-oriented workload, where multiple related records may need to be created or updated atomically.
+- It is also suitable for the component's write-oriented workload, where multiple related records may need to be created or updated atomically.
 
-- We can go with Amazon RDS for PostgreSQL for the Notification Service database.
+- We can go with Amazon RDS for PostgreSQL for the Notification Component database.
 
 #### Entity Relationship Diagram
 
@@ -139,7 +116,7 @@ It provides a unified interface for sending notifications and ensures that messa
 | TOPIC_NAME          | VARCHAR     | 200  | NOT NULL            | Topic Name                                                                     |
 | CORRELATION_ID      | VARCHAR     | 100  | NOT NULL            | Correlation identifier for tracing the request                                 |
 | CHANNEL             | VARCHAR     | 20   | NOT NULL            | Notification channel (e.g., EMAIL)                                             |
-| SOURCE              | VARCHAR     | 100  | NOT NULL            | Name of the event-producing service                                            |
+| SOURCE              | VARCHAR     | 100  | NOT NULL            | Name of the event-producing component                                          |
 | EVENT_KEY           | VARCHAR     | 1024 | NULL                | Event Key                                                                      |
 | VALUE               | BYTEA       | -    | NOT NULL            | Event payload (Encrypted)                                                      |
 | EVENT_TIMESTAMP     | TIMESTAMPTZ | -    | NOT NULL            | Timestamp when the business event occurred                                     |
@@ -170,7 +147,7 @@ It provides a unified interface for sending notifications and ensures that messa
 
 **Views**
 
-View required: **No**. The service has a single EVENT table, so there is nothing to join or reuse.
+View required: **No**. The component has a single EVENT table, so there is nothing to join or reuse.
 
 ### API Specifications
 
@@ -193,107 +170,111 @@ View required: **No**. The service has a single EVENT table, so there is nothing
 | **Read/Write Heavy**             | NA                                     |
 | **Success Http Status Code**     | 200 OK                                 |
 
-**Request Payload**: None
+=== "Request"
 
-**Response Payload**:
+    None
 
-```json
-{
-  "status": "UP"
-}
-```
+=== "Response"
+
+    ```json
+    {
+      "status": "UP"
+    }
+    ```
+
 
 ### Topic Specifications
 
 #### Email Notification Topic
 
-| Attribute             | Value                                                      |
-|-----------------------|------------------------------------------------------------|
-| **Topic Name**        | `paia.send-email-notification.<env>.topic`                 |
-| **Publisher Service** | Identity Service, Subscription Service                     |
-| **Consumer Service**  | Notification Service                                       |
-| **Consumer Name**     | `paia.notification.send-email-notification.<env>.consumer` |
-| **DLQ Name**          | `paia.notification.send-email-notification.<env>.dlq`      |
-| **Idempotency**       | Yes                                                        |
-| **Audit**             | No                                                         |
-| **Read/Write Heavy**  | Write Heavy                                                |
-| **Batch Supported**   | No                                                         |
-| **Key**               | User Id (So that user emails are sent in sequence)         |
+| Attribute               | Value                                                      |
+|-------------------------|------------------------------------------------------------|
+| **Topic Name**          | `paia.send-email-notification.<env>.topic`                 |
+| **Publisher Component** | Identity Component, Subscription Component                 |
+| **Consumer Component**  | Notification Component                                     |
+| **Consumer Name**       | `paia.notification.send-email-notification.<env>.consumer` |
+| **DLQ Name**            | `paia.notification.send-email-notification.<env>.dlq`      |
+| **Idempotency**         | Yes                                                        |
+| **Audit**               | No                                                         |
+| **Read/Write Heavy**    | Write Heavy                                                |
+| **Batch Supported**     | No                                                         |
+| **Key**                 | User Id (So that user emails are sent in sequence)         |
 
-**Kafka Success Payload**:
+=== "Kafka Success"
 
-```json
-{
-  "headers": {
-    "X-Correlation-Id": "<CorrelationId>"
-  },
-  "key": "<user id>",
-  "value": {
-    "eventId": "<UUID>",
-    "eventType": "USER_PARTIALLY_REGISTERED",
-    "source": "identity-service",
-    "timestamp": "2026-12-13T10:30:00Z",
-    "expiryTimestamp": null,
-    "data": {
-      "template": {
-        "code": "<TemplateCode>",
-        "version": "<TemplateVersion>"
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
       },
-      "recipient": {
-        "email": [
-          "<RecipientEmailAddress>"
-        ]
-      },
-      "payload": {
-        "otp": "12345",
-        "otpExpiryTimestamp": "<OTPExpiryTimestamp>"
-      }
-    }
-  }
-}
-```
-
-**Kafka Failure Payload**:
-
-```json
-{
-  "headers": {
-    "X-Correlation-Id": "<CorrelationId>"
-  },
-  "key": "<user id>",
-  "value": {
-    "eventId": "<UUID>",
-    "eventType": "USER_PARTIALLY_REGISTERED_RESPONSE",
-    "source": "notification-service",
-    "timestamp": "2026-12-13T10:30:00Z",
-    "expiryTimestamp": null,
-    "data": {
-      "status": "FAILED"
-    },
-    "errors": [
-      {
-        "code": "<error_code>",
-        "service": "<service_name>",
-        "correlationId": "<correlation_id>",
-        "timestamp": "<timestamp>",
-        "error": {
-          "technical_error": [
-            {
-              "message": "<technical error message>"
-            }
-          ],
-          "business_error": [
-            {
-              "component": "<component_name>",
-              "message": "<business error message>"
-            }
-          ]
+      "key": "<user id>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "USER_PARTIALLY_REGISTERED",
+        "source": "identity-service",
+        "timestamp": "2026-12-13T10:30:00Z",
+        "expiryTimestamp": null,
+        "data": {
+          "template": {
+            "code": "<TemplateCode>",
+            "version": "<TemplateVersion>"
+          },
+          "recipient": {
+            "email": [
+              "<RecipientEmailAddress>"
+            ]
+          },
+          "payload": {
+            "otp": "12345",
+            "otpExpiryTimestamp": "<OTPExpiryTimestamp>"
+          }
         }
       }
-    ]
-  }
-}
-```
+    }
+    ```
+
+=== "Kafka Failure"
+
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
+      },
+      "key": "<user id>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "USER_PARTIALLY_REGISTERED_RESPONSE",
+        "source": "notification-service",
+        "timestamp": "2026-12-13T10:30:00Z",
+        "expiryTimestamp": null,
+        "data": {
+          "status": "FAILED"
+        },
+        "errors": [
+          {
+            "code": "<error_code>",
+            "service": "<service_name>",
+            "correlationId": "<correlation_id>",
+            "timestamp": "<timestamp>",
+            "error": {
+              "technical_error": [
+                {
+                  "message": "<technical error message>"
+                }
+              ],
+              "business_error": [
+                {
+                  "component": "<component_name>",
+                  "message": "<business error message>"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+    ```
+
 
 ### Scheduled Jobs
 
@@ -381,49 +362,51 @@ sequenceDiagram
     end
 ```
 
-1. Identity Service publishes an email notification event to the Kafka topic `paia.send-email-notification.<env>.topic`.
+1. Identity Component publishes an email notification event to the Kafka topic `paia.send-email-notification.<env>.topic`.
 
-2. Notification Service consumes the event from the Kafka topic.
+2. Notification Component consumes the event from the Kafka topic.
 
-3. Notification Service validates the incoming event payload, including mandatory fields, event type and required notification details.
+3. Notification Component validates the incoming event payload, including mandatory fields, event type and required notification details.
 
 4. If the event is invalid:
-    - Notification Service routes the event to the Dead Letter Queue (DLQ).
-    - Notification Service publishes a notification failure event for Identity Service.
+    - Notification Component routes the event to the Dead Letter Queue (DLQ).
+    - Notification Component publishes a notification failure event for Identity Component.
     - Processing ends.
 
-5. If the event is valid, Notification Service persists the event details in the Notification DB with status `PROCESSING`.
+5. If the event is valid, Notification Component persists the event details in the Notification DB with status `PROCESSING`.
 
-6. After successful database persistence, Notification Service acknowledges the Kafka message.
+6. After successful database persistence, Notification Component acknowledges the Kafka message.
 
-7. Notification Service derives the email details, including recipient, template, template version, and email content.
+7. Notification Component derives the email details, including recipient, template, template version, and email content.
 
-8. Notification Service sends the email through the External Email Service (AWS SES).
+8. Notification Component sends the email through the External Email Provider (AWS SES).
 
-9. Based on the email service response:
+9. Based on the email provider response:
     - **On success:**
-        - Notification Service updates the event status to `COMPLETED`.
-        - Notification Service publishes a notification success event for Identity Service.
+        - Notification Component updates the event status to `COMPLETED`.
+        - Notification Component publishes a notification success event for Identity Component.
     - **On failure:**
-        - Notification Service updates the event status, attempt count, and error details in the Notification DB.
-        - Notification Service publishes a notification failure event for Identity Service.
+        - Notification Component updates the event status, attempt count, and error details in the Notification DB.
+        - Notification Component publishes a notification failure event for Identity Component.
 
-**Note:** The success/failure result events should be published reliably, preferably using a Transactional Outbox Pattern, so that database updates and result-event publishing do not become
-inconsistent.
+!!! note
+
+    The success/failure result events should be published reliably, preferably using a Transactional Outbox Pattern, so that database updates and result-event publishing do not become
+    inconsistent.
 
 ---
 
 ## Dependencies
 
-### Application Services
+### Application Components
 
 NA
 
-### Infrastructure Service
+### Infrastructure Providers
 
-| Attribute             | Description                          |
-|-----------------------|--------------------------------------|
-| Secret Service        | For central secret management        |
-| Configuration Service | For central configuration management |
-| SQL Database          | For storing notification data        |
-| Email Service         | For sending email notifications      |
+| Attribute              | Description                          |
+|------------------------|--------------------------------------|
+| Secret Provider        | For central secret management        |
+| Configuration Provider | For central configuration management |
+| SQL Database           | For storing notification data        |
+| Email Provider         | For sending email notifications      |

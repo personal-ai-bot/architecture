@@ -11,8 +11,8 @@ It is not published: it sits outside `docs/`.
 docs/
   index.md                          # Landing page: app name, tagline, links to sections
   requirement/<year>/<name>.md      # Product requirements (PRD), year-bucketed
-  high-level-architecture/readme.md # HLA + docs/*.png|svg diagrams
-  factsheets/
+  high-level-design/readme.md # HLA + docs/*.png|svg diagrams
+  component-level-design/
     readme.md                       # Index of services (manual list)
     service-readme.md               # TEMPLATE for a service factsheet
     general-guidelines/readme.md    # Cross-service NFRs, security and API defaults
@@ -51,9 +51,9 @@ Rules that apply everywhere:
 
 ---
 
-## 3. Service factsheet pattern (`factsheets/<svc>/readme.md`)
+## 3. Service factsheet pattern (`component-level-design/<svc>/readme.md`)
 
-The template is `factsheets/service-readme.md`. Section order is fixed:
+The template is `component-level-design/service-readme.md`. Section order is fixed:
 
 1. **Introduction**: 1–3 bullets or sentences describing the service's purpose.
 2. **Requirements**

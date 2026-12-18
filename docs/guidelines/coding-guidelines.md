@@ -17,7 +17,7 @@
 
 - Use descriptive names that clearly communicate intent.
 - Follow the standard naming conventions of the programming language.
-- Use consistent naming conventions across all services.
+- Use consistent naming conventions across all components.
 - Avoid abbreviations unless they are commonly understood.
 - Constants should use the language's recommended constant naming convention.
 - Boolean variables and methods should use meaningful prefixes such as `is`, `has`, `can` or `should`.
@@ -27,7 +27,7 @@
 - Organize code by business domain or feature where appropriate.
 - Maintain clear separation of concerns between layers.
 - Keep business logic independent of infrastructure and framework-specific implementations wherever practical.
-- Avoid tight coupling between modules and services.
+- Avoid tight coupling between modules and components.
 - Define clear interfaces at appropriate integration boundaries.
 - Avoid circular dependencies.
 - Keep classes and methods small and focused.
@@ -78,7 +78,7 @@
 - Encode output appropriately to prevent injection vulnerabilities.
 - Avoid insecure deserialization.
 - Encrypt sensitive data in transit and at rest where required.
-- Apply least-privilege access to databases, services and infrastructure.
+- Apply least-privilege access to databases, components and infrastructure.
 - Keep dependencies and frameworks updated with security patches.
 - Never commit secrets, private keys or credentials to source control.
 
@@ -104,8 +104,8 @@
 - Define retry policies for transient failures.
 - Use circuit breakers where appropriate for unreliable downstream dependencies.
 - Ensure retryable operations are idempotent.
-- Avoid synchronous service-to-service calls when asynchronous communication is more appropriate.
-- Propagate correlation and tracing context across service boundaries.
+- Avoid synchronous component-to-component calls when asynchronous communication is more appropriate.
+- Propagate correlation and tracing context across component boundaries.
 - Avoid exposing internal implementation details through public API contracts.
 
 ## 10. Concurrency and Asynchronous Processing
@@ -191,7 +191,7 @@
 - Use `@ConfigurationProperties` for grouped and type-safe configuration.
 - Use Bean Validation for request validation.
 - Use `@RestControllerAdvice` for centralized exception handling.
-- Keep controllers thin; business logic should reside in service/domain components.
+- Keep controllers thin; business logic should reside in component/domain components.
 - Use Spring Data repositories for persistence operations where appropriate.
 - Define transaction boundaries explicitly using `@Transactional`.
 - Avoid putting business logic inside controllers, repositories or entity lifecycle callbacks.

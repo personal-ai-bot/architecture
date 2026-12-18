@@ -1,4 +1,4 @@
-# File Management Service
+# File Management Component
 
 ## API Guidelines
 
