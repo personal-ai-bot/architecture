@@ -21,9 +21,10 @@
 
 ### FMS-API-00 Health Check Endpoint
 
-| Attribute                        | Value                            | 
+| Attribute                        | Value                            |
 |----------------------------------|----------------------------------|
-| **Method**                       | GET                              |  
+| **Protocol**                     | REST                             |
+| **Method**                       | GET                              |
 | **Endpoint**                     | `/file-management/api/v1/health` |
 | **Authentication**               | No                               |
 | **Authorization**                | No                               |
@@ -38,9 +39,10 @@
 
 ### FMS-API-01 File Upload (Multipart Form Data)
 
-| Attribute                        | Value                            | 
+| Attribute                        | Value                            |
 |----------------------------------|----------------------------------|
-| **Method**                       | POST                             |  
+| **Protocol**                     | REST                             |
+| **Method**                       | POST                             |
 | **Endpoint**                     | `/file-management/api/v1/upload` |
 | **Authentication**               | Yes                              |
 | **Authorization**                | No                               |
@@ -55,9 +57,10 @@
 
 ### FMS-API-02 File Download
 
-| Attribute                        | Value                              | 
+| Attribute                        | Value                              |
 |----------------------------------|------------------------------------|
-| **Method**                       | POST                               |  
+| **Protocol**                     | REST                               |
+| **Method**                       | POST                               |
 | **Endpoint**                     | `/file-management/api/v1/download` |
 | **Authentication**               | Yes                                |
 | **Authorization**                | No                                 |
@@ -73,26 +76,28 @@
 
 ### FMS-API-03 File Delete
 
-| Attribute                        | Value                              | 
-|----------------------------------|------------------------------------|
-| **Method**                       | POST                               |  
-| **Endpoint**                     | `/file-management/api/v1/delete`   |
-| **Authentication**               | Yes                                |
-| **Authorization**                | No                                 |
-| **Caching**                      | No                                 |
-| **Audit**                        | No                                 |
-| **Synchronous/Asynchronous**     | Synchronous                        |
-| **Number of request per second** |                                    |
-| **Idempotency**                  | No                                 |
-| **Pagination**                   | No                                 |
-| **Internal/External**            | External                           |
-| **Read/Write Heavy**             | Write Heavy                        |
+| Attribute                        | Value                            |
+|----------------------------------|----------------------------------|
+| **Protocol**                     | REST                             |
+| **Method**                       | POST                             |
+| **Endpoint**                     | `/file-management/api/v1/delete` |
+| **Authentication**               | Yes                              |
+| **Authorization**                | No                               |
+| **Caching**                      | No                               |
+| **Audit**                        | No                               |
+| **Synchronous/Asynchronous**     | Synchronous                      |
+| **Number of request per second** |                                  |
+| **Idempotency**                  | No                               |
+| **Pagination**                   | No                               |
+| **Internal/External**            | External                         |
+| **Read/Write Heavy**             | Write Heavy                      |
 
 ### FMS-API-04 File Upload (Presigned URL)
 
-| Attribute                        | Value                                      | 
+| Attribute                        | Value                                      |
 |----------------------------------|--------------------------------------------|
-| **Method**                       | PUT                                        |  
+| **Protocol**                     | REST                                       |
+| **Method**                       | PUT                                        |
 | **Endpoint**                     | `/file-management/api/v1/presigned/upload` |
 | **Authentication**               | Yes                                        |
 | **Authorization**                | No                                         |
@@ -107,9 +112,10 @@
 
 ### FMS-API-05 File Download (Presigned URL)
 
-| Attribute                        | Value                                        | 
+| Attribute                        | Value                                        |
 |----------------------------------|----------------------------------------------|
-| **Method**                       | GET                                          |  
+| **Protocol**                     | REST                                         |
+| **Method**                       | GET                                          |
 | **Endpoint**                     | `/file-management/api/v1/presigned/download` |
 | **Authentication**               | Yes                                          |
 | **Authorization**                | No                                           |
@@ -125,9 +131,10 @@
 
 ### FMS-API-06 File Delete (Presigned URL)
 
-| Attribute                        | Value                                      | 
+| Attribute                        | Value                                      |
 |----------------------------------|--------------------------------------------|
-| **Method**                       | DELETE                                     |  
+| **Protocol**                     | REST                                       |
+| **Method**                       | DELETE                                     |
 | **Endpoint**                     | `/file-management/api/v1/presigned/delete` |
 | **Authentication**               | Yes                                        |
 | **Authorization**                | No                                         |

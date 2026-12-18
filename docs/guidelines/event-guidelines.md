@@ -20,17 +20,19 @@
 
 - Topic naming convention:
 ```
-<project>.<producer-domain>.<event-category>.<environment>.topic
+<project>.<event-category>.<environment>.topic
 ```
+
+- Topic names do not include the producer, so every topic specification must state its **Owner** (the service accountable for the topic's schema). A topic that several services publish to, such as `send-email-notification`, is owned by its consumer (e.g. Notification Service).
 
 - Dead Letter Queue naming convention:
 ```
-<project>.<consumer-domain>.<event-category>.<environment>.dlq
+<project>.<consumers>.<event-category>.<environment>.dlq
 ```
 
 - Consumer naming convention:
 ```
-<project>.<consumer-domain>.<event-category>.<environment>.consumer
+<project>.<consumers>.<event-category>.<environment>.consumer
 ```
 
 ## 3. Event Structure and Standard Envelope
@@ -42,55 +44,55 @@ Recommended event structure:
 ```json
 {
   "headers": {
-    "X-Correlation-ID": "<CorrelationId>"
+    "X-Correlation-Id": "<CorrelationId>"
   },
   "key": "<PartitionOrRoutingKey>",
   "value": {
     "eventId": "<UUID>",
     "eventType": "<EventType>",
-    "eventSchemeVersion": "<EventSchemaVersion>",
     "source": "<ProducerServiceName>",
     "timestamp": "2026-12-13T10:30:00Z",
     "expiryTimestamp": null,
     "data": {
       "...": "event-specific payload"
     },
-    "error" : [
-        {
-            "code": "<error_code>",
-            "service": "<service_name>",
-            "timestamp": "<timestamp>",
-            "technical_error": [
-                {
-                    "component": "<component_name>", 
-                    "message": "<technical error message>"
-                }
-            ],
-            "business_error": [
-                {
-                    "component": "<component_name>",
-                    "message": "<business error message>"
-                }
-            ]
+    "errors": [
+      {
+        "code": "<error_code>",
+        "service": "<service_name>",
+        "correlationId": "<correlation_id>",
+        "timestamp": "<timestamp>",
+        "error": {
+          "technical_error": [
+            {
+              "message": "<technical error message>"
+            }
+          ],
+          "business_error": [
+            {
+              "component": "<component_name>",
+              "message": "<business error message>"
+            }
+          ]
         }
+      }
     ]
   }
 }
 ```
 ## Standard Event Structure
 
-| Location  | Field                | Mandatory   | Description                                                                       |
-|-----------|----------------------|-------------|-----------------------------------------------------------------------------------|
-| Headers   | `X-Correlation-ID`   | Yes         | Identifies the overall business workflow for distributed tracing.                 |
-| Root      | `key`                | Conditional | Partitioning or routing key used by the messaging platform.                       |
-| Value     | `eventId`            | Yes         | Globally unique identifier for the event. Used for deduplication.                 |
-| Value     | `eventType`          | Yes         | Name identifying the business event.                                              |
-| Value     | `eventSchemeVersion` | Yes         | Schema version of the event.                                                      |
-| Value     | `source`             | Yes         | Name of the service that produced the event.                                      |
-| Value     | `timestamp`          | Yes         | UTC timestamp indicating when the business event occurred.                        |
-| Value     | `expiryTimestamp`    | No          | UTC timestamp after which the event should no longer be processed, if applicable. |
-| Value     | `data`               | No          | Event-specific business payload.                                                  |
-| Value     | `error`              | No          | Error-specific business payload.                                                  |
+| Location | Field              | Mandatory   | Description                                                                                  |
+|----------|--------------------|-------------|----------------------------------------------------------------------------------------------|
+| Headers  | `X-Correlation-Id` | Yes         | Identifies the overall business workflow for distributed tracing.                            |
+| Root     | `key`              | Conditional | Partitioning or routing key used by the messaging platform.                                  |
+| Value    | `eventId`          | Yes         | Globally unique identifier for the event. Used for deduplication.                            |
+| Value    | `eventType`        | Yes         | Name identifying the business event.                                                         |
+| Value    | `source`           | Yes         | Name of the service that produced the event.                                                 |
+| Value    | `timestamp`        | Yes         | UTC timestamp indicating when the business event occurred.                                   |
+| Value    | `expiryTimestamp`  | No          | UTC timestamp after which the event should no longer be processed, if applicable.            |
+| Value    | `data`             | No          | Event-specific business payload.                                                             |
+| Value    | `errors`           | No          | Present only on failure events. Each item follows the [API error format](api-guidelines.md). |
 
 
 ## 4. Event Payload Guidelines
@@ -106,13 +108,12 @@ Recommended event structure:
 
 ## 5. Event Versioning and Schema Evolution
 
-- Every event must have a schema version.
 - Event schemas must be maintained and documented.
 - Prefer backward-compatible schema changes.
 - Adding optional fields is generally backward-compatible.
 - Avoid renaming or removing existing fields without a migration strategy.
 - Avoid changing the data type or meaning of an existing field.
-- Breaking changes should introduce a new schema version.
+- Breaking changes should introduce a new event type or topic instead of changing the existing one.
 - Consumers should tolerate unknown optional fields.
 - Maintain compatibility with events that may still be present in queues or retained in event storage.
 
@@ -198,7 +199,6 @@ Maintain the following information for each event:
 | Attribute            | Description                                    |
 |----------------------|------------------------------------------------|
 | Event Name           | Unique event name.                             |
-| Event Version        | Current schema version.                        |
 | Producer             | Service responsible for publishing the event.  |
 | Consumers            | Services consuming the event.                  |
 | Trigger              | Business operation that generates the event.   |

@@ -21,9 +21,10 @@
 
 ### CMS-API-00 Health Check Endpoint
 
-| Attribute                        | Value                          | 
+| Attribute                        | Value                          |
 |----------------------------------|--------------------------------|
-| **Method**                       | GET                            |  
+| **Protocol**                     | REST                           |
+| **Method**                       | GET                            |
 | **Endpoint**                     | `/conversations/api/v1/health` |
 | **Authentication**               | No                             |
 | **Authorization**                | No                             |
@@ -38,9 +39,10 @@
 
 ### CMS-API-01 Create conversation
 
-| Attribute                        | Value                                | 
+| Attribute                        | Value                                |
 |----------------------------------|--------------------------------------|
-| **Method**                       | POST                                 |  
+| **Protocol**                     | REST                                 |
+| **Method**                       | POST                                 |
 | **Endpoint**                     | `/conversations/api/v1/conversation` |
 | **Authentication**               | Yes                                  |
 | **Authorization**                | No                                   |
@@ -55,9 +57,10 @@
 
 ### CMS-API-02 Update conversation
 
-| Attribute                        | Value                                                 | 
+| Attribute                        | Value                                                 |
 |----------------------------------|-------------------------------------------------------|
-| **Method**                       | PUT                                                   |  
+| **Protocol**                     | REST                                                  |
+| **Method**                       | PUT                                                   |
 | **Endpoint**                     | `/conversations/api/v1/conversation/{conversationId}` |
 | **Authentication**               | Yes                                                   |
 | **Authorization**                | No                                                    |
@@ -72,9 +75,10 @@
 
 ### CMS-API-03 Delete conversation
 
-| Attribute                        | Value                                                 | 
+| Attribute                        | Value                                                 |
 |----------------------------------|-------------------------------------------------------|
-| **Method**                       | DELETE                                                |  
+| **Protocol**                     | REST                                                  |
+| **Method**                       | DELETE                                                |
 | **Endpoint**                     | `/conversations/api/v1/conversation/{conversationId}` |
 | **Authentication**               | Yes                                                   |
 | **Authorization**                | No                                                    |
@@ -90,9 +94,10 @@
 
 ### CMS-API-04 Create conversation Message
 
-| Attribute                        | Value                                                         | 
+| Attribute                        | Value                                                         |
 |----------------------------------|---------------------------------------------------------------|
-| **Method**                       | POST                                                          |  
+| **Protocol**                     | REST                                                          |
+| **Method**                       | POST                                                          |
 | **Endpoint**                     | `/conversations/api/v1/conversation/{conversationId}/message` |
 | **Authentication**               | Yes                                                           |
 | **Authorization**                | No                                                            |
@@ -107,9 +112,10 @@
 
 ### CMS-API-05 Update conversation Message
 
-| Attribute                        | Value                                                                     | 
+| Attribute                        | Value                                                                     |
 |----------------------------------|---------------------------------------------------------------------------|
-| **Method**                       | PUT                                                                       |  
+| **Protocol**                     | REST                                                                      |
+| **Method**                       | PUT                                                                       |
 | **Endpoint**                     | `/conversations/api/v1/conversation/{conversationId}/message/{messageId}` |
 | **Authentication**               | Yes                                                                       |
 | **Authorization**                | No                                                                        |
@@ -124,9 +130,10 @@
 
 ### CMS-API-06 Delete conversation Message
 
-| Attribute                        | Value                                                                     | 
+| Attribute                        | Value                                                                     |
 |----------------------------------|---------------------------------------------------------------------------|
-| **Method**                       | DELETE                                                                    |  
+| **Protocol**                     | REST                                                                      |
+| **Method**                       | DELETE                                                                    |
 | **Endpoint**                     | `/conversations/api/v1/conversation/{conversationId}/message/{messageId}` |
 | **Authentication**               | Yes                                                                       |
 | **Authorization**                | No                                                                        |
@@ -142,9 +149,10 @@
 
 ### CMS-API-07 Search conversation
 
-| Attribute                        | Value                          | 
+| Attribute                        | Value                          |
 |----------------------------------|--------------------------------|
-| **Method**                       | POST                           |  
+| **Protocol**                     | REST                           |
+| **Method**                       | POST                           |
 | **Endpoint**                     | `/conversations/api/v1/search` |
 | **Authentication**               | Yes                            |
 | **Authorization**                | No                             |
@@ -160,9 +168,10 @@
 
 ### CMS-API-08 Export conversation
 
-| Attribute                        | Value                                           | 
+| Attribute                        | Value                                           |
 |----------------------------------|-------------------------------------------------|
-| **Method**                       | POST                                            |  
+| **Protocol**                     | REST                                            |
+| **Method**                       | POST                                            |
 | **Endpoint**                     | `/conversations/api/v1/export/{conversationId}` |
 | **Authentication**               | Yes                                             |
 | **Authorization**                | No                                              |
@@ -177,9 +186,10 @@
 
 ### CMS-API-09 Create/Update Message Feedback
 
-| Attribute                        | Value                                                                              | 
+| Attribute                        | Value                                                                              |
 |----------------------------------|------------------------------------------------------------------------------------|
-| **Method**                       | POST                                                                               |  
+| **Protocol**                     | REST                                                                               |
+| **Method**                       | POST                                                                               |
 | **Endpoint**                     | `/conversations/api/v1/conversation/{conversationId}/message/{messageId}/feedback` |
 | **Authentication**               | Yes                                                                                |
 | **Authorization**                | No                                                                                 |
@@ -194,28 +204,29 @@
 
 ### CMS-API-10 Delete Message Feedback
 
-| Attribute                        | Value                                                                                            | 
-|----------------------------------|--------------------------------------------------------------------------------------------------|
-| **Method**                       | DELETE                                                                                           |  
-| **Endpoint**                     | `/conversations/api/v1/conversation/{conversationId}/message/{messageId}/feedback/{feedbackId}`  |
-| **Authentication**               | Yes                                                                                              |
-| **Authorization**                | No                                                                                               |
-| **Caching**                      | No                                                                                               |
-| **Audit**                        | No                                                                                               |
-| **Synchronous/Asynchronous**     | Synchronous                                                                                      |
-| **Number of request per second** |                                                                                                  |
-| **Idempotency**                  | Yes                                                                                              |
-| **Pagination**                   | No                                                                                               |
-| **Internal/External**            | Internal                                                                                         |
-| **Read/Write Heavy**             | Write Heavy                                                                                      |
+| Attribute                        | Value                                                                                           |
+|----------------------------------|-------------------------------------------------------------------------------------------------|
+| **Protocol**                     | REST                                                                                            |
+| **Method**                       | DELETE                                                                                          |
+| **Endpoint**                     | `/conversations/api/v1/conversation/{conversationId}/message/{messageId}/feedback/{feedbackId}` |
+| **Authentication**               | Yes                                                                                             |
+| **Authorization**                | No                                                                                              |
+| **Caching**                      | No                                                                                              |
+| **Audit**                        | No                                                                                              |
+| **Synchronous/Asynchronous**     | Synchronous                                                                                     |
+| **Number of request per second** |                                                                                                 |
+| **Idempotency**                  | Yes                                                                                             |
+| **Pagination**                   | No                                                                                              |
+| **Internal/External**            | Internal                                                                                        |
+| **Read/Write Heavy**             | Write Heavy                                                                                     |
 
 
 ## Background JOB
 
 ### CMS-BG-00 Conversation Expiration Job
 
-| Attribute                        | Value                                                                                                                                                                | 
-|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Description**                  | Conversation Expiration Job                                                                                                                                          |  
-| **Interval**                     | Once Per Day                                                                                                                                                         |
-| **Comment**                      | If the user have more than 200 conversations and conversations is more than 365 days old then delete those conversations, messages and feedback (along with files)   |
+| Attribute       | Value                                                                                                                                                              |
+|-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Description** | Conversation Expiration Job                                                                                                                                        |
+| **Interval**    | Once Per Day                                                                                                                                                       |
+| **Comment**     | If the user have more than 200 conversations and conversations is more than 365 days old then delete those conversations, messages and feedback (along with files) |

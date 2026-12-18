@@ -21,28 +21,29 @@
 
 ### AOS-API-00 Health Check Endpoint
 
-| Attribute                        | Value                               | 
-|----------------------------------|-------------------------------------|
-| **Method**                       | GET                                 |  
-| **Endpoint**                     | `/ai-orchestration/api/v1/health`   |
-| **Authentication**               | No                                  |
-| **Authorization**                | No                                  |
-| **Caching**                      | No                                  |
-| **Audit**                        | No                                  |
-| **Synchronous/Asynchronous**     | Synchronous                         |
-| **Number of request per second** | 1                                   |
-| **Idempotency**                  | Yes                                 |
-| **Pagination**                   | No                                  |
-| **Internal/External**            | External                            |
-| **Read/Write Heavy**             | Read Heavy                          |
+| Attribute                        | Value                             |
+|----------------------------------|-----------------------------------|
+| **Protocol**                     | REST                              |
+| **Method**                       | GET                               |
+| **Endpoint**                     | `/ai-orchestration/api/v1/health` |
+| **Authentication**               | No                                |
+| **Authorization**                | No                                |
+| **Caching**                      | No                                |
+| **Audit**                        | No                                |
+| **Synchronous/Asynchronous**     | Synchronous                       |
+| **Number of request per second** | 1                                 |
+| **Idempotency**                  | Yes                               |
+| **Pagination**                   | No                                |
+| **Internal/External**            | External                          |
+| **Read/Write Heavy**             | Read Heavy                        |
 
 
 ### POS-API-01 chat
 
-| Attribute                              | Value                           | 
+| Attribute                              | Value                           |
 |----------------------------------------|---------------------------------|
-| **Protocol**                           | Websocket                       |  
-| **Method**                             | POST                            |  
+| **Protocol**                           | Websocket                       |
+| **Method**                             | POST                            |
 | **Endpoint**                           | `/ai-orchestration/api/v1/chat` |
 | **Authentication**                     | Yes                             |
 | **Authorization**                      | No                              |
@@ -107,10 +108,10 @@
 
 ### POS-API-02 List Available Models
 
-| Attribute                              | Value                             | 
+| Attribute                              | Value                             |
 |----------------------------------------|-----------------------------------|
-| **Protocol**                           | HTTP                              |  
-| **Method**                             | POST                              |  
+| **Protocol**                           | REST                              |
+| **Method**                             | POST                              |
 | **Endpoint**                           | `/ai-orchestration/api/v1/models` |
 | **Authentication**                     | Yes                               |
 | **Authorization**                      | No                                |

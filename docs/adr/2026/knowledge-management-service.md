@@ -21,26 +21,28 @@
 
 ### KMS-API-00 Health Check Endpoint
 
-| Attribute                        | Value                        | 
-|----------------------------------|------------------------------|
-| **Method**                       | GET                          |  
-| **Endpoint**                     | `/knowledge/api/v1/health`   |
-| **Authentication**               | No                           |
-| **Authorization**                | No                           |
-| **Caching**                      | No                           |
-| **Audit**                        | No                           |
-| **Synchronous/Asynchronous**     | Synchronous                  |
-| **Number of request per second** | 1                            |
-| **Idempotency**                  | Yes                          |
-| **Pagination**                   | No                           |
-| **Internal/External**            | External                     |
-| **Read/Write Heavy**             | Read Heavy                   |
+| Attribute                        | Value                      |
+|----------------------------------|----------------------------|
+| **Protocol**                     | REST                       |
+| **Method**                       | GET                        |
+| **Endpoint**                     | `/knowledge/api/v1/health` |
+| **Authentication**               | No                         |
+| **Authorization**                | No                         |
+| **Caching**                      | No                         |
+| **Audit**                        | No                         |
+| **Synchronous/Asynchronous**     | Synchronous                |
+| **Number of request per second** | 1                          |
+| **Idempotency**                  | Yes                        |
+| **Pagination**                   | No                         |
+| **Internal/External**            | External                   |
+| **Read/Write Heavy**             | Read Heavy                 |
 
 ### KMS-API-01 Create Knowledge Base
 
-| Attribute                        | Value                    | 
+| Attribute                        | Value                    |
 |----------------------------------|--------------------------|
-| **Method**                       | POST                     |  
+| **Protocol**                     | REST                     |
+| **Method**                       | POST                     |
 | **Endpoint**                     | `/knowledge/api/v1/feed` |
 | **Authentication**               | Yes                      |
 | **Authorization**                | No                       |
@@ -61,9 +63,10 @@
 
 ### KMS-API-02 Update Knowledge Base
 
-| Attribute                        | Value                             | 
+| Attribute                        | Value                             |
 |----------------------------------|-----------------------------------|
-| **Method**                       | PUT                               |  
+| **Protocol**                     | REST                              |
+| **Method**                       | PUT                               |
 | **Endpoint**                     | `/knowledge/api/v1/feed/{feedId}` |
 | **Authentication**               | Yes                               |
 | **Authorization**                | No                                |
@@ -79,9 +82,10 @@
 
 ### KMS-API-03 Delete Knowledge Base
 
-| Attribute                        | Value                             | 
+| Attribute                        | Value                             |
 |----------------------------------|-----------------------------------|
-| **Method**                       | DELETE                            |  
+| **Protocol**                     | REST                              |
+| **Method**                       | DELETE                            |
 | **Endpoint**                     | `/knowledge/api/v1/feed/{feedId}` |
 | **Authentication**               | Yes                               |
 | **Authorization**                | No                                |
@@ -97,17 +101,18 @@
 
 ### KMS-API-04 Search Knowledge Base
 
-| Attribute                        | Value                       | 
-|----------------------------------|-----------------------------|
-| **Method**                       | POST                        |  
-| **Endpoint**                     | `/knowledge/api/v1/search`  |
-| **Authentication**               | Yes                         |
-| **Authorization**                | No                          |
-| **Caching**                      | No                          |
-| **Audit**                        | Yes                         |
-| **Synchronous/Asynchronous**     | Synchronous                 |
-| **Number of request per second** |                             |
-| **Idempotency**                  | No                          |
-| **Pagination**                   | No                          |
-| **Internal/External**            | External                    |
-| **Read/Write Heavy**             | Write Heavy                 |
+| Attribute                        | Value                      |
+|----------------------------------|----------------------------|
+| **Protocol**                     | REST                       |
+| **Method**                       | POST                       |
+| **Endpoint**                     | `/knowledge/api/v1/search` |
+| **Authentication**               | Yes                        |
+| **Authorization**                | No                         |
+| **Caching**                      | No                         |
+| **Audit**                        | Yes                        |
+| **Synchronous/Asynchronous**     | Synchronous                |
+| **Number of request per second** |                            |
+| **Idempotency**                  | No                         |
+| **Pagination**                   | No                         |
+| **Internal/External**            | External                   |
+| **Read/Write Heavy**             | Write Heavy                |

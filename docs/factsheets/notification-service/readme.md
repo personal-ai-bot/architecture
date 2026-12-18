@@ -71,7 +71,7 @@ It provides a unified interface for sending notifications and ensures that messa
 
 ### Technology Decisions
 
-| SI No | Decision Area            | Decision Taken                 |
+| Sl No | Decision Area            | Decision Taken                 |
 |-------|--------------------------|--------------------------------|
 | 01    | Backend framework        | Java, Spring Boot              |
 | 02    | Database                 | AWS RDS                        |
@@ -83,7 +83,7 @@ It provides a unified interface for sending notifications and ensures that messa
 
 ### Architecture Decisions
 
-| SI No | Decision Area        | Decision Taken                           |
+| Sl No | Decision Area        | Decision Taken                           |
 |-------|----------------------|------------------------------------------|
 | 01    | Service architecture | Microservices                            |
 | 02    | API communication    | REST APIs (Synchronous and Asynchronous) |
@@ -121,7 +121,7 @@ It provides a unified interface for sending notifications and ensures that messa
 
 - It is also suitable for the service's write-oriented workload, where multiple related records may need to be created or updated atomically.
 
-- We can go with Amazon RDS for PostgreSQL for identity service Database.
+- We can go with Amazon RDS for PostgreSQL for the Notification Service database.
 
 #### Entity Relationship Diagram
 
@@ -153,29 +153,29 @@ It provides a unified interface for sending notifications and ensures that messa
 
 **Constraints**
 
-| Constraint Name              | Constraint Type | Definition                                                                                    |
-|------------------------------|-----------------|-----------------------------------------------------------------------------------------------|
-| PK_EVENT                     | PRIMARY KEY     | PRIMARY KEY (ID)                                                                              |
-| UK_EVENT_EVENT_ID            | UNIQUE          | UNIQUE (EVENT_ID)                                                                             |
-| CK_EVENT_RETRY_ATTEMPT_COUNT | CHECK           | CHECK (RETRY_ATTEMPT_COUNT >= 0)                                                                    |
-| CK_EVENT_STATUS              | CHECK           | CHECK (STATUS IN ('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED', 'EXPIRED', 'FAILED_DLQ'))   |
-| CK_EVENT_CHANNEL             | CHECK           | CHECK (CHANNEL IN ('EMAIL'))                                                                  |
+| Constraint Name               | Constraint Type | Definition                                                                                  |
+|-------------------------------|-----------------|---------------------------------------------------------------------------------------------|
+| PK_EVENT                      | PRIMARY KEY     | PRIMARY KEY (ID)                                                                            |
+| UK_EVENT_EVENT_ID             | UNIQUE          | UNIQUE (EVENT_ID)                                                                           |
+| CHK_EVENT_RETRY_ATTEMPT_COUNT | CHECK           | CHECK (RETRY_ATTEMPT_COUNT >= 0)                                                            |
+| CHK_EVENT_STATUS              | CHECK           | CHECK (STATUS IN ('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED', 'EXPIRED', 'FAILED_DLQ')) |
+| CHK_EVENT_CHANNEL             | CHECK           | CHECK (CHANNEL IN ('EMAIL'))                                                                |
 
 **Design notes:**
 
 - `EVENT_ID` uniqueness provides idempotency when one incoming event produces exactly one notification.
 - `ERROR_MESSAGE` should contain sanitized details only. Never store OTP values or sensitive event payloads.
-- `TEMPLATE_VERSION` ensures that retries use the same template version as the original notification.
+- The template code and version are stored inside the encrypted `VALUE` payload, so retries use the same template version as the original notification.
 - `COMPLETED_AT` records successful processing time. `FAILED` and `EXPIRED` records should retain their final status for troubleshooting.
 
 ### API Specifications
 
 #### Health Check Endpoint API
 
-| Attribute                        | Value                                  | 
+| Attribute                        | Value                                  |
 |----------------------------------|----------------------------------------|
-| **Protocol**                     | REST                                   | 
-| **Method**                       | GET                                    |  
+| **Protocol**                     | REST                                   |
+| **Method**                       | GET                                    |
 | **Endpoint**                     | `/internal/notification/api/v1/health` |
 | **Authentication**               | No                                     |
 | **Authorization**                | No                                     |
@@ -203,23 +203,24 @@ It provides a unified interface for sending notifications and ensures that messa
 
 #### Email Notification Topic
 
-| Attribute            | Value                                                      | 
-|----------------------|------------------------------------------------------------|
-| **Topic Name**       | `paia.identity.send-email-notification.<env>.topic`        |  
-| **Consumer Name**    | `paia.notification.send-email-notification.<env>.consumer` |   
-| **DLQ Name**         | `paia.notification.send-email-notification.<env>.dlq`      |  
-| **Idempotency**      | Yes                                                        |
-| **Audit**            | No                                                         |
-| **Read/Write Heavy** | Write Heavy                                                |
-| **Batch Supported**  | No                                                         |
-| **Key**              | User Id (So that user emails are sent in sequence)         |
+| Attribute            | Value                                                                         |
+|----------------------|-------------------------------------------------------------------------------|
+| **Topic Name**       | `paia.send-email-notification.<env>.topic`                                    |
+| **Owner**            | Notification Service (published by Identity Service and Subscription Service) |
+| **Consumer Name**    | `paia.notification.send-email-notification.<env>.consumer`                    |
+| **DLQ Name**         | `paia.notification.send-email-notification.<env>.dlq`                         |
+| **Idempotency**      | Yes                                                                           |
+| **Audit**            | No                                                                            |
+| **Read/Write Heavy** | Write Heavy                                                                   |
+| **Batch Supported**  | No                                                                            |
+| **Key**              | User Id (So that user emails are sent in sequence)                            |
 
 **Kafka Success Payload**:
 
 ```json
 {
   "headers": {
-    "X-Correlation-ID": "<CorrelationId>"
+    "X-Correlation-Id": "<CorrelationId>"
   },
   "key": "<user id>",
   "value": {
@@ -252,16 +253,18 @@ It provides a unified interface for sending notifications and ensures that messa
 ```json
 {
   "headers": {
-    "X-Correlation-ID": "<CorrelationId>"
+    "X-Correlation-Id": "<CorrelationId>"
   },
   "key": "<user id>",
   "value": {
     "eventId": "<UUID>",
     "eventType": "USER_PARTIALLY_REGISTERED_RESPONSE",
-    "eventSchemeVersion": "v1",
     "source": "notification-service",
     "timestamp": "2026-12-13T10:30:00Z",
     "expiryTimestamp": null,
+    "data": {
+      "status": "FAILED"
+    },
     "errors": [
       {
         "code": "<error_code>",
@@ -291,11 +294,11 @@ It provides a unified interface for sending notifications and ensures that messa
 
 #### NS-BG-01 Deletes the expired and unwanted notifications
 
-| Attribute                     | Value                                                                                                                                   | 
+| Attribute                     | Value                                                                                                                                   |
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| **Job Name**                  | Delete the expired and unwanted notifications                                                                                           |  
-| **Purpose**                   | Delete expired and unwanted notifications from the system                                                                               |  
-| **Description**               | Delete all the entries in notification table where currentTimeStamp > EXPIRY_TIMESTAMP and the status IN COMPLETED, EXPIRED, FAILED_DLQ |  
+| **Job Name**                  | Delete the expired and unwanted notifications                                                                                           |
+| **Purpose**                   | Delete expired and unwanted notifications from the system                                                                               |
+| **Description**               | Delete all the entries in notification table where currentTimeStamp > EXPIRY_TIMESTAMP and the status IN COMPLETED, EXPIRED, FAILED_DLQ |
 | **Interval / Schedule**       | Daily                                                                                                                                   |
 | **Timezone**                  | UTC (unless explicitly required otherwise)                                                                                              |
 | **Leader election required**  | Yes                                                                                                                                     |
@@ -312,11 +315,11 @@ It provides a unified interface for sending notifications and ensures that messa
 
 #### NS-BG-02 Retry failed notifications
 
-| Attribute                     | Value                                                                                                                                                                               | 
+| Attribute                     | Value                                                                                                                                                                               |
 |-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Job Name**                  | Retry failed notifications                                                                                                                                                          |  
-| **Purpose**                   | Retry failed notifications from the system                                                                                                                                          |   
-| **Description**               | Fetch batch of 100 entries from Notifications table where status = FAILED  AND RETRY_ATTEMPT_COUNT < :maxRetryCount; and form the topic message and publish in same topic of record | 
+| **Job Name**                  | Retry failed notifications                                                                                                                                                          |
+| **Purpose**                   | Retry failed notifications from the system                                                                                                                                          |
+| **Description**               | Fetch batch of 100 entries from Notifications table where status = FAILED  AND RETRY_ATTEMPT_COUNT < :maxRetryCount; and form the topic message and publish in same topic of record |
 | **Interval / Schedule**       | 1 minute                                                                                                                                                                            |
 | **Timezone**                  | UTC (unless explicitly required otherwise)                                                                                                                                          |
 | **Leader election required**  | Yes                                                                                                                                                                                 |
@@ -337,11 +340,11 @@ It provides a unified interface for sending notifications and ensures that messa
 
 ![Email Notification Sequence Diagram](./docs/email-notification.svg)
 
-1. Identity Service publishes an email notification event to the Kafka topic `paia.identity.send-email-notification.<env>.topic`.
+1. Identity Service publishes an email notification event to the Kafka topic `paia.send-email-notification.<env>.topic`.
 
 2. Notification Service consumes the event from the Kafka topic.
 
-3. Notification Service validates the incoming event payload, including mandatory fields, event type, schema version, and required notification details.
+3. Notification Service validates the incoming event payload, including mandatory fields, event type and required notification details.
 
 4. If the event is invalid:
     - Notification Service routes the event to the Dead Letter Queue (DLQ).

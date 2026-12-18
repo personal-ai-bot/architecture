@@ -2,23 +2,24 @@
 
 - The following table provides a template for documenting the key attributes of a scheduled background job:
 
-| Attribute                     | Value                                                          | 
-|-------------------------------|----------------------------------------------------------------|
-| **Job Name**                  | Unique name of the scheduled job                               |  
-| **Purpose**                   | What the job is responsible for                                |  
-| **Interval / Schedule**       | Daily / Hourly / Every 5 minutes / Cron expression             |
-| **Timezone**                  | UTC (unless explicitly required otherwise)                     |
-| **Leader election required**  | Yes / No                                                       |
-| **Execution Mode**            | Single instance / Multiple instances / Distributed             |
-| **Distributed Lock Required** | Yes / No                                                       |
-| **Execution Timeout**         | Maximum allowed execution duration                             |
-| **Retry Policy**              | Number of retries and retry interval                           |
-| **Failure Handling**          | Retry / Skip / Dead Letter Queue / Manual intervention         |
-| **Idempotency**               | Yes / No                                                       |
-| **Batch Size**                | Number of records processed per execution                      |
-| **Concurrency**               | Sequential / Parallel                                          |
-| **Monitoring and Alerting**   | Success/failure metrics, execution duration and alerts         |
-| **Audit**                     | Yes / No                                                       |
+| Attribute                     | Value                                                           |
+|-------------------------------|-----------------------------------------------------------------|
+| **Job Name**                  | Unique name of the scheduled job                                |
+| **Purpose**                   | What the job is responsible for                                 |
+| **Description**               | Exact selection criteria / processing logic (e.g. query, batch) |
+| **Interval / Schedule**       | Daily / Hourly / Every 5 minutes / Cron expression              |
+| **Timezone**                  | UTC (unless explicitly required otherwise)                      |
+| **Leader election required**  | Yes / No                                                        |
+| **Execution Mode**            | Single instance / Multiple instances / Distributed              |
+| **Distributed Lock Required** | Yes / No                                                        |
+| **Execution Timeout**         | Maximum allowed execution duration                              |
+| **Retry Policy**              | Number of retries and retry interval                            |
+| **Failure Handling**          | Retry / Skip / Dead Letter Queue / Manual intervention          |
+| **Idempotency**               | Yes / No                                                        |
+| **Batch Size**                | Number of records processed per execution                       |
+| **Concurrency**               | Sequential / Parallel                                           |
+| **Monitoring and Alerting**   | Success/failure metrics, execution duration and alerts          |
+| **Audit**                     | Yes / No                                                        |
 
 - Scheduled jobs must be designed to handle application restarts and unexpected failures.
 

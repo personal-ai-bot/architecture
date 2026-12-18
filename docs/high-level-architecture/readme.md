@@ -11,8 +11,6 @@
 - [High Level Architecture](#high-level-architecture)
 - [Services](#services)
 - [External Services](#external-services)
-- [Tech Stack](#tech-stack)
-- [Guidelines](#guidelines)
 
 ---
 
@@ -78,46 +76,3 @@
 | AI Model Provider                           | Large Language Model provider                                                                |
 
 ---
-
-## Tech Stack
-
-| Technology | Usage                               |
-|------------|-------------------------------------|
-| Docker     | Container image creation            |
-| Kubernetes | Container orchestration and scaling |
-| Java 28+   | Backend services                    |
-| ReactJS    | Frontend web application            |
-
----
-
-## Guidelines
-
-- **Distributed Tracing:** An `X-Correlation-Id` header must be propagated in all API requests and async messages (e.g. Kafka events) to enable end-to-end tracing and debugging.
-- **Error Response Format:** All APIs must return errors in the following standard format:
-
-```json
-{
-  "error": [
-    {
-      "code": "<error_code>",
-      "service": "<service_name>",
-      "correlationId": "<correlation_id>",
-      "technical_error": [
-        {
-          "component": "<component_name>",
-          "message": "<technical error message>"
-        }
-      ],
-      "business_error": [
-        {
-          "component": "<component_name>",
-          "message": "<business error message>"
-        }
-      ]
-    }
-  ]
-}
-```
-
-- For device/session management, let's store the sessionId in the token it self.
-- Define a retention period for each data that is stored in the system (file or conversations or memory etc).

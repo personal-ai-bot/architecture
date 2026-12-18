@@ -21,9 +21,10 @@
 
 ### AiAMS-API-00 Health Check Endpoint
 
-| Attribute                        | Value                       | 
+| Attribute                        | Value                       |
 |----------------------------------|-----------------------------|
-| **Method**                       | GET                         |  
+| **Protocol**                     | REST                        |
+| **Method**                       | GET                         |
 | **Endpoint**                     | `/assistants/api/v1/health` |
 | **Authentication**               | No                          |
 | **Authorization**                | No                          |
@@ -38,9 +39,10 @@
 
 ### AiAMS-API-01 Register MCP
 
-| Attribute                        | Value                             | 
+| Attribute                        | Value                             |
 |----------------------------------|-----------------------------------|
-| **Method**                       | POST                              |  
+| **Protocol**                     | REST                              |
+| **Method**                       | POST                              |
 | **Endpoint**                     | `/assistants/api/v1/register/mcp` |
 | **Authentication**               | Yes                               |
 | **Authorization**                | No                                |
@@ -55,9 +57,10 @@
 
 ### AiAMS-API-02 Update Registered MCP
 
-| Attribute                        | Value                                     | 
+| Attribute                        | Value                                     |
 |----------------------------------|-------------------------------------------|
-| **Method**                       | PUT                                       |  
+| **Protocol**                     | REST                                      |
+| **Method**                       | PUT                                       |
 | **Endpoint**                     | `/assistants/api/v1/register/mcp/{mcpId}` |
 | **Authentication**               | Yes                                       |
 | **Authorization**                | No                                        |
@@ -75,9 +78,10 @@
 
 ### AiAMS-API-03 Delete Registered MCP
 
-| Attribute                        | Value                                     | 
+| Attribute                        | Value                                     |
 |----------------------------------|-------------------------------------------|
-| **Method**                       | DELETE                                    |  
+| **Protocol**                     | REST                                      |
+| **Method**                       | DELETE                                    |
 | **Endpoint**                     | `/assistants/api/v1/register/mcp/{mcpId}` |
 | **Authentication**               | Yes                                       |
 | **Authorization**                | No                                        |
@@ -92,9 +96,10 @@
 
 ### AiAMS-API-04 Register Agent
 
-| Attribute                        | Value                               | 
+| Attribute                        | Value                               |
 |----------------------------------|-------------------------------------|
-| **Method**                       | POST                                |  
+| **Protocol**                     | REST                                |
+| **Method**                       | POST                                |
 | **Endpoint**                     | `/assistants/api/v1/register/agent` |
 | **Authentication**               | Yes                                 |
 | **Authorization**                | No                                  |
@@ -109,9 +114,10 @@
 
 ### AiAMS-API-05 Update Registered Agent
 
-| Attribute                        | Value                                         | 
+| Attribute                        | Value                                         |
 |----------------------------------|-----------------------------------------------|
-| **Method**                       | PUT                                           |  
+| **Protocol**                     | REST                                          |
+| **Method**                       | PUT                                           |
 | **Endpoint**                     | `/assistants/api/v1/register/agent/{agentId}` |
 | **Authentication**               | Yes                                           |
 | **Authorization**                | No                                            |
@@ -126,9 +132,10 @@
 
 ### AiAMS-API-06 Delete Registered Agent
 
-| Attribute                        | Value                                         | 
+| Attribute                        | Value                                         |
 |----------------------------------|-----------------------------------------------|
-| **Method**                       | DELETE                                        |  
+| **Protocol**                     | REST                                          |
+| **Method**                       | DELETE                                        |
 | **Endpoint**                     | `/assistants/api/v1/register/agent/{agentId}` |
 | **Authentication**               | Yes                                           |
 | **Authorization**                | No                                            |
@@ -143,9 +150,10 @@
 
 ### AiAMS-API-07 Register Skill
 
-| Attribute                        | Value                               | 
+| Attribute                        | Value                               |
 |----------------------------------|-------------------------------------|
-| **Method**                       | POST                                |  
+| **Protocol**                     | REST                                |
+| **Method**                       | POST                                |
 | **Endpoint**                     | `/assistants/api/v1/register/skill` |
 | **Authentication**               | Yes                                 |
 | **Authorization**                | No                                  |
@@ -160,9 +168,10 @@
 
 ### AiAMS-API-08 Update Registered Skill
 
-| Attribute                        | Value                                         | 
+| Attribute                        | Value                                         |
 |----------------------------------|-----------------------------------------------|
-| **Method**                       | PUT                                           |  
+| **Protocol**                     | REST                                          |
+| **Method**                       | PUT                                           |
 | **Endpoint**                     | `/assistants/api/v1/register/skill/{skillId}` |
 | **Authentication**               | Yes                                           |
 | **Authorization**                | No                                            |
@@ -177,18 +186,19 @@
 
 ### AiAMS-API-09 Delete Registered Skill
 
-| Attribute                        | Value                                          | 
-|----------------------------------|------------------------------------------------|
-| **Method**                       | DELETE                                         |  
-| **Endpoint**                     | `/assistants/api/v1/register/skill/{skillId}`  |
-| **Authentication**               | Yes                                            |
-| **Authorization**                | No                                             |
-| **Caching**                      | No                                             |
-| **Audit**                        | Yes                                            |
-| **Synchronous/Asynchronous**     | Synchronous                                    |
-| **Number of request per second** |                                                |
-| **Idempotency**                  | No                                             |
-| **Pagination**                   | No                                             |
-| **Internal/External**            | External                                       |
-| **Read/Write Heavy**             | Write Heavy                                    |
+| Attribute                        | Value                                         |
+|----------------------------------|-----------------------------------------------|
+| **Protocol**                     | REST                                          |
+| **Method**                       | DELETE                                        |
+| **Endpoint**                     | `/assistants/api/v1/register/skill/{skillId}` |
+| **Authentication**               | Yes                                           |
+| **Authorization**                | No                                            |
+| **Caching**                      | No                                            |
+| **Audit**                        | Yes                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                   |
+| **Number of request per second** |                                               |
+| **Idempotency**                  | No                                            |
+| **Pagination**                   | No                                            |
+| **Internal/External**            | External                                      |
+| **Read/Write Heavy**             | Write Heavy                                   |
 

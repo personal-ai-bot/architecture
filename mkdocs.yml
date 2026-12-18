@@ -102,7 +102,6 @@ copyright: Copyright &copy; 2026 Suraj Jannu. All rights reserved.
 nav:
   - Home: index.md
   - Requirements:
-      - requirement/readme.md
       - MVP Requirements: requirement/2026/mvp-requirement.md
   - Architecture:
       - High Level Architecture: high-level-architecture/readme.md
@@ -110,6 +109,7 @@ nav:
       - General Guidelines: factsheets/general-guidelines/readme.md
       - Identity Service: factsheets/identity-service/readme.md
       - Notification Service: factsheets/notification-service/readme.md
+      - Subscription Service: factsheets/subscription-management-service/readme.md
   - Guidelines:
       - API : guidelines/api-guidelines.md
       - Event : guidelines/event-guidelines.md

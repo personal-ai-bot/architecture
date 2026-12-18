@@ -2,21 +2,23 @@
 
 - The following table provides a template for documenting the key attributes of an API endpoint:
 
-| Attribute                      | Value                                                | 
-|--------------------------------|------------------------------------------------------|
-| **Protocol**                   | REST / GRAPH QL / GRPC / Web Socket / Webhook / SSE  |  
-| **Method**                     | GET / PUT / POST / PATCH / DELETE / QUERY            |  
-| **Endpoint**                   | `/<service-differentiator>/api/<version>/<endpoint>` |
-| **Timeout**                    | 60 seconds                                           |
-| **Authentication**             | Yes / No                                             |
-| **Authorization**              | Yes / No                                             |
-| **Caching**                    | Yes / No                                             |
-| **Audit**                      | Yes / No                                             |
-| **Synchronous/Asynchronous**   | Synchronous / Asynchronous                           |
-| **Idempotency**                | Yes / No                                             |
-| **Pagination**                 | Yes / No (Only for GET and QUERY)                    |
-| **Internal/External API**      | Internal / External                                  |
-| **Read/Write Heavy Operation** | Read Heavy / Write Heavy                             |
+| Attribute                        | Value                                                |
+|----------------------------------|------------------------------------------------------|
+| **Protocol**                     | REST / GRAPH QL / GRPC / Web Socket / Webhook / SSE  |
+| **Method**                       | GET / PUT / POST / PATCH / DELETE / QUERY            |
+| **Endpoint**                     | `/<service-differentiator>/api/<version>/<endpoint>` |
+| **Timeout**                      | 60 seconds                                           |
+| **Authentication**               | Yes / No                                             |
+| **Authorization**                | Yes / No                                             |
+| **Caching**                      | Yes / No                                             |
+| **Audit**                        | Yes / No                                             |
+| **Synchronous/Asynchronous**     | Synchronous / Asynchronous                           |
+| **Idempotency**                  | Yes / No                                             |
+| **Pagination**                   | Yes / No (Only for GET and QUERY)                    |
+| **Internal/External API**        | Internal / External                                  |
+| **Read/Write Heavy Operation**   | Read Heavy / Write Heavy                             |
+| **Number of request per second** | Expected peak RPS (blank if unknown)                 |
+| **Success Http Status Code**     | 200 OK / 201 CREATED / 202 ACCEPTED / 204 NO_CONTENT |
 
 - Default Request Headers
 
@@ -64,18 +66,18 @@
 
 - All APIs must use standardized **Http Status** codes for common scenarios to facilitate consistent error handling across services.
 
-| Scenario                                              | Status code                 | 
-|-------------------------------------------------------|-----------------------------|
-| **Successful**                                        | 200 (OK)                    | 
-| **Resource Created**                                  | 201 (CREATED)               | 
-| **Request accepted for asynchronous processing**      | 202 (ACCEPTED)              | 
-| **Successful operation without response body**        | 204 (NO_CONTENT)            | 
-| **Invalid Input**                                     | 400 (BAD_REQUEST)           |  
-| **Authentication required / invalid**                 | 401 (UNAUTHORIZED)          |
-| **Insufficient permissions**                          | 403 (FORBIDDEN)             |
-| **Resource Not Found**                                | 404 (NOT_FOUND)             |
-| **Request validation failed (optional convention)**   | 422 (UNPROCESSABLE_ENTITY)  |
-| **Internal Server Error**                             | 500 (INTERNAL_SERVER_ERROR) |
+| Scenario                                            | Status code                 |
+|-----------------------------------------------------|-----------------------------|
+| **Successful**                                      | 200 (OK)                    |
+| **Resource Created**                                | 201 (CREATED)               |
+| **Request accepted for asynchronous processing**    | 202 (ACCEPTED)              |
+| **Successful operation without response body**      | 204 (NO_CONTENT)            |
+| **Invalid Input**                                   | 400 (BAD_REQUEST)           |
+| **Authentication required / invalid**               | 401 (UNAUTHORIZED)          |
+| **Insufficient permissions**                        | 403 (FORBIDDEN)             |
+| **Resource Not Found**                              | 404 (NOT_FOUND)             |
+| **Request validation failed (optional convention)** | 422 (UNPROCESSABLE_ENTITY)  |
+| **Internal Server Error**                           | 500 (INTERNAL_SERVER_ERROR) |
  
 - Use camelCase for all query parameters, request body fields, and response body fields. This is a common convention in JSON and helps maintain consistency across APIs.
 

@@ -1,4 +1,4 @@
-# <> Service
+# <Service Name> Service
 
 
 ## Table of Contents
@@ -15,6 +15,7 @@
         - [Entity Relationship Diagram](#entity-relationship-diagram)
         - [Database Schema](#database-schema)
     - [API Specifications](#api-specifications)
+    - [Topic Specifications](#topic-specifications)
     - [Scheduled Jobs](#scheduled-jobs)
     - [Sequence Diagrams](#sequence-diagrams)
 - [Dependencies](#dependencies)
@@ -24,6 +25,8 @@
 ---
 
 ## Introduction
+
+- <One or two sentences on what the service is responsible for.>
 
 ---
 
@@ -38,6 +41,8 @@
 
 ### Non-Functional Requirements
 
+Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). List only service-specific NFRs here.
+
 | ID | Category | Description |
 |----|----------|-------------|
 | 01 |          |             |
@@ -46,9 +51,9 @@
 
 ## Responsibility and boundary definition
 
-| Responsibility | Identity Service | Identity and Access Management |
-|----------------|------------------|--------------------------------|
-|                |                  |                                |
+| Responsibility | <Service Name> Service | <External / Neighbouring System> |
+|----------------|------------------------|----------------------------------|
+|                | Yes / No / Partially   | Yes / No / <detail>              |
 
 ---
 
@@ -56,25 +61,25 @@
 
 ### Technology Decisions
 
-| SI No | Decision Area                  | Decision Taken      |
-|-------|--------------------------------|---------------------|
-| 01    | Backend framework              | Java, Spring Boot   |
-| 02    | Database                       | AWS RDS             |
-| 03    | Cache                          | Redis               |
-| 04    | Secret Management              | AWS Secrets Manager |
-| 05    | Configuration Management       | AWS Parameter Store |
-| 06    | Messaging Service              | AWS SNS / Kafka     |
+| Sl No | Decision Area            | Decision Taken      |
+|-------|--------------------------|---------------------|
+| 01    | Backend framework        | Java, Spring Boot   |
+| 02    | Database                 | AWS RDS             |
+| 03    | Cache                    | Redis               |
+| 04    | Secret Management        | AWS Secrets Manager |
+| 05    | Configuration Management | AWS Parameter Store |
+| 06    | Messaging Service        | Kafka               |
 
 ### Architecture Decisions
 
-| SI No | Decision Area                     | Decision Taken                             |
-|-------|-----------------------------------|--------------------------------------------|
-| 01    | Service architecture              | Microservices                              |
-| 02    | API communication                 | REST APIs (Synchronous and Asynchronous)   |
+| Sl No | Decision Area        | Decision Taken                           |
+|-------|----------------------|------------------------------------------|
+| 01    | Service architecture | Microservices                            |
+| 02    | API communication    | REST APIs (Synchronous and Asynchronous) |
 
-### <> Service Decisions
+### <Service Name> Service Decisions
 
-| SI No | Decision Area | Decision Taken |
+| Sl No | Decision Area | Decision Taken |
 |-------|---------------|----------------|
 | 01    |               |                |
 
@@ -100,21 +105,42 @@
 | **Encryption at rest and in transit** | Required                      |
 | **Multi-region disaster recovery**    | Required                      |
 
+- <Why this database type fits the service's characteristics.>
+- We can go with <engine, e.g. Amazon RDS for PostgreSQL> for the <Service Name> Service database.
 
 #### Entity Relationship Diagram
 
+```mermaid
+erDiagram
+    TABLE_A ||--o{ TABLE_B : "has"
+    TABLE_A {
+        UUID ID PK
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }
+    TABLE_B {
+        UUID ID PK
+        UUID TABLE_A_ID FK
+    }
+```
+
 #### Database Schema
 
-##### **1. <> Table**
-| Column | Data Type | Size | Constraint | Description |
-|--------|-----------|------|------------|-------------|
-|        |           |      |            |             |
+Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a fixed-size or unbounded type (UUID, TIMESTAMPTZ, INTEGER, JSONB, TEXT).
+
+##### **1. <TABLE_NAME>**
+
+| Column     | Data Type   | Size | Constraint   | Description               |
+|------------|-------------|------|--------------|---------------------------|
+| ID         | UUID        | -    | PK, NOT NULL | Unique identifier         |
+| CREATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp |
+| UPDATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Last updated timestamp    |
 
 **Constraints**
 
-| Constraint Name | Constraint Type | Definition |
-|-----------------|-----------------|------------|
-|                 |                 |            |
+| Constraint Name | Constraint Type | Definition         |
+|-----------------|-----------------|--------------------|
+| PK_<TABLE_NAME> | PRIMARY KEY     | `PRIMARY KEY (ID)` |
 
 **Additional Indexes**
 
@@ -126,20 +152,23 @@
 
 #### Health Check Endpoint API
 
-| Attribute                        | Value                        | 
-|----------------------------------|------------------------------|
-| **Method**                       | GET                          |  
-| **Endpoint**                     | `/internal/<>/api/v1/health` |
-| **Authentication**               | No                           |
-| **Authorization**                | No                           |
-| **Caching**                      | No                           |
-| **Audit**                        | No                           |
-| **Synchronous/Asynchronous**     | Synchronous                  |
-| **Number of request per second** | 1                            |
-| **Idempotency**                  | Yes                          |
-| **Pagination**                   | No                           |
-| **Internal/External**            | Internal                     |
-| **Read/Write Heavy**             | NA                           |
+| Attribute                        | Value                               |
+|----------------------------------|-------------------------------------|
+| **Protocol**                     | REST                                |
+| **Method**                       | GET                                 |
+| **Endpoint**                     | `/internal/<service>/api/v1/health` |
+| **Timeout**                      | 60 seconds                          |
+| **Authentication**               | No                                  |
+| **Authorization**                | No                                  |
+| **Caching**                      | No                                  |
+| **Audit**                        | No                                  |
+| **Synchronous/Asynchronous**     | Synchronous                         |
+| **Number of request per second** | 1                                   |
+| **Idempotency**                  | Yes                                 |
+| **Pagination**                   | No                                  |
+| **Internal/External**            | Internal                            |
+| **Read/Write Heavy**             | NA                                  |
+| **Success Http Status Code**     | 200 OK                              |
 
 **Request Payload**: None
 
@@ -151,17 +180,129 @@
 }
 ```
 
+### Topic Specifications
+
+#### <Event Name> Topic
+
+| Attribute            | Value                                                 |
+|----------------------|-------------------------------------------------------|
+| **Topic Name**       | `paia.<event-category>.<env>.topic`                   |
+| **Owner**            | <Owning service>                                      |
+| **Consumer Name**    | `paia.<consumers>.<event-category>.<env>.consumer`    |
+| **DLQ Name**         | `paia.<consumers>.<event-category>.<env>.dlq`         |
+| **Idempotency**      | Yes                                                   |
+| **Audit**            | No                                                    |
+| **Read/Write Heavy** | Write Heavy                                           |
+| **Batch Supported**  | No                                                    |
+| **Key**              | <Stable business id> (<why: ordering / partitioning>) |
+
+**Kafka Success Payload**:
+
+```json
+{
+  "headers": {
+    "X-Correlation-Id": "<CorrelationId>"
+  },
+  "key": "<PartitionKey>",
+  "value": {
+    "eventId": "<UUID>",
+    "eventType": "<EVENT_TYPE>",
+    "source": "<producer-service>",
+    "timestamp": "<UTC timestamp>",
+    "expiryTimestamp": null,
+    "data": {
+      "...": "event-specific payload"
+    }
+  }
+}
+```
+
+**Kafka Failure Payload**:
+
+```json
+{
+  "headers": {
+    "X-Correlation-Id": "<CorrelationId>"
+  },
+  "key": "<PartitionKey>",
+  "value": {
+    "eventId": "<UUID>",
+    "eventType": "<EVENT_TYPE>_RESPONSE",
+    "source": "<consumer-service>",
+    "timestamp": "<UTC timestamp>",
+    "expiryTimestamp": null,
+    "data": {
+      "status": "FAILED"
+    },
+    "errors": [
+      {
+        "code": "<error_code>",
+        "service": "<service_name>",
+        "correlationId": "<correlation_id>",
+        "timestamp": "<timestamp>",
+        "error": {
+          "technical_error": [
+            {
+              "message": "<technical error message>"
+            }
+          ],
+          "business_error": [
+            {
+              "component": "<component_name>",
+              "message": "<business error message>"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
 ### Scheduled Jobs
 
-#### NS-BG-01 <>
+#### <ABBR>-BG-01 <Job Title>
 
-| Attribute                    | Value | 
-|------------------------------|-------|
-| **Description**              |       |  
-| **Interval**                 |       |
-| **Leader election required** |       |
+| Attribute                     | Value                                      |
+|-------------------------------|--------------------------------------------|
+| **Job Name**                  |                                            |
+| **Purpose**                   |                                            |
+| **Description**               |                                            |
+| **Interval / Schedule**       |                                            |
+| **Timezone**                  | UTC (unless explicitly required otherwise) |
+| **Leader election required**  |                                            |
+| **Execution Mode**            |                                            |
+| **Distributed Lock Required** |                                            |
+| **Execution Timeout**         |                                            |
+| **Retry Policy**              |                                            |
+| **Failure Handling**          |                                            |
+| **Idempotency**               |                                            |
+| **Batch Size**                |                                            |
+| **Concurrency**               |                                            |
+| **Monitoring and Alerting**   |                                            |
+| **Audit**                     |                                            |
 
 ### Sequence Diagrams
+
+#### <Flow Name> Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Svc as <Service Name> Service
+    participant DB as PostgreSQL
+
+    User->>Client: <action>
+    Client->>Svc: <METHOD> /<endpoint>
+    Svc->>DB: <operation>
+    DB-->>Svc: <result>
+    Svc-->>Client: <status>
+```
+
+1. <Actor> <does step 1>.
+2. <Actor> <does step 2>.
 
 ---
 
@@ -175,9 +316,8 @@
 
 ### Infrastructure Service
 
-| Attribute                              | Description                              |
-|----------------------------------------|------------------------------------------|
-| Secret Service                         | For central secret management            |
-| Configuration Service                  | For central configuration management     |
-| SQL Database                           | For storing user and device data         |
-| Email Service                          | For sending email notifications          |
+| Attribute             | Description                          |
+|-----------------------|--------------------------------------|
+| Secret Service        | For central secret management        |
+| Configuration Service | For central configuration management |
+| SQL Database          | For storing <service> data           |

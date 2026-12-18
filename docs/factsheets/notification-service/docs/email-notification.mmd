@@ -7,7 +7,7 @@ sequenceDiagram
     participant SES as External Email Service
 
     IS->>K: Publish email notification event
-    Note over K: paia.identity.send-email-notification.<env>.topic
+    Note over K: paia.send-email-notification.<env>.topic
 
     K->>NC: Consume event
     NC->>NC: Validate event payload

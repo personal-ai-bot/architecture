@@ -1,0 +1,104 @@
+
+// 1. Subscription Plan
+Table PLAN {
+  ID uuid [primary key]
+  NAME varchar [not null]
+  PLAN varchar [not null, unique, note: 'FREE, GO, PLUS, PRO']
+  AMOUNT decimal [not null]
+  CURRENCY varchar [not null]
+  VALIDITY_PERIOD_DAYS integer [not null]
+  ENABLED boolean [not null, default: true]
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
+}
+
+// 2. Feature (catalog)
+Table FEATURE {
+  ID uuid [primary key]
+  NAME varchar [not null]
+  VALUE varchar [not null]
+  ENABLED boolean [not null, default: true]
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
+
+  indexes {
+    (NAME, VALUE) [unique]
+  }
+}
+
+// 3. Limit (catalog)
+Table LIMIT {
+  ID uuid [primary key]
+  NAME varchar [not null]
+  VALUE varchar [not null]
+  UNIT varchar [not null, note: 'COUNT, GB, MB, etc.']
+  PERIOD varchar [not null, note: 'MONTHLY, DAILY, LIFETIME, TOTAL']
+  ENABLED boolean [not null, default: true]
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
+
+  indexes {
+    (NAME, VALUE, UNIT, PERIOD) [unique]
+  }
+}
+
+// 4. Plan Feature (link)
+Table PLAN_FEATURE {
+  PLAN_ID uuid [not null]
+  FEATURE_ID uuid [not null]
+  CREATED_AT timestamp [not null]
+
+  indexes {
+    (PLAN_ID, FEATURE_ID) [pk]
+  }
+}
+
+// 5. Plan Limit (link)
+Table PLAN_LIMIT {
+  PLAN_ID uuid [not null]
+  LIMIT_ID uuid [not null]
+  CREATED_AT timestamp [not null]
+
+  indexes {
+    (PLAN_ID, LIMIT_ID) [pk]
+  }
+}
+
+// 6. User Subscription
+Table USER_SUBSCRIPTION {
+  ID uuid [primary key]
+  USER_ID uuid [not null]
+  PLAN_ID uuid [not null]
+  START_DATE timestamp
+  EXPIRATION_DATE timestamp
+  AUTO_RENEW boolean [not null, default: false]
+  STATUS varchar [not null, note: 'CREATED, ACTIVE, PAYMENT_FAILED, CANCELLED, EXPIRED']
+  CANCELLED_AT timestamp
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
+}
+
+// 7. Payment
+Table PAYMENT {
+  ID uuid [primary key]
+  USER_SUBSCRIPTION_ID uuid [not null]
+  AMOUNT decimal [not null]
+  CURRENCY varchar [not null]
+  STATUS varchar [not null, note: 'PENDING, SUCCESS, FAILED, REFUNDED']
+  PAYMENT_PROVIDER varchar [not null]
+  PAYMENT_PROVIDER_TRANSACTION_ID varchar
+  CREATED_AT timestamp [not null]
+  UPDATED_AT timestamp [not null]
+
+  indexes {
+    (PAYMENT_PROVIDER, PAYMENT_PROVIDER_TRANSACTION_ID) [unique]
+  }
+}
+
+// Relationships
+Ref: PLAN.ID < PLAN_FEATURE.PLAN_ID
+Ref: FEATURE.ID < PLAN_FEATURE.FEATURE_ID
+Ref: PLAN.ID < PLAN_LIMIT.PLAN_ID
+Ref: LIMIT.ID < PLAN_LIMIT.LIMIT_ID
+Ref: PLAN.ID < USER_SUBSCRIPTION.PLAN_ID
+Ref: USER_SUBSCRIPTION.ID < PAYMENT.USER_SUBSCRIPTION_ID

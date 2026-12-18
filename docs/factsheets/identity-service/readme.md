@@ -59,35 +59,35 @@
 | 02 | Verify email address with otp         |
 | 03 | Login in using email and password/otp |
 | 04 | Logout                                |
-| 05 | Manege user profile                   |
-| 06 | Manege active session                 |
+| 05 | Manage user profile                   |
+| 06 | Manage active session                 |
 | 07 | Delete user account                   |
 | 08 | Refresh authorization session         |
 
 
 ### Non-Functional Requirements
 
-| ID | Category      | Description                                                                   |
-|----|---------------|-------------------------------------------------------------------------------|
-| 01 | Security      | Passwords must be hashed and salted as per industry standard algorithms       |
-| 02 | Reliability   | Handle Authorization Server failures gracefully.                              |
-| 03 | Security      | Access tokens and refresh tokens must be protected from unauthorized access.  |
+| ID | Category    | Description                                                                  |
+|----|-------------|------------------------------------------------------------------------------|
+| 01 | Security    | Passwords must be hashed and salted as per industry standard algorithms      |
+| 02 | Reliability | Handle Authorization Server failures gracefully.                             |
+| 03 | Security    | Access tokens and refresh tokens must be protected from unauthorized access. |
 
 ---
 
 ## Responsibility and boundary definition
 
-| Responsibility                  | Identity Service                                  | Identity and Access Management     |
-|---------------------------------|---------------------------------------------------|------------------------------------|
-| User registration orchestration | Yes                                               | Supports account creation          |
-| User identity mapping           | Yes                                               | Subject Identifier                 |
-| Password Storage                | No                                                | Yes                                |
-| Password verification           | No                                                | Yes                                |
-| Authentication                  | No                                                | Yes                                |
-| Access-token issuance           | No                                                | Yes                                |
-| Refresh-token management        | No                                                | Yes                                |
-| User profile                    | Yes                                               | No                                 |
-| Email for OTP                   | Partially (Will be sent by Notification Service)  | No                                 |
+| Responsibility                  | Identity Service                                 | Identity and Access Management |
+|---------------------------------|--------------------------------------------------|--------------------------------|
+| User registration orchestration | Yes                                              | Supports account creation      |
+| User identity mapping           | Yes                                              | Subject Identifier             |
+| Password Storage                | No                                               | Yes                            |
+| Password verification           | No                                               | Yes                            |
+| Authentication                  | No                                               | Yes                            |
+| Access-token issuance           | No                                               | Yes                            |
+| Refresh-token management        | No                                               | Yes                            |
+| User profile                    | Yes                                              | No                             |
+| Email for OTP                   | Partially (Will be sent by Notification Service) | No                             |
 
 ---
 
@@ -95,7 +95,7 @@
 
 ### Technology Decisions
 
-| SI No | Decision Area                  | Decision Taken      |
+| Sl No | Decision Area                  | Decision Taken      |
 |-------|--------------------------------|---------------------|
 | 01    | Backend framework              | Java, Spring Boot   |
 | 02    | Database                       | AWS RDS             |
@@ -107,10 +107,10 @@
 
 ### Architecture Decisions
 
-| SI No | Decision Area                     | Decision Taken                             |
-|-------|-----------------------------------|--------------------------------------------|
-| 01    | Service architecture              | Microservices                              |
-| 02    | API communication                 | REST APIs (Synchronous and Asynchronous)   |
+| Sl No | Decision Area        | Decision Taken                           |
+|-------|----------------------|------------------------------------------|
+| 01    | Service architecture | Microservices                            |
+| 02    | API communication    | REST APIs (Synchronous and Asynchronous) |
 
 ### Identity Service Decisions
 
@@ -144,7 +144,7 @@
 
 - It is also suitable for the service's write-oriented workload, where multiple related records may need to be created or updated atomically.
 
-- We can go with Amazon RDS for PostgreSQL for identity service Database.
+- We can go with Amazon RDS for PostgreSQL for the Identity Service database.
 
 #### Entity Relationship Diagram
 
@@ -154,43 +154,43 @@
 
 Below are the eight tables with recommended sizes, assuming **PostgreSQL**.
 
-Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage size. UUID occupies 16 bytes and TIMESTAMP typically occupies 8 bytes.
+Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a fixed-size or unbounded type (UUID, TIMESTAMPTZ, INTEGER, INET, JSONB, TEXT).
 
 ##### **1. USERS**
 
-| Column            | Data Type | Size       | Constraint    | Description                                                          |
-|-------------------|-----------|------------|---------------|----------------------------------------------------------------------|
-| ID                | UUID      | 16 bytes   | PK            | Unique internal user identifier                                      |
-| EMAIL             | VARCHAR   | 254        | NOT NULL, UK  | User's email address                                                 |
-| ACCOUNT_STATUS    | VARCHAR   | 30         | NOT NULL      | ACTIVE, PENDING_VERIFICATION, DEACTIVATED, DELETION_PENDING, DELETED |
-| EMAIL_VERIFIED_AT | TIMESTAMP | 8 bytes    | Nullable      | Email verification timestamp                                         |
-| CREATED_AT        | TIMESTAMP | 8 bytes    | NOT NULL      | Record creation timestamp                                            |
-| UPDATED_AT        | TIMESTAMP | 8 bytes    | NOT NULL      | Last updated timestamp                                               |
+| Column            | Data Type   | Size | Constraint   | Description                                                          |
+|-------------------|-------------|------|--------------|----------------------------------------------------------------------|
+| ID                | UUID        | -    | PK           | Unique internal user identifier                                      |
+| EMAIL             | VARCHAR     | 254  | NOT NULL, UK | User's email address                                                 |
+| ACCOUNT_STATUS    | VARCHAR     | 30   | NOT NULL     | ACTIVE, PENDING_VERIFICATION, DEACTIVATED, DELETION_PENDING, DELETED |
+| EMAIL_VERIFIED_AT | TIMESTAMPTZ | -    | Nullable     | Email verification timestamp                                         |
+| CREATED_AT        | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp                                            |
+| UPDATED_AT        | TIMESTAMPTZ | -    | NOT NULL     | Last updated timestamp                                               |
 
 **Constraints**
 
-| Constraint Name          | Constraint Type | Definition                                                                                                    |
-|--------------------------|-----------------|---------------------------------------------------------------------------------------------------------------|
-| PK_USERS                 | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                                                            |
-| UK_USERS_EMAIL           | UNIQUE          | `UNIQUE (EMAIL)`                                                                                              |
-| CHK_USERS_ACCOUNT_STATUS | CHECK           | `CHECK (ACCOUNT_STATUS IN ('ACTIVE', 'PENDING_VERIFICATION', 'DEACTIVATED', 'DELETED', 'DELETION_PENDING'))`  |
+| Constraint Name          | Constraint Type | Definition                                                                                                   |
+|--------------------------|-----------------|--------------------------------------------------------------------------------------------------------------|
+| PK_USERS                 | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                                                           |
+| UK_USERS_EMAIL           | UNIQUE          | `UNIQUE (EMAIL)`                                                                                             |
+| CHK_USERS_ACCOUNT_STATUS | CHECK           | `CHECK (ACCOUNT_STATUS IN ('ACTIVE', 'PENDING_VERIFICATION', 'DEACTIVATED', 'DELETED', 'DELETION_PENDING'))` |
 
 **Additional Indexes**
 
-| Index Name                 | Definition                 | Purpose                                  |
-|----------------------------|----------------------------|------------------------------------------|
-| IDX_USERS_ACCOUNT_STATUS   | `INDEX (ACCOUNT_STATUS)`   | Retrieve users based on account status   |
+| Index Name               | Definition               | Purpose                                |
+|--------------------------|--------------------------|----------------------------------------|
+| IDX_USERS_ACCOUNT_STATUS | `INDEX (ACCOUNT_STATUS)` | Retrieve users based on account status |
 
 ##### **2. USER_AUTH_IDENTITY**
 
-| Column              | Data Type | Size      | Constraint   | Description                                 |
-|---------------------|-----------|-----------|--------------|---------------------------------------------|
-| ID                  | UUID      | 16 bytes  | PK           | Unique authentication identity identifier   |
-| USER_ID             | UUID      | 16 bytes  | FK, NOT NULL | Reference to USERS.ID                       |
-| PROVIDER            | VARCHAR   | 50        | NOT NULL     | LOCAL, GOOGLE, MICROSOFT, etc.              |
-| PROVIDER_SUBJECT_ID | VARCHAR   | 255       | NOT NULL     | Provider-specific user identifier           |
-| CREATED_AT          | TIMESTAMP | 8 bytes   | NOT NULL     | Record creation timestamp                   |
-| UPDATED_AT          | TIMESTAMP | 8 bytes   | NOT NULL     | Last updated timestamp                      |
+| Column              | Data Type   | Size | Constraint   | Description                               |
+|---------------------|-------------|------|--------------|-------------------------------------------|
+| ID                  | UUID        | -    | PK           | Unique authentication identity identifier |
+| USER_ID             | UUID        | -    | FK, NOT NULL | Reference to USERS.ID                     |
+| PROVIDER            | VARCHAR     | 50   | NOT NULL     | LOCAL, GOOGLE, MICROSOFT, etc.            |
+| PROVIDER_SUBJECT_ID | VARCHAR     | 255  | NOT NULL     | Provider-specific user identifier         |
+| CREATED_AT          | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp                 |
+| UPDATED_AT          | TIMESTAMPTZ | -    | NOT NULL     | Last updated timestamp                    |
 
 **Constraints**
 
@@ -203,25 +203,25 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 **Additional Indexes**
 
-| Index Name                       | Definition         | Purpose                                                     |
-|----------------------------------|--------------------|-------------------------------------------------------------|
-| IDX_USER_AUTH_IDENTITY_USER_ID   | `INDEX (USER_ID)`  | Retrieve authentication identities associated with a user   |
+| Index Name                     | Definition        | Purpose                                                   |
+|--------------------------------|-------------------|-----------------------------------------------------------|
+| IDX_USER_AUTH_IDENTITY_USER_ID | `INDEX (USER_ID)` | Retrieve authentication identities associated with a user |
 
 
 ##### **3. OTP**
 
-| Column          | Data Type  | Size     | Constraint          | Description                             |
-|-----------------|------------|----------|---------------------|-----------------------------------------|
-| ID              | UUID       | 16 bytes | PK                  | Unique OTP challenge identifier         |
-| USER_ID         | UUID       | 16 bytes | FK, NOT NULL        | Reference to USERS.ID                   |
-| PURPOSE         | VARCHAR    | 50       | NOT NULL            | EMAIL_VERIFICATION, LOGIN               |
-| OTP_HASH        | VARCHAR    | 255      | NOT NULL            | Securely hashed OTP                     |
-| OTP_EXPIRY      | TIMESTAMP  | 8 bytes  | NOT NULL            | OTP expiration timestamp                |
-| ATTEMPT_COUNT   | INTEGER    | 4 bytes  | NOT NULL, DEFAULT 0 | Failed verification attempts            |
-| STATUS          | VARCHAR    | 20       | NOT NULL            | PENDING, VERIFIED, EXPIRED, INVALIDATED |
-| VERIFIED_AT     | TIMESTAMP  | 8 bytes  | Nullable            | OTP verification timestamp              |
-| CREATED_AT      | TIMESTAMP  | 8 bytes  | NOT NULL            | Record creation timestamp               |
-| UPDATED_AT      | TIMESTAMP  | 8 bytes  | NOT NULL            | Last updated timestamp                  |
+| Column        | Data Type   | Size | Constraint          | Description                             |
+|---------------|-------------|------|---------------------|-----------------------------------------|
+| ID            | UUID        | -    | PK                  | Unique OTP challenge identifier         |
+| USER_ID       | UUID        | -    | FK, NOT NULL        | Reference to USERS.ID                   |
+| PURPOSE       | VARCHAR     | 50   | NOT NULL            | EMAIL_VERIFICATION, LOGIN               |
+| OTP_HASH      | VARCHAR     | 255  | NOT NULL            | Securely hashed OTP                     |
+| OTP_EXPIRY    | TIMESTAMPTZ | -    | NOT NULL            | OTP expiration timestamp                |
+| ATTEMPT_COUNT | INTEGER     | -    | NOT NULL, DEFAULT 0 | Failed verification attempts            |
+| STATUS        | VARCHAR     | 20   | NOT NULL            | PENDING, VERIFIED, EXPIRED, INVALIDATED |
+| VERIFIED_AT   | TIMESTAMPTZ | -    | Nullable            | OTP verification timestamp              |
+| CREATED_AT    | TIMESTAMPTZ | -    | NOT NULL            | Record creation timestamp               |
+| UPDATED_AT    | TIMESTAMPTZ | -    | NOT NULL            | Last updated timestamp                  |
 
 **Constraints**
 
@@ -243,16 +243,16 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ##### **4. USER_PROFILE**
 
-| Column              | Data Type | Size       | Constraint   | Description                         |
-|---------------------|-----------|------------|--------------|-------------------------------------|
-| USER_ID             | UUID      | 16 bytes   | PK, FK       | Reference to USERS.ID               |
-| FIRST_NAME          | VARCHAR   | 100        | Nullable     | User's first name                   |
-| LAST_NAME           | VARCHAR   | 100        | Nullable     | User's last name                    |
-| DISPLAY_NAME        | VARCHAR   | 150        | Nullable     | User's display name                 |
-| PROFILE_PICTURE     | VARCHAR   | 2048       | Nullable     | Profile picture URL                 |
-| PREFERRED_LANGUAGE  | VARCHAR   | 20         | Nullable     | Preferred language (e.g. en, en-US) |
-| CREATED_AT          | TIMESTAMP | 8 bytes    | NOT NULL     | Record creation timestamp           |
-| UPDATED_AT          | TIMESTAMP | 8 bytes    | NOT NULL     | Last updated timestamp              |
+| Column             | Data Type   | Size | Constraint | Description                         |
+|--------------------|-------------|------|------------|-------------------------------------|
+| USER_ID            | UUID        | -    | PK, FK     | Reference to USERS.ID               |
+| FIRST_NAME         | VARCHAR     | 100  | Nullable   | User's first name                   |
+| LAST_NAME          | VARCHAR     | 100  | Nullable   | User's last name                    |
+| DISPLAY_NAME       | VARCHAR     | 150  | Nullable   | User's display name                 |
+| PROFILE_PICTURE    | VARCHAR     | 2048 | Nullable   | Profile picture URL                 |
+| PREFERRED_LANGUAGE | VARCHAR     | 20   | Nullable   | Preferred language (e.g. en, en-US) |
+| CREATED_AT         | TIMESTAMPTZ | -    | NOT NULL   | Record creation timestamp           |
+| UPDATED_AT         | TIMESTAMPTZ | -    | NOT NULL   | Last updated timestamp              |
 
 **Constraints**
 
@@ -264,18 +264,18 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ##### **5. DEVICE**
 
-| Column      | Data Type  | Size           | Constraint    | Description                   |
-|-------------|------------|----------------|---------------|-------------------------------|
-| ID          | UUID       | 16 bytes       | PK            | Unique device identifier      |
-| USER_ID     | UUID       | 16 bytes       | FK, NOT NULL  | Reference to USERS.ID         |
-| NAME        | VARCHAR    | 150            | Nullable      | Device name                   |
-| TYPE        | VARCHAR    | 30             | Nullable      | MOBILE, DESKTOP, TABLET       |
-| PLATFORM    | VARCHAR    | 50             | Nullable      | Android, iOS, Windows, macOS  |
-| BROWSER     | VARCHAR    | 100            | Nullable      | Browser information           |
-| IP          | INET       | 4 or 16 bytes  | Nullable      | IPv4 or IPv6 address          |
-| LAST_SEEN   | TIMESTAMP  | 8 bytes        | Nullable      | Last activity timestamp       |
-| CREATED_AT  | TIMESTAMP  | 8 bytes        | NOT NULL      | Record creation timestamp     |
-| UPDATED_AT  | TIMESTAMP  | 8 bytes        | NOT NULL      | Last updated timestamp        |
+| Column     | Data Type   | Size | Constraint   | Description                  |
+|------------|-------------|------|--------------|------------------------------|
+| ID         | UUID        | -    | PK           | Unique device identifier     |
+| USER_ID    | UUID        | -    | FK, NOT NULL | Reference to USERS.ID        |
+| NAME       | VARCHAR     | 150  | Nullable     | Device name                  |
+| TYPE       | VARCHAR     | 30   | Nullable     | MOBILE, DESKTOP, TABLET      |
+| PLATFORM   | VARCHAR     | 50   | Nullable     | Android, iOS, Windows, macOS |
+| BROWSER    | VARCHAR     | 100  | Nullable     | Browser information          |
+| IP         | INET        | -    | Nullable     | IPv4 or IPv6 address         |
+| LAST_SEEN  | TIMESTAMPTZ | -    | Nullable     | Last activity timestamp      |
+| CREATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp    |
+| UPDATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Last updated timestamp       |
 
 **Constraints**
 
@@ -287,22 +287,22 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 **Additional Indexes**
 
-| Index Name           | Definition          | Purpose                                          |
-|----------------------|---------------------|--------------------------------------------------|
-| IDX_DEVICE_USER_ID   | `INDEX (USER_ID)`   | Retrieve device records associated with a user   |
+| Index Name         | Definition        | Purpose                                        |
+|--------------------|-------------------|------------------------------------------------|
+| IDX_DEVICE_USER_ID | `INDEX (USER_ID)` | Retrieve device records associated with a user |
 
 ##### **6. OUTBOX_EVENTS**
 
-| Column        | Data Type  | Size       | Constraint          | Description                         |
-|---------------|------------|------------|---------------------|-------------------------------------|
-| ID            | UUID       | 16 bytes   | PK                  | Unique event identifier             |
-| EVENT_TYPE    | VARCHAR    | 100        | NOT NULL            | Event type                          |
-| PAYLOAD       | JSONB      | Variable   | NOT NULL            | Notification event payload          |
-| RETRY_COUNT   | INTEGER    | 4 bytes    | NOT NULL, DEFAULT 0 | Number of publishing attempts       |
-| STATUS        | VARCHAR    | 20         | NOT NULL            | PENDING, SKIPPED, PUBLISHED, FAILED |
-| PUBLISHED_AT  | TIMESTAMP  | 8 bytes    | Nullable            | Successful publishing timestamp     |
-| CREATED_AT    | TIMESTAMP  | 8 bytes    | NOT NULL            | Record creation timestamp           |
-| UPDATED_AT    | TIMESTAMP  | 8 bytes    | NOT NULL            | Last updated timestamp              |
+| Column       | Data Type   | Size | Constraint          | Description                         |
+|--------------|-------------|------|---------------------|-------------------------------------|
+| ID           | UUID        | -    | PK                  | Unique event identifier             |
+| EVENT_TYPE   | VARCHAR     | 100  | NOT NULL            | Event type                          |
+| PAYLOAD      | JSONB       | -    | NOT NULL            | Notification event payload          |
+| RETRY_COUNT  | INTEGER     | -    | NOT NULL, DEFAULT 0 | Number of publishing attempts       |
+| STATUS       | VARCHAR     | 20   | NOT NULL            | PENDING, SKIPPED, PUBLISHED, FAILED |
+| PUBLISHED_AT | TIMESTAMPTZ | -    | Nullable            | Successful publishing timestamp     |
+| CREATED_AT   | TIMESTAMPTZ | -    | NOT NULL            | Record creation timestamp           |
+| UPDATED_AT   | TIMESTAMPTZ | -    | NOT NULL            | Last updated timestamp              |
 
 **Constraints**
 
@@ -323,15 +323,15 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ##### **7. ACCOUNT_DELETION_REQUESTS**
 
-| Column       | Data Type  | Size      | Constraint       | Description                                          |
-|--------------|------------|-----------|------------------|------------------------------------------------------|
-| ID           | UUID       | 16 bytes  | PK               | Unique account deletion request identifier           |
-| USER_ID      | UUID       | 16 bytes  | NOT NULL, FK, UK | Reference to the user whose account is being deleted |
-| STATUS       | VARCHAR    | 30        | NOT NULL         | PENDING, IN_PROGRESS, COMPLETED, FAILED              |
-| REQUESTED_AT | TIMESTAMP  | 8 bytes   | NOT NULL         | Timestamp when account deletion was requested        |
-| COMPLETED_AT | TIMESTAMP  | 8 bytes   | Nullable         | Timestamp when account deletion was completed        |
-| CREATED_AT   | TIMESTAMP  | 8 bytes   | NOT NULL         | Record creation timestamp                            |
-| UPDATED_AT   | TIMESTAMP  | 8 bytes   | NOT NULL         | Last updated timestamp                               |
+| Column       | Data Type   | Size | Constraint       | Description                                          |
+|--------------|-------------|------|------------------|------------------------------------------------------|
+| ID           | UUID        | -    | PK               | Unique account deletion request identifier           |
+| USER_ID      | UUID        | -    | NOT NULL, FK, UK | Reference to the user whose account is being deleted |
+| STATUS       | VARCHAR     | 30   | NOT NULL         | PENDING, IN_PROGRESS, COMPLETED, FAILED              |
+| REQUESTED_AT | TIMESTAMPTZ | -    | NOT NULL         | Timestamp when account deletion was requested        |
+| COMPLETED_AT | TIMESTAMPTZ | -    | Nullable         | Timestamp when account deletion was completed        |
+| CREATED_AT   | TIMESTAMPTZ | -    | NOT NULL         | Record creation timestamp                            |
+| UPDATED_AT   | TIMESTAMPTZ | -    | NOT NULL         | Last updated timestamp                               |
 
 **Constraints**
 
@@ -345,24 +345,24 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 **Additional Indexes**
 
-| Index Name                            | Definition         | Purpose                                            |
-|---------------------------------------|--------------------|----------------------------------------------------|
-| IDX_ACCOUNT_DELETION_REQUESTS_STATUS  | `INDEX (STATUS)`   | Retrieve deletion requests based on their status   |
+| Index Name                           | Definition       | Purpose                                          |
+|--------------------------------------|------------------|--------------------------------------------------|
+| IDX_ACCOUNT_DELETION_REQUESTS_STATUS | `INDEX (STATUS)` | Retrieve deletion requests based on their status |
 
 ##### **8. ACCOUNT_DELETION_TASKS**
 
-| Column                | Data Type  | Size      | Constraint           | Description                                                   |
-|-----------------------|------------|-----------|----------------------|---------------------------------------------------------------|
-| ID                    | UUID       | 16 bytes  | PK                   | Unique deletion task identifier                               |
-| DELETION_REQUEST_ID   | UUID       | 16 bytes  | NOT NULL, FK         | Reference to the account deletion request                     |
-| SERVICE_NAME          | VARCHAR    | 100       | NOT NULL             | Name of the application service responsible for data cleanup  |
-| STATUS                | VARCHAR    | 30        | NOT NULL             | PENDING, IN_PROGRESS, COMPLETED, FAILED                       |
-| RETRY_COUNT           | INTEGER    | 4 bytes   | NOT NULL, DEFAULT 0  | Number of cleanup retry attempts                              |
-| LAST_ATTEMPT_AT       | TIMESTAMP  | 8 bytes   | Nullable             | Timestamp of the last cleanup attempt                         |
-| COMPLETED_AT          | TIMESTAMP  | 8 bytes   | Nullable             | Timestamp when the service completed data cleanup             |
-| ERROR_MESSAGE         | TEXT       | Variable  | Nullable             | Details of the last cleanup failure                           |
-| CREATED_AT            | TIMESTAMP  | 8 bytes   | NOT NULL             | Record creation timestamp                                     |
-| UPDATED_AT            | TIMESTAMP  | 8 bytes   | NOT NULL             | Last updated timestamp                                        |
+| Column              | Data Type   | Size | Constraint          | Description                                                  |
+|---------------------|-------------|------|---------------------|--------------------------------------------------------------|
+| ID                  | UUID        | -    | PK                  | Unique deletion task identifier                              |
+| DELETION_REQUEST_ID | UUID        | -    | NOT NULL, FK        | Reference to the account deletion request                    |
+| SERVICE_NAME        | VARCHAR     | 100  | NOT NULL            | Name of the application service responsible for data cleanup |
+| STATUS              | VARCHAR     | 30   | NOT NULL            | PENDING, IN_PROGRESS, COMPLETED, FAILED                      |
+| RETRY_COUNT         | INTEGER     | -    | NOT NULL, DEFAULT 0 | Number of cleanup retry attempts                             |
+| LAST_ATTEMPT_AT     | TIMESTAMPTZ | -    | Nullable            | Timestamp of the last cleanup attempt                        |
+| COMPLETED_AT        | TIMESTAMPTZ | -    | Nullable            | Timestamp when the service completed data cleanup            |
+| ERROR_MESSAGE       | TEXT        | -    | Nullable            | Details of the last cleanup failure                          |
+| CREATED_AT          | TIMESTAMPTZ | -    | NOT NULL            | Record creation timestamp                                    |
+| UPDATED_AT          | TIMESTAMPTZ | -    | NOT NULL            | Last updated timestamp                                       |
 
 **Constraints**
 
@@ -378,20 +378,20 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 **Additional Indexes**
 
-| Index Name                                  | Definition                              | Purpose                                                           |
-|---------------------------------------------|-----------------------------------------|-------------------------------------------------------------------|
-| IDX_ACCOUNT_DELETION_TASKS_REQUEST_STATUS   | `INDEX (DELETION_REQUEST_ID, STATUS)`   | Retrieve cleanup tasks and their statuses for a deletion request  |
-| IDX_ACCOUNT_DELETION_TASKS_STATUS           | `INDEX (STATUS)`                        | Identify pending or failed cleanup tasks across deletion requests |
+| Index Name                                | Definition                            | Purpose                                                           |
+|-------------------------------------------|---------------------------------------|-------------------------------------------------------------------|
+| IDX_ACCOUNT_DELETION_TASKS_REQUEST_STATUS | `INDEX (DELETION_REQUEST_ID, STATUS)` | Retrieve cleanup tasks and their statuses for a deletion request  |
+| IDX_ACCOUNT_DELETION_TASKS_STATUS         | `INDEX (STATUS)`                      | Identify pending or failed cleanup tasks across deletion requests |
 
 
 ### API Specifications
 
 #### Health Check Endpoint API
 
-| Attribute                        | Value                              | 
+| Attribute                        | Value                              |
 |----------------------------------|------------------------------------|
-| **Protocol**                     | REST                               | 
-| **Method**                       | GET                                |  
+| **Protocol**                     | REST                               |
+| **Method**                       | GET                                |
 | **Endpoint**                     | `/internal/identity/api/v1/health` |
 | **Authentication**               | No                                 |
 | **Authorization**                | No                                 |
@@ -417,10 +417,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### User Registration API
 
-| Attribute                        | Value                            | 
+| Attribute                        | Value                            |
 |----------------------------------|----------------------------------|
-| **Protocol**                     | REST                             |  
-| **Method**                       | POST                             |  
+| **Protocol**                     | REST                             |
+| **Method**                       | POST                             |
 | **Endpoint**                     | `/identity/api/v1/registrations` |
 | **Authentication**               | No                               |
 | **Authorization**                | No                               |
@@ -456,10 +456,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Verify Email Using OTP API
 
-| Attribute                        | Value                                  | 
+| Attribute                        | Value                                  |
 |----------------------------------|----------------------------------------|
-| **Protocol**                     | REST                                   |  
-| **Method**                       | POST                                   |  
+| **Protocol**                     | REST                                   |
+| **Method**                       | POST                                   |
 | **Endpoint**                     | `/identity/api/v1/email-verifications` |
 | **Authentication**               | No                                     |
 | **Authorization**                | No                                     |
@@ -501,10 +501,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Resend Verification OTP API
 
-| Attribute                        | Value                                         | 
+| Attribute                        | Value                                         |
 |----------------------------------|-----------------------------------------------|
-| **Protocol**                     | REST                                          |  
-| **Method**                       | POST                                          |  
+| **Protocol**                     | REST                                          |
+| **Method**                       | POST                                          |
 | **Endpoint**                     | `/identity/api/v1/email-verifications/resend` |
 | **Authentication**               | No                                            |
 | **Authorization**                | No                                            |
@@ -530,10 +530,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### User Login API
 
-| Attribute                        | Value                    | 
+| Attribute                        | Value                    |
 |----------------------------------|--------------------------|
-| **Protocol**                     | REST                     |  
-| **Method**                       | POST                     |  
+| **Protocol**                     | REST                     |
+| **Method**                       | POST                     |
 | **Endpoint**                     | `/identity/api/v1/login` |
 | **Authentication**               | No                       |
 | **Authorization**                | No                       |
@@ -587,10 +587,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### User Login Confirmation API
 
-| Attribute                        | Value                                 | 
+| Attribute                        | Value                                 |
 |----------------------------------|---------------------------------------|
-| **Protocol**                     | REST                                  |  
-| **Method**                       | POST                                  |  
+| **Protocol**                     | REST                                  |
+| **Method**                       | POST                                  |
 | **Endpoint**                     | `/identity/api/v1/login/confirmation` |
 | **Authentication**               | No                                    |
 | **Authorization**                | No                                    |
@@ -631,10 +631,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Refresh Access Token API
 
-| Attribute                        | Value                       | 
+| Attribute                        | Value                       |
 |----------------------------------|-----------------------------|
-| **Protocol**                     | REST                        |  
-| **Method**                       | POST                        |  
+| **Protocol**                     | REST                        |
+| **Method**                       | POST                        |
 | **Endpoint**                     | `/iam/api/v1/token/refresh` |
 | **Authentication**               | No                          |
 | **Authorization**                | No                          |
@@ -671,10 +671,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### User Logout API
 
-| Attribute                        | Value                     | 
+| Attribute                        | Value                     |
 |----------------------------------|---------------------------|
-| **Protocol**                     | REST                      |  
-| **Method**                       | POST                      |  
+| **Protocol**                     | REST                      |
+| **Method**                       | POST                      |
 | **Endpoint**                     | `/identity/api/v1/logout` |
 | **Authentication**               | Yes                       |
 | **Authorization**                | No                        |
@@ -706,10 +706,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Update Profile Details API
 
-| Attribute                        | Value                      | 
+| Attribute                        | Value                      |
 |----------------------------------|----------------------------|
-| **Protocol**                     | REST                       |  
-| **Method**                       | PUT                        |  
+| **Protocol**                     | REST                       |
+| **Method**                       | PUT                        |
 | **Endpoint**                     | `/identity/api/v1/profile` |
 | **Authentication**               | Yes                        |
 | **Authorization**                | No                         |
@@ -753,10 +753,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Read Profile Details API
 
-| Attribute                        | Value                      | 
+| Attribute                        | Value                      |
 |----------------------------------|----------------------------|
-| **Protocol**                     | REST                       |  
-| **Method**                       | GET                        |  
+| **Protocol**                     | REST                       |
+| **Method**                       | GET                        |
 | **Endpoint**                     | `/identity/api/v1/profile` |
 | **Authentication**               | Yes                        |
 | **Authorization**                | No                         |
@@ -790,10 +790,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### List Active Sessions API
 
-| Attribute                        | Value                       | 
+| Attribute                        | Value                       |
 |----------------------------------|-----------------------------|
-| **Protocol**                     | REST                        |  
-| **Method**                       | GET                         |  
+| **Protocol**                     | REST                        |
+| **Method**                       | GET                         |
 | **Endpoint**                     | `/identity/api/v1/sessions` |
 | **Authentication**               | Yes                         |
 | **Authorization**                | No                          |
@@ -805,7 +805,7 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Pagination**                   | NA                          |
 | **Internal/External**            | External                    |
 | **Read/Write Heavy**             | Read Heavy                  |
-| **Success Http Status Code**     | 200 OK                     |
+| **Success Http Status Code**     | 200 OK                      |
 
 **Request Payload**: NA
 
@@ -828,10 +828,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Revoke Active Session API
 
-| Attribute                        | Value                                   | 
+| Attribute                        | Value                                   |
 |----------------------------------|-----------------------------------------|
-| **Protocol**                     | REST                                    |  
-| **Method**                       | DELETE                                  |  
+| **Protocol**                     | REST                                    |
+| **Method**                       | DELETE                                  |
 | **Endpoint**                     | `/identity/api/v1/sessions/{sessionId}` |
 | **Authentication**               | Yes                                     |
 | **Authorization**                | No                                      |
@@ -851,22 +851,22 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Revoke all Sessions API
 
-| Attribute                        | Value                            | 
-|----------------------------------|----------------------------------|
-| **Protocol**                     | REST                             |  
-| **Method**                       | DELETE                           |  
-| **Endpoint**                     | `/identity/api/v1/sessions`      |
-| **Authentication**               | Yes                              |
-| **Authorization**                | No                               |
-| **Caching**                      | No                               |
-| **Audit**                        | Yes                              |
-| **Synchronous/Asynchronous**     | Synchronous                      |
-| **Number of request per second** |                                  |
-| **Idempotency**                  | Yes                              |
-| **Pagination**                   | NA                               |
-| **Internal/External**            | External                         |
-| **Read/Write Heavy**             | Read Heavy                       |
-| **Success Http Status Code**     | 204 NO_CONTENT                   |
+| Attribute                        | Value                       |
+|----------------------------------|-----------------------------|
+| **Protocol**                     | REST                        |
+| **Method**                       | DELETE                      |
+| **Endpoint**                     | `/identity/api/v1/sessions` |
+| **Authentication**               | Yes                         |
+| **Authorization**                | No                          |
+| **Caching**                      | No                          |
+| **Audit**                        | Yes                         |
+| **Synchronous/Asynchronous**     | Synchronous                 |
+| **Number of request per second** |                             |
+| **Idempotency**                  | Yes                         |
+| **Pagination**                   | NA                          |
+| **Internal/External**            | External                    |
+| **Read/Write Heavy**             | Read Heavy                  |
+| **Success Http Status Code**     | 204 NO_CONTENT              |
 
 **Request Payload**: NA
 
@@ -874,10 +874,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### Delete User Account API
 
-| Attribute                        | Value                      | 
+| Attribute                        | Value                      |
 |----------------------------------|----------------------------|
-| **Protocol**                     | REST                       |  
-| **Method**                       | DELETE                     |  
+| **Protocol**                     | REST                       |
+| **Method**                       | DELETE                     |
 | **Endpoint**                     | `/identity/api/v1/account` |
 | **Authentication**               | Yes                        |
 | **Authorization**                | No                         |
@@ -905,31 +905,37 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 ### Topic Specifications
 
-#### Email Notification Topic
+#### Email Notification Result Topic
 
-| Attribute            | Value                                                 | 
-|----------------------|-------------------------------------------------------|
-| **Topic Name**       | `paia.notification.sent-email-notification.dev.topic` |  
-| **Consumer Name**    | `paia.identity.sent-email-notification.dev.consumer`  |   
-| **DLQ Name**         | `paia.identity.sent-email-notification.dev.dlq`       |  
-| **Idempotency**      | Yes                                                   |
-| **Audit**            | No                                                    |
-| **Read/Write Heavy** | Write Heavy                                           |
-| **Batch Supported**  | No                                                    |
-| **Key**              | User Id (So that user emails are sent in sequence)    |
+| Attribute            | Value                                                  |
+|----------------------|--------------------------------------------------------|
+| **Topic Name**       | `paia.sent-email-notification.<env>.topic`             |
+| **Owner**            | Notification Service                                   |
+| **Consumer Name**    | `paia.identity.sent-email-notification.<env>.consumer` |
+| **DLQ Name**         | `paia.identity.sent-email-notification.<env>.dlq`      |
+| **Idempotency**      | Yes                                                    |
+| **Audit**            | No                                                     |
+| **Read/Write Heavy** | Write Heavy                                            |
+| **Batch Supported**  | No                                                     |
+| **Key**              | User Id (So that user emails are sent in sequence)     |
 
 **Kafka Success Payload**:
 
 ```json
 {
   "headers": {
-    "X-Correlation-ID": "<CorrelationId>"
+    "X-Correlation-Id": "<CorrelationId>"
   },
   "key": "<user id>",
   "value": {
     "eventId": "<UUID>",
-    "eventType": "USER_PARTIALLY_REGISTERED",
-    "status" : "SUCCESS"
+    "eventType": "USER_PARTIALLY_REGISTERED_RESPONSE",
+    "source": "notification-service",
+    "timestamp": "2026-12-13T10:30:00Z",
+    "expiryTimestamp": null,
+    "data": {
+      "status": "SUCCESS"
+    }
   }
 }
 ```
@@ -939,14 +945,19 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 ```json
 {
   "headers": {
-    "X-Correlation-ID": "<CorrelationId>"
+    "X-Correlation-Id": "<CorrelationId>"
   },
   "key": "<user id>",
   "value": {
     "eventId": "<UUID>",
-    "eventType": "USER_PARTIALLY_REGISTERED",
-    "status" : "FAILED",
-    "errors" : [
+    "eventType": "USER_PARTIALLY_REGISTERED_RESPONSE",
+    "source": "notification-service",
+    "timestamp": "2026-12-13T10:30:00Z",
+    "expiryTimestamp": null,
+    "data": {
+      "status": "FAILED"
+    },
+    "errors": [
       {
         "code": "<error_code>",
         "service": "<service_name>",
@@ -975,10 +986,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### IDS-BG-01 Expired OTP cleanup
 
-| Attribute                     | Value                                      | 
+| Attribute                     | Value                                      |
 |-------------------------------|--------------------------------------------|
-| **Job Name**                  | Delete expired otp records                 |  
-| **Purpose**                   | Delete expired OTP records from the system |  
+| **Job Name**                  | Delete expired otp records                 |
+| **Purpose**                   | Delete expired OTP records from the system |
 | **Interval / Schedule**       | Daily                                      |
 | **Timezone**                  | UTC (unless explicitly required otherwise) |
 | **Leader election required**  | Yes                                        |
@@ -995,10 +1006,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### IDS-BG-02 Old outbox cleanup
 
-| Attribute                     | Value                                          | 
+| Attribute                     | Value                                          |
 |-------------------------------|------------------------------------------------|
-| **Job Name**                  | Delete unwanted outbox entries                 |  
-| **Purpose**                   | Delete unwanted outbox entries from the system |  
+| **Job Name**                  | Delete unwanted outbox entries                 |
+| **Purpose**                   | Delete unwanted outbox entries from the system |
 | **Interval / Schedule**       | Daily                                          |
 | **Timezone**                  | UTC (unless explicitly required otherwise)     |
 | **Leader election required**  | Yes                                            |
@@ -1015,10 +1026,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### IDS-BG-03 Incomplete registration cleanup
 
-| Attribute                     | Value                                                                             | 
+| Attribute                     | Value                                                                             |
 |-------------------------------|-----------------------------------------------------------------------------------|
-| **Job Name**                  | Incomplete Registration cleanup                                                   |  
-| **Purpose**                   | Cleanup incomplete registrations that remain unverified beyond the allowed period |  
+| **Job Name**                  | Incomplete Registration cleanup                                                   |
+| **Purpose**                   | Cleanup incomplete registrations that remain unverified beyond the allowed period |
 | **Interval / Schedule**       | 15 minute                                                                         |
 | **Timezone**                  | UTC (unless explicitly required otherwise)                                        |
 | **Leader election required**  | Yes                                                                               |
@@ -1035,10 +1046,10 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 
 #### IDS-BG-04 Account deletion retry
 
-| Attribute                     | Value                                       | 
+| Attribute                     | Value                                       |
 |-------------------------------|---------------------------------------------|
-| **Job Name**                  | Account deletion retry                      |  
-| **Purpose**                   | Retry incomplete account deletion workflows |  
+| **Job Name**                  | Account deletion retry                      |
+| **Purpose**                   | Retry incomplete account deletion workflows |
 | **Interval / Schedule**       | 1 hour                                      |
 | **Timezone**                  | UTC (unless explicitly required otherwise)  |
 | **Leader election required**  | Yes                                         |
@@ -1053,25 +1064,25 @@ Note: `VARCHAR(n)` specifies the maximum number of characters, not fixed storage
 | **Monitoring and Alerting**   | NA                                          |
 | **Audit**                     | No                                          |
 
-#### IDS-BG-04 Outbox failed event retry
+#### IDS-BG-05 Outbox failed event retry
 
-| Attribute                     | Value                                                                           | 
-|-------------------------------|---------------------------------------------------------------------------------|
-| **Job Name**                  | Outbox failed event retry                                                       |  
-| **Purpose**                   | Retry publishing pending outbox events or events that failed during publishing  |  
-| **Interval / Schedule**       | 1 minute                                                                        |
-| **Timezone**                  | UTC (unless explicitly required otherwise)                                      |
-| **Leader election required**  | Yes                                                                             |
-| **Execution Mode**            | Single instance (Kafka publish will distribute the load)                        |
-| **Distributed Lock Required** | Yes                                                                             |
-| **Execution Timeout**         | 60 second                                                                       |
-| **Retry Policy**              | NA                                                                              |
-| **Failure Handling**          | Log and Skip                                                                    |
-| **Idempotency**               | Yes                                                                             |
-| **Batch Size**                | 100                                                                             |
-| **Concurrency**               | Yes                                                                             |
-| **Monitoring and Alerting**   | NA                                                                              |
-| **Audit**                     | No                                                                              |
+| Attribute                     | Value                                                                          |
+|-------------------------------|--------------------------------------------------------------------------------|
+| **Job Name**                  | Outbox failed event retry                                                      |
+| **Purpose**                   | Retry publishing pending outbox events or events that failed during publishing |
+| **Interval / Schedule**       | 1 minute                                                                       |
+| **Timezone**                  | UTC (unless explicitly required otherwise)                                     |
+| **Leader election required**  | Yes                                                                            |
+| **Execution Mode**            | Single instance (Kafka publish will distribute the load)                       |
+| **Distributed Lock Required** | Yes                                                                            |
+| **Execution Timeout**         | 60 second                                                                      |
+| **Retry Policy**              | NA                                                                             |
+| **Failure Handling**          | Log and Skip                                                                   |
+| **Idempotency**               | Yes                                                                            |
+| **Batch Size**                | 100                                                                            |
+| **Concurrency**               | Yes                                                                            |
+| **Monitoring and Alerting**   | NA                                                                             |
+| **Audit**                     | No                                                                             |
 
 ### Sequence Diagrams
 
