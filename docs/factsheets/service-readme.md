@@ -148,6 +148,21 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 |------------|------------|---------|
 |            |            |         |
 
+**Views**
+
+View required: **Yes / No**. <Why: e.g. a business rule or multi-table join reused by several APIs or jobs. If No, one line on why plain table queries suffice.>
+
+<If Yes, list each view and give its creation statement:>
+
+| View Name   | Purpose |
+|-------------|---------|
+| V_<NAME>    |         |
+
+```sql
+CREATE VIEW V_<NAME> AS
+SELECT ...;
+```
+
 ### API Specifications
 
 #### Health Check Endpoint API

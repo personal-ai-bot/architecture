@@ -168,6 +168,10 @@ It provides a unified interface for sending notifications and ensures that messa
 - The template code and version are stored inside the encrypted `VALUE` payload, so retries use the same template version as the original notification.
 - `COMPLETED_AT` records successful processing time. `FAILED` and `EXPIRED` records should retain their final status for troubleshooting.
 
+**Views**
+
+View required: **No**. The service has a single EVENT table, so there is nothing to join or reuse.
+
 ### API Specifications
 
 #### Health Check Endpoint API
@@ -339,7 +343,43 @@ It provides a unified interface for sending notifications and ensures that messa
 
 #### Email Notification flow
 
-![Email Notification Sequence Diagram](./docs/email-notification.svg)
+```mermaid
+sequenceDiagram
+    autonumber
+    participant IS as Identity Service
+    participant K as Kafka Topic
+    participant NC as Notification Service
+    participant DB as Notification DB
+    participant SES as External Email Service
+
+    IS->>K: Publish email notification event
+    Note over K: paia.send-email-notification.<env>.topic
+
+    K->>NC: Consume event
+    NC->>NC: Validate event payload
+
+    alt Invalid event
+        NC->>K: Route to DLQ
+        NC->>IS: Publish notification failure event
+    else Valid event
+        NC->>DB: Persist event details (status = PROCESSING)
+        DB-->>NC: Persistence successful
+        NC->>K: Acknowledge message
+
+        NC->>NC: Derive recipient, template and email content
+        NC->>SES: Send email
+
+        alt Email sent successfully
+            SES-->>NC: Success response
+            NC->>DB: Update status = COMPLETED
+            NC->>IS: Publish notification success event
+        else Email delivery failed
+            SES-->>NC: Failure response
+            NC->>DB: Update status, attempt count and error details
+            NC->>IS: Publish notification failure event
+        end
+    end
+```
 
 1. Identity Service publishes an email notification event to the Kafka topic `paia.send-email-notification.<env>.topic`.
 

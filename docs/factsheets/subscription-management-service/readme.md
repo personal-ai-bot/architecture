@@ -466,6 +466,33 @@ Stores events to be published to Kafka (Transactional Outbox Pattern).
 | IDX_OUTBOX_EVENTS_PENDING | `INDEX (CREATED_AT) WHERE STATUS = 'PENDING'` | Efficiently retrieve pending events for publishing |
 | IDX_OUTBOX_EVENTS_STATUS  | `INDEX (STATUS)`                              | Efficiently retrieve events based on status        |
 
+**Views**
+
+View required: **Yes**. The "current applicable subscription" rule (`ACTIVE` or `CANCELLED`, not yet expired, latest expiration wins) is used by the Read Current Subscription API and the Create/Change/Cancel Subscription validations. One view keeps that rule in one place.
+
+| View Name                   | Purpose                                                                                        |
+|-----------------------------|------------------------------------------------------------------------------------------------|
+| V_USER_CURRENT_SUBSCRIPTION | One row per user with their current applicable paid subscription and plan; no row means Free plan |
+
+```sql
+CREATE VIEW V_USER_CURRENT_SUBSCRIPTION AS
+SELECT DISTINCT ON (US.USER_ID)
+       US.ID              AS USER_SUBSCRIPTION_ID,
+       US.USER_ID,
+       US.PLAN_ID,
+       P.NAME             AS PLAN_NAME,
+       P.PLAN,
+       US.STATUS,
+       US.START_DATE,
+       US.EXPIRATION_DATE,
+       US.AUTO_RENEW
+FROM USER_SUBSCRIPTION US
+JOIN PLAN P ON P.ID = US.PLAN_ID
+WHERE US.STATUS IN ('ACTIVE', 'CANCELLED')
+  AND US.EXPIRATION_DATE > NOW()
+ORDER BY US.USER_ID, US.EXPIRATION_DATE DESC;
+```
+
 ### API Specifications
 
 #### Health Check Endpoint API

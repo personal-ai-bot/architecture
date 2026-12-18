@@ -384,6 +384,10 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 | IDX_ACCOUNT_DELETION_TASKS_STATUS         | `INDEX (STATUS)`                      | Identify pending or failed cleanup tasks across deletion requests |
 
 
+**Views**
+
+View required: **No**. Every API reads one table, or joins USERS with USER_PROFILE / USER_AUTH_IDENTITY by primary key, so a view would add no shared logic.
+
 ### API Specifications
 
 #### Health Check Endpoint API
@@ -1089,7 +1093,76 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 #### User Registration and Email Verification
 
-![User Registration and Email Verification](docs/user-registration.svg)
+```mermaid
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Identity as Identity Service
+    participant DB as PostgreSQL
+    participant Broker as Message Broker
+    participant Notification as Notification Service
+    participant IAM as Identity And Access Management
+
+    User->>Client: Submit registration details
+    Client->>Identity: POST /registrations
+    Identity->>IAM: Create unconfirmed user
+    IAM-->>Identity: User created
+
+    Identity->>DB: Transaction: create user, OTP and outbox event
+    DB-->>Identity: Commit successful
+    Identity-->>Client: 202 Accepted
+    Client-->>User: Show OTP verification screen
+
+    Note over Identity,DB: Internal Outbox Publisher periodically polls pending events
+    Identity->>DB: Fetch pending OTP outbox events
+    DB-->>Identity: OTP Registration notification event
+    Identity->>Broker: Publish OTP registration event
+    Identity->>DB: Mark event as published
+    Broker->>Notification: Deliver event
+    Notification->>User: Send registration OTP email
+
+    alt User requests OTP resend
+        User->>Client: Click Resend OTP
+        Client->>Identity: POST /email-verifications/resend
+        Identity->>DB: Check registration status and resend limits
+        DB-->>Identity: Registration pending
+
+        Identity->>Identity: Generate new OTP and hash
+        Identity->>DB: Transaction: invalidate old OTP, save new OTP and outbox event
+        DB-->>Identity: Commit successful
+        Identity-->>Client: 202 Accepted
+        Client-->>User: Show resend confirmation
+
+        Note over Identity,DB: Internal Outbox Publisher periodically polls pending events
+        Identity->>DB: Fetch pending OTP outbox events
+        DB-->>Identity: OTP Resend notification event
+        Identity->>Broker: Publish resend event
+        Identity->>DB: Mark event as published
+        Broker->>Notification: Deliver event
+        Notification->>User: Send new OTP email
+    end
+
+    User->>Client: Submit OTP
+    Client->>Identity: POST /email-verifications
+    Identity->>DB: Validate OTP, expiry and attempts
+
+    alt OTP is VALID
+        DB-->>Identity: OTP valid
+
+        Identity->>IAM: Confirm user
+        IAM-->>Identity: User confirmed
+        Identity->>DB: Mark OTP verified, user active and email verified
+        Identity->>IAM: Authenticate user
+        IAM-->>Identity: Return tokens
+        Identity->>Client: Return user details and tokens
+        Client-->>User: Navigate to home
+    else OTP is INVALID
+        Identity->>Client: Verification failure message
+        Client-->>User: Show error message
+    end
+```
 
 ##### 1. Initial Registration Flow
 
@@ -1188,7 +1261,73 @@ In this architecture, IAM Service is an external identity and authorization prov
 
 #### User Login
 
-![User Login Flow](docs/user-login.svg)
+```mermaid
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Identity as Identity Service
+    participant DB as PostgreSQL
+    participant Broker as Message Broker
+    participant Notification as Notification Service
+    participant IAM as Identity and Access Management
+
+    User->>Client: Enter email and select login method
+    Client->>Identity: POST /login
+
+    alt PASSWORD authentication
+        Identity->>Identity: Validate request
+        Identity->>IAM: Authenticate using email and password
+        IAM->>IAM: Validate credentials
+
+        alt Credentials valid
+            IAM-->>Identity: Authentication successful + tokens
+            Identity->>Identity: Map IAM user ID to internal user UUID
+            Identity-->>Client: Return user details and tokens
+            Client-->>User: Navigate to home
+        else Credentials invalid
+            IAM-->>Identity: Authentication failure
+            Identity-->>Client: Return authentication error
+            Client-->>User: Display error
+        end
+
+    else EMAIL_OTP authentication
+        Identity->>Identity: Validate request and user eligibility
+        Identity->>Identity: Generate OTP
+        Identity->>DB: Transaction: store OTP hash and outbox event
+        DB-->>Identity: Commit successful
+        Identity-->>Client: 202 Accepted
+        Client-->>User: Display OTP verification screen
+
+        Note over Identity,DB: Internal Outbox Publisher periodically polls pending events
+        Identity->>DB: Fetch pending OTP outbox events
+        DB-->>Identity: Login OTP notification event
+        Identity->>Broker: Publish OTP event
+        Identity->>DB: Mark event as published
+        Broker->>Notification: Deliver event
+        Notification->>User: Send login OTP email
+
+        User->>Client: Submit OTP
+        Client->>Identity: POST /login/confirmation
+        Identity->>DB: Validate OTP, expiry and attempts
+
+        alt OTP valid
+            DB-->>Identity: OTP valid
+            Identity->>DB: Mark OTP as verified
+            DB-->>Identity: Update successful
+            Identity->>IAM: Authenticate user using supported OTP authentication mechanism
+            IAM-->>Identity: Authentication successful + tokens
+            Identity->>Identity: Map IAM user ID to internal user UUID
+            Identity-->>Client: Return user details and tokens
+            Client-->>User: Navigate to home
+        else OTP invalid or expired
+            DB-->>Identity: OTP invalid or expired
+            Identity-->>Client: Return authentication failure
+            Client-->>User: Display error
+        end
+    end
+```
 
 ##### 1. Password-based login
 1. User opens the login page.
@@ -1230,7 +1369,34 @@ In this architecture, IAM Service is an external identity and authorization prov
 
 #### User Logout
 
-![User Logout Flow](docs/user-logout.svg)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Identity as Identity Service
+    participant IAM as Identity and Access Management
+    participant DB as PostgreSQL
+
+    User->>Client: Click Logout
+    Client->>Identity: POST /logout
+
+    alt Logout from current session
+        Identity->>IAM: Revoke current session
+        IAM-->>Identity: Revocation successful
+        Identity->>DB: Delete current device record
+        DB-->>Identity: Deletion successful
+    else Logout from all sessions
+        Identity->>IAM: Revoke all user sessions
+        IAM-->>Identity: Revocation successful
+        Identity->>DB: Delete all device records for user
+        DB-->>Identity: Deletion successful
+    end
+
+    Identity-->>Client: Logout successful
+    Client->>Client: Clear locally stored tokens
+    Client-->>User: Redirect to login page
+```
 
 ##### **1. Logout from Current Session**
 
@@ -1268,7 +1434,34 @@ In this architecture, IAM Service is an external identity and authorization prov
 
 #### Token Refresh Flow
 
-![Token Refresh Flow](docs/refresh-token.svg)
+```mermaid
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Gateway as API Gateway
+    participant IAM as Identity and Access Management
+
+    Client->>Client: Detect access token expiry
+    Client->>Gateway: POST /token/refresh (refresh_token grant)
+    Gateway->>IAM: Forward token refresh request
+    IAM->>IAM: Validate refresh token
+
+    alt Refresh token is valid
+        IAM->>IAM: Generate new access token
+        IAM->>IAM: Rotate refresh token (if enabled)
+        IAM-->>Gateway: Return new access token and refresh token
+        Gateway-->>Client: Return new tokens
+        Client->>Client: Update stored tokens
+        Client-->>User: Continue application session
+    else Refresh token is invalid or expired
+        IAM-->>Gateway: Return authentication error
+        Gateway-->>Client: Return authentication error
+        Client->>Client: Clear stored tokens
+        Client-->>User: Redirect to login page
+    end
+```
 
 1. Web Application detects that the access token has expired or is about to expire.
 
@@ -1297,7 +1490,54 @@ In this architecture, IAM Service is an external identity and authorization prov
 
 #### Delete User Account Flow
 
-![Delete User Account Flow](docs/user-account-deletion.svg)
+```mermaid
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Identity as Identity Service
+    participant DB as PostgreSQL
+    participant Broker as Message Broker
+    participant Services as Other Application Services
+    participant IAM as Identity and Access Management
+
+    User->>Client: Select Delete Account
+    Client->>Identity: DELETE /account
+    Identity->>Identity: Validate request and access token
+
+    Identity->>DB: Transaction: mark DELETION_PENDING and create deletion request and outbox event
+    DB-->>Identity: Commit successful
+    Identity-->>Client: 202 Accepted
+    Client-->>User: Deletion initiated
+
+    Note over Identity,DB: Internal Outbox Publisher polls pending events
+    Identity->>Broker: Publish ACCOUNT_DELETION_REQUESTED
+    Broker-->>Identity: Publish acknowledged
+
+    par Cleanup application data
+        Broker->>Services: Deliver account deletion event
+        Services->>Services: Delete or anonymize user data
+        Services->>Broker: Publish USER_DATA_DELETION_COMPLETED
+    and Revoke active sessions
+        Identity->>IAM: Revoke all user sessions
+        IAM-->>Identity: Sessions revoked
+    end
+
+    Broker->>Identity: Deliver cleanup completion events
+    Identity->>DB: Update service cleanup statuses
+
+    Note over Identity,DB: Retry failed or pending service cleanups
+
+    Identity->>DB: Check whether all required services completed cleanup
+    DB-->>Identity: All services completed
+
+    Identity->>IAM: Delete IAM user
+    IAM-->>Identity: User deleted
+
+    Identity->>DB: Delete or anonymize local user data and mark DELETED
+    DB-->>Identity: Deletion completed
+```
 
 1. User selects **Delete Account** in the Web Application.
 
