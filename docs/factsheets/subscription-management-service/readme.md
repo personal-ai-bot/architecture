@@ -14,14 +14,42 @@
         - [Entity Relationship Diagram](#entity-relationship-diagram)
         - [Database Schema](#database-schema)
     - [API Specifications](#api-specifications)
+        - [Health Check Endpoint API](#health-check-endpoint-api)
+        - [List Plans API](#list-plans-api)
+        - [Read Plan Details API](#read-plan-details-api)
+        - [Create Plan API](#create-plan-api)
+        - [Update Plan API](#update-plan-api)
+        - [Disable Plan API](#disable-plan-api)
+        - [List Features API](#list-features-api)
+        - [Read Feature Details API](#read-feature-details-api)
+        - [Create Feature API](#create-feature-api)
+        - [Update Feature API](#update-feature-api)
+        - [Disable Feature API](#disable-feature-api)
+        - [List Usage Limits API](#list-usage-limits-api)
+        - [Read Usage Limit Details API](#read-usage-limit-details-api)
+        - [Create Usage Limit API](#create-usage-limit-api)
+        - [Update Usage Limit API](#update-usage-limit-api)
+        - [Disable Usage Limit API](#disable-usage-limit-api)
+        - [Read Current Subscription API](#read-current-subscription-api)
+        - [Create Subscription API](#create-subscription-api)
+        - [Change Subscription Plan API](#change-subscription-plan-api)
+        - [Cancel Subscription API](#cancel-subscription-api)
+        - [Payment Provider Webhook API](#payment-provider-webhook-api)
     - [Topic Specifications](#topic-specifications)
+        - [Subscription Lifecycle Topic](#subscription-lifecycle-topic)
+        - [Email Notification Topic](#email-notification-topic)
     - [Scheduled Jobs](#scheduled-jobs)
+        - [SUB-BG-01 Subscription Expiration](#sub-bg-01-subscription-expiration)
+        - [SUB-BG-02 Failed Payment Notification](#sub-bg-02-failed-payment-notification)
+        - [SUB-BG-03 Outbox Failed Event Retry](#sub-bg-03-outbox-failed-event-retry)
+        - [SUB-BG-04 Old Outbox Cleanup](#sub-bg-04-old-outbox-cleanup)
     - [Sequence Diagrams](#sequence-diagrams)
+        - [New Subscription Flow](#new-subscription-flow)
+        - [Subscription Cancellation Flow](#subscription-cancellation-flow)
 - [Important Considerations](#important-considerations)
 - [Dependencies](#dependencies)
     - [Application Services](#application-services)
     - [Infrastructure Service](#infrastructure-service)
-- [Open Questions](#open-questions)
 
 ---
 
@@ -44,12 +72,11 @@
 | 04 | Provide a default Free plan for every registered user                                     |
 | 05 | Support subscription purchases through an integrated payment provider                     |
 | 06 | Track subscription payment status                                                         |
-| 07 | Support subscription upgrades, downgrades, renewals and cancellations                     |
-| 08 | Automatically update subscription status when it expires                                  |
-| 09 | Notify users about payment failures, subscription cancellations and expirations           |
-| 10 | Provide users with their current subscription information                                 |
-| 11 | Integrate with the Entitlement Service to make the applicable plan entitlements available |
-| 12 | Manage the catalog of features and usage limits that plans are composed of                |
+| 07 | Automatically update subscription status when it expires                                  |
+| 08 | Notify users about payment failures, subscription cancellations and expirations           |
+| 09 | Provide users with their current subscription information                                 |
+| 10 | Integrate with the Entitlement Service to make the applicable plan entitlements available |
+| 11 | Manage the catalog of features and usage limits that plans are composed of                |
 
 ### Non-Functional Requirements
 
@@ -182,14 +209,7 @@ Out of scope for the Subscription Service:
 
 ![Entity Relationship Diagram](./docs/er-diagram.svg)
 
-- FEATURE and LIMIT are catalog tables. A PLAN is linked to many FEATURE records through PLAN_FEATURE, and to many LIMIT records through PLAN_LIMIT. The same feature or limit can be reused by multiple plans.
-- One PLAN can be associated with multiple USER_SUBSCRIPTION records.
-- One USER_SUBSCRIPTION can have multiple PAYMENT records (one per payment attempt).
-- One user can have multiple historical USER_SUBSCRIPTION records. `USER_ID` is owned by the Identity Service, so it has no foreign key.
-
 #### Database Schema
-
-Note: `Size` is the maximum number of characters for `VARCHAR(n)` and `precision,scale` for `DECIMAL`; `-` means a fixed-size or unbounded type (UUID, TIMESTAMPTZ, INTEGER, BOOLEAN, JSONB).
 
 ##### **1. PLAN**
 
@@ -229,7 +249,7 @@ Stores the catalog of features that can be assigned to subscription plans.
 |------------|-------------|------|--------------|--------------------------------------------|
 | ID         | UUID        | -    | PK, NOT NULL | Unique feature identifier                  |
 | NAME       | VARCHAR     | 1024 | NOT NULL     | Feature name                               |
-| VALUE      | VARCHAR     | 1024 | NOT NULL     | Feature value                              |
+| VALUE      | VARCHAR     | 4096 | NOT NULL     | Feature value                              |
 | ENABLED    | BOOLEAN     | -    | NOT NULL     | Indicates whether the feature is available |
 | CREATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp                  |
 | UPDATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Last updated timestamp                     |
@@ -1236,28 +1256,30 @@ Receives verified payment status notifications from the payment provider.
 
 #### Subscription Lifecycle Topic
 
-| Attribute            | Value                                                                  |
-|----------------------|------------------------------------------------------------------------|
-| **Topic Name**       | `paia.subscription-lifecycle.<env>.topic`                              |
-| **Owner**            | Subscription Service                                                   |
-| **Consumer Name**    | `paia.entitlement.subscription-lifecycle.<env>.consumer`               |
-| **DLQ Name**         | `paia.entitlement.subscription-lifecycle.<env>.dlq`                    |
-| **Idempotency**      | Yes                                                                    |
-| **Audit**            | Yes                                                                    |
-| **Read/Write Heavy** | Write Heavy                                                            |
-| **Batch Supported**  | No                                                                     |
-| **Key**              | User Id (So that lifecycle events of a user are processed in sequence) |
+| Attribute               | Value                                                                  |
+|-------------------------|------------------------------------------------------------------------|
+| **Topic Name**          | `paia.subscription-lifecycle.<env>.topic`                              |
+| **Publisher Service**   | Subscription Service                                                   |
+| **Consumer Service**    | Usage Service                                                          |
+| **Consumer Name**       | NA                                                                     |
+| **DLQ Name**            | NA                                                                     |
+| **Idempotency**         | Yes                                                                    |
+| **Audit**               | Yes                                                                    |
+| **Read/Write Heavy**    | Write Heavy                                                            |
+| **Batch Supported**     | No                                                                     |
+| **Key**                 | User Id (So that lifecycle events of a user are processed in sequence) |
 
 Event types published on this topic:
 
-| Event Type                  | Purpose                            |
-|-----------------------------|------------------------------------|
-| SUBSCRIPTION_CREATED        | Subscription creation              |
-| SUBSCRIPTION_ACTIVATED      | Successful subscription activation |
-| SUBSCRIPTION_PAYMENT_FAILED | Payment failure                    |
-| SUBSCRIPTION_CANCELLED      | Subscription cancellation          |
-| SUBSCRIPTION_EXPIRED        | Subscription expiration            |
-| SUBSCRIPTION_PLAN_CHANGED   | Upgrade or downgrade               |
+| Event Type                     | Purpose                            |
+|--------------------------------|------------------------------------|
+| SUBSCRIPTION_CREATED           | Subscription creation              |
+| SUBSCRIPTION_ACTIVATED         | Successful subscription activation |
+| SUBSCRIPTION_ACTIVATION_FAILED | Failed subscription activation     |
+| SUBSCRIPTION_PAYMENT_FAILED    | Payment failure                    |
+| SUBSCRIPTION_CANCELLED         | Subscription cancellation          |
+| SUBSCRIPTION_EXPIRED           | Subscription expiration            |
+| SUBSCRIPTION_PLAN_CHANGED      | Upgrade or downgrade               |
 
 **Kafka Success Payload**:
 
@@ -1296,7 +1318,7 @@ Event types published on this topic:
   "key": "<user id>",
   "value": {
     "eventId": "<UUID>",
-    "eventType": "SUBSCRIPTION_ACTIVATED_RESPONSE",
+    "eventType": "SUBSCRIPTION_ACTIVATION_FAILED",
     "source": "entitlement-service",
     "timestamp": "2026-12-13T10:30:00Z",
     "expiryTimestamp": null,
@@ -1330,17 +1352,18 @@ Event types published on this topic:
 
 #### Email Notification Topic
 
-| Attribute            | Value                                                      |
-|----------------------|------------------------------------------------------------|
-| **Topic Name**       | `paia.send-email-notification.<env>.topic`                 |
-| **Owner**            | Notification Service                                       |
-| **Consumer Name**    | `paia.notification.send-email-notification.<env>.consumer` |
-| **DLQ Name**         | `paia.notification.send-email-notification.<env>.dlq`      |
-| **Idempotency**      | Yes                                                        |
-| **Audit**            | No                                                         |
-| **Read/Write Heavy** | Write Heavy                                                |
-| **Batch Supported**  | No                                                         |
-| **Key**              | User Id (So that user emails are sent in sequence)         |
+| Attribute              | Value                                              |
+|------------------------|----------------------------------------------------|
+| **Topic Name**         | `paia.send-email-notification.<env>.topic`         |
+| **Publisher Service**  | Subscription Service                               |
+| **Consumer Service**   | Notification Service                               |
+| **Consumer Name**      | NA                                                 |
+| **DLQ Name**           | NA                                                 |
+| **Idempotency**        | Yes                                                |
+| **Audit**              | No                                                 |
+| **Read/Write Heavy**   | Write Heavy                                        |
+| **Batch Supported**    | No                                                 |
+| **Key**                | User Id (So that user emails are sent in sequence) |
 
 **Kafka Success Payload**:
 
@@ -1352,7 +1375,7 @@ Event types published on this topic:
   "key": "<user id>",
   "value": {
     "eventId": "<UUID>",
-    "eventType": "SUBSCRIPTION_PAYMENT_FAILED",
+    "eventType": "SUBSCRIPTION_ACTIVATED_NOTIFICATION",
     "source": "subscription-service",
     "timestamp": "2026-12-13T10:30:00Z",
     "expiryTimestamp": null,
@@ -1373,7 +1396,8 @@ Event types published on this topic:
 }
 ```
 
-**Kafka Failure Payload**: Same as the Notification Service result event (`<EVENT_TYPE>_RESPONSE` with `data.status = FAILED` and `errors[]`). See [Notification Service](../notification-service/readme.md#topic-specifications).
+**Kafka Failure Payload**: NA
+
 
 ### Scheduled Jobs
 
@@ -1542,62 +1566,6 @@ sequenceDiagram
 4. Subscription Service returns `200 OK`.
 5. The outbox publisher publishes the events. The user is notified, and access continues until expiration.
 
-#### Subscription Expiration Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Job as SUB-BG-01 Expiration Job
-    participant DB as PostgreSQL
-    participant Kafka as Message Broker
-    participant Ent as Entitlement Service
-
-    Job->>DB: Fetch ACTIVE / CANCELLED subscriptions with EXPIRATION_DATE <= now
-    loop Each subscription
-        Job->>DB: Revalidate (not renewed), STATUS = EXPIRED, outbox events
-    end
-    Job->>Kafka: Publish SUBSCRIPTION_EXPIRED and email notification
-    Kafka-->>Ent: SUBSCRIPTION_EXPIRED
-    Ent->>Ent: Apply Free plan entitlements (if eligible)
-```
-
-1. The scheduled job identifies subscriptions whose expiration date has passed.
-2. It validates that the subscription has not been renewed.
-3. It updates the subscription status to `EXPIRED` and writes the outbox events.
-4. The `SUBSCRIPTION_EXPIRED` event is published, and the user is notified.
-5. The user receives Free plan entitlements if still eligible.
-
-#### Subscription Downgrade Flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User
-    participant Client as Web Application
-    participant Subs as Subscription Service
-    participant DB as PostgreSQL
-    participant Kafka as Message Broker
-
-    User->>Client: Select lower-priced plan
-    Client->>Subs: PUT /user/subscription/{userSubscriptionId} {planId}
-    Subs->>DB: Validate requested plan and current subscription
-    Subs->>DB: Apply new PLAN_ID, outbox SUBSCRIPTION_PLAN_CHANGED + email
-    Subs-->>Client: 200 OK
-    Subs->>Kafka: Publish SUBSCRIPTION_PLAN_CHANGED and email notification
-```
-
-1. User selects a lower-priced plan.
-2. Subscription Service validates the requested plan and the user's current subscription.
-3. Subscription Service applies the new plan immediately and writes a `SUBSCRIPTION_PLAN_CHANGED` event, so the Entitlement Service updates the applicable entitlements.
-4. The user is notified.
-
-**Note:** For the initial version, unused quota does not carry over on downgrade. The new plan's limits apply immediately. The policy for any payment adjustment or refund is defined separately.
-
-#### Subscription Upgrade Flow
-
-The upgrade workflow is supported by the platform, but payment proration and effective-date rules are still to be finalized (see [Open Questions](#open-questions)). The flow will be documented once the upgrade payment policy is decided.
-
----
 
 ## Important Considerations
 
@@ -1619,7 +1587,6 @@ The upgrade workflow is supported by the platform, but payment proration and eff
 | Attribute            | Description                                                                    |
 |----------------------|--------------------------------------------------------------------------------|
 | Identity Service     | Provides the authenticated user identity                                       |
-| Entitlement Service  | Manages feature and plan entitlements (consumes subscription lifecycle events) |
 | Usage Service        | Tracks and reports actual usage                                                |
 | Notification Service | Sends subscription-related notifications                                       |
 
@@ -1636,20 +1603,3 @@ The upgrade workflow is supported by the platform, but payment proration and eff
 | Log Aggregation       | For observability and operational monitoring                  |
 
 ---
-
-## Open Questions
-
-The following decisions remain open before implementation:
-
-1. **Upgrade payment policy:** Immediate upgrade with prorated payment, immediate upgrade with full payment, or upgrade at the next renewal.
-2. **Payment retry policy:** Maximum attempts, retry intervals and final failure handling.
-3. **Renewal policy:** Whether automatic renewal is supported initially, and how renewal payment failures are handled.
-4. **Downgrade payment adjustment:** Whether any refund or credit applies when downgrading.
-5. **Concurrent plan changes:** Whether a user can request another plan change while a payment is pending.
-6. **Free plan configuration:** Whether Free plan entitlements are resolved through a configured default plan or a dedicated fallback rule.
-7. **One applicable subscription per user (DB enforcement):** Decide whether to enforce decision 05 with a partial unique index, e.g. `UNIQUE (USER_ID) WHERE STATUS IN ('CREATED', 'ACTIVE')`. This depends on whether a `CANCELLED` but unexpired subscription blocks a new purchase.
-8. **Failed payment notification tracking:** SUB-BG-02 needs a way to record that a notification was sent (e.g. a `NOTIFIED_AT` column on PAYMENT).
-9. **Email recipient:** The Subscription Service stores only `USER_ID`. Decide whether the Notification Service resolves the email address, or the Subscription Service fetches it from the Identity Service.
-10. **Table name `LIMIT`:** `LIMIT` is a reserved word in PostgreSQL and would need quoting. Consider renaming it to `USAGE_LIMIT` (and `PLAN_LIMIT` to `PLAN_USAGE_LIMIT`).
-11. **Requests per second:** Expected peak RPS for each API is not yet defined.
-12. **Catalog changes and entitlements:** Updating or disabling a plan, feature or usage limit changes the entitlements of existing subscribers, but no event is published for it. Decide whether to publish a `PLAN_UPDATED` event for the Entitlement Service, or to snapshot entitlements at purchase time.

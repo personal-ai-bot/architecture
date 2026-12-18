@@ -907,17 +907,18 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 #### Email Notification Result Topic
 
-| Attribute            | Value                                                  |
-|----------------------|--------------------------------------------------------|
-| **Topic Name**       | `paia.sent-email-notification.<env>.topic`             |
-| **Owner**            | Notification Service                                   |
-| **Consumer Name**    | `paia.identity.sent-email-notification.<env>.consumer` |
-| **DLQ Name**         | `paia.identity.sent-email-notification.<env>.dlq`      |
-| **Idempotency**      | Yes                                                    |
-| **Audit**            | No                                                     |
-| **Read/Write Heavy** | Write Heavy                                            |
-| **Batch Supported**  | No                                                     |
-| **Key**              | User Id (So that user emails are sent in sequence)     |
+| Attribute             | Value                                              |
+|-----------------------|----------------------------------------------------|
+| **Topic Name**        | `paia.sent-email-notification.<env>.topic`         |
+| **Publisher Service** | Identity Service                                   |
+| **Consumer Service**  | Notification Service                               |
+| **Consumer Name**     | NA                                                 |
+| **DLQ Name**          | NA                                                 |
+| **Idempotency**       | Yes                                                |
+| **Audit**             | No                                                 |
+| **Read/Write Heavy**  | Write Heavy                                        |
+| **Batch Supported**   | No                                                 |
+| **Key**               | User Id (So that user emails are sent in sequence) |
 
 **Kafka Success Payload**:
 

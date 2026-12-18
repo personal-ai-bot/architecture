@@ -203,17 +203,18 @@ It provides a unified interface for sending notifications and ensures that messa
 
 #### Email Notification Topic
 
-| Attribute            | Value                                                                         |
-|----------------------|-------------------------------------------------------------------------------|
-| **Topic Name**       | `paia.send-email-notification.<env>.topic`                                    |
-| **Owner**            | Notification Service (published by Identity Service and Subscription Service) |
-| **Consumer Name**    | `paia.notification.send-email-notification.<env>.consumer`                    |
-| **DLQ Name**         | `paia.notification.send-email-notification.<env>.dlq`                         |
-| **Idempotency**      | Yes                                                                           |
-| **Audit**            | No                                                                            |
-| **Read/Write Heavy** | Write Heavy                                                                   |
-| **Batch Supported**  | No                                                                            |
-| **Key**              | User Id (So that user emails are sent in sequence)                            |
+| Attribute             | Value                                                      |
+|-----------------------|------------------------------------------------------------|
+| **Topic Name**        | `paia.send-email-notification.<env>.topic`                 |
+| **Publisher Service** | Identity Service, Subscription Service                     |
+| **Consumer Service**  | Notification Service                                       |
+| **Consumer Name**     | `paia.notification.send-email-notification.<env>.consumer` |
+| **DLQ Name**          | `paia.notification.send-email-notification.<env>.dlq`      |
+| **Idempotency**       | Yes                                                        |
+| **Audit**             | No                                                         |
+| **Read/Write Heavy**  | Write Heavy                                                |
+| **Batch Supported**   | No                                                         |
+| **Key**               | User Id (So that user emails are sent in sequence)         |
 
 **Kafka Success Payload**:
 
