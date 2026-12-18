@@ -1,0 +1,29 @@
+{
+  "skill_name": "mkdocs-material-docs",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "the guidelines tab is getting long, can we group api + event under 'Integration' and database + background job under 'Data and Jobs' and keep coding separate? also add an announcement bar saying 'MVP design freeze on 15 Jan'",
+      "expected_output": "Shows current->proposed nav tree first; with confirmation edits mkdocs.yml nav (no folder renames), adds announce.dismiss feature + theme.custom_dir overrides/main.html announce block; strict build passes; reports verification.",
+      "files": [
+        "evals/files/mkdocs.yml"
+      ],
+      "setup": {
+        "evals/files/mkdocs.yml": "mkdocs.yml (create a stub .md for every nav entry)"
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "The identity factsheet is 1600 lines. Split it so APIs, database and flows are separate pages under Identity in the sidebar. Don't lose anything.",
+      "expected_output": "Asks first (URL change, page names, whether service-factsheet template expects one file). If proceeding: script-based split at headings, nav group under the existing Identity nav entry, check_split_coverage.py shows 0 missing, cross-page anchors fixed, strict build passes.",
+      "files": [
+        "evals/files/identity-component.md"
+      ],
+      "setup": {
+        "evals/files/identity-component.md": "docs/component-level-design/identity-service/readme.md",
+        "evals/files/mkdocs.yml": "mkdocs.yml"
+      }
+    }
+  ],
+  "setup": "Run each eval in a scratch git repo, not in a real project. Create it fresh, copy the listed files to the paths given in 'setup', and give it a minimal mkdocs.yml (site_name as stated) when the eval says so. The skill must work from what it bundles plus that scratch repo."
+}

@@ -103,7 +103,7 @@ extra:
     - icon: fontawesome/brands/linkedin
       link: https://www.linkedin.com/in/jannusuraj
 
-copyright: Copyright &copy; 2026 Suraj Jannu. All rights reserved.
+copyright: Copyright &copy; 2026 Suraj Jannu.
 
 # Explicit order - otherwise MkDocs sorts alphabetically by file name.
 # New pages must be added here or they won't show in the menu (strict build warns).
@@ -112,12 +112,12 @@ nav:
   - Requirements:
       - Product Overview: requirement/2026/mvp/overview.md
       - Functional Requirements:
-          - Accounts and Access: requirement/2026/mvp/functional/accounts-and-access.md
-          - Assistant Experience: requirement/2026/mvp/functional/assistant-experience.md
-          - Conversations, Knowledge and Memory: requirement/2026/mvp/functional/conversations-knowledge-and-memory.md
-          - Models and Integrations: requirement/2026/mvp/functional/models-and-integrations.md
-          - Usage, Notifications and Audit: requirement/2026/mvp/functional/usage-notifications-and-audit.md
-          - Safety and Privacy: requirement/2026/mvp/functional/safety-and-privacy.md
+        - Accounts and Access: requirement/2026/mvp/functional/accounts-and-access.md
+        - Assistant Experience: requirement/2026/mvp/functional/assistant-experience.md
+        - Conversations, Knowledge and Memory: requirement/2026/mvp/functional/conversations-knowledge-and-memory.md
+        - Models and Integrations: requirement/2026/mvp/functional/models-and-integrations.md
+        - Usage, Notifications and Audit: requirement/2026/mvp/functional/usage-notifications-and-audit.md
+        - Safety and Privacy: requirement/2026/mvp/functional/safety-and-privacy.md
       - Non-Functional Requirements: requirement/2026/mvp/non-functional-requirements.md
       - Security Requirements: requirement/2026/mvp/security-requirements.md
       - MVP Scope: requirement/2026/mvp/mvp-scope.md

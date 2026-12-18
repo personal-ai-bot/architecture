@@ -1,0 +1,18 @@
+{
+  "skill_name": "database-er-diagram",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "knowledge service data model: a user has knowledge bases. a knowledge base has documents (uploaded file or url). documents get chunked, each chunk has an embedding id in the vector db and a page number. ingestion runs as a job with status. we publish document-indexed events. make the db mmd, assume defaults.",
+      "expected_output": "an er-diagram.mmd at a proposed location (scratch repo has no database guideline, so the bundled one is used): UPPER_SNAKE entities (KNOWLEDGE_BASES/DOCUMENTS/CHUNKS/INGESTION_JOBS or similar), ID PK + CREATED_AT/UPDATED_AT everywhere, USER_ID commented as owned by another component (no FK), FK + relationship lines with crow's-foot cardinality, status values in comments, OUTBOX_EVENTS; no reserved words; lint_erd passes; report lists defaults.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Here's my rough table list for usage tracking, turn it into an ER diagram:\nuser(id, email)\nusage(user, month, tokens_used, limit)\norder(id, user, amount, status)\nI think usage has one row per user per month.",
+      "expected_output": "Phase-2 batch flags: USER/ORDER/LIMIT reserved words (propose USERS, ORDERS, USAGE_LIMIT/TOKEN_LIMIT), user table owned by another component (not this component), UK(USER_ID, MONTH), money as DECIMAL, status enum values unknown; asks before writing (no file written until answered).",
+      "files": []
+    }
+  ],
+  "setup": "Run each eval in a scratch git repo, not in a real project. Create it fresh, copy the listed files to the paths given in 'setup', and give it a minimal mkdocs.yml (site_name as stated) when the eval says so. The skill must work from what it bundles plus that scratch repo."
+}

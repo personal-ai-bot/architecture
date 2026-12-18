@@ -1,0 +1,149 @@
+site_name: Personal AI Assistant
+site_description: Personal AI Assistant - Your AI. Your way.
+site_url: https://example-org.github.io/architecture-docs/
+repo_url: https://github.com/example-org/architecture-docs
+repo_name: example-org/architecture-docs
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  # Mirrors squidfunk.github.io/mkdocs-material's own theme config (fonts, palette, features).
+  font:
+    text: Roboto
+    code: Roboto Mono
+  icon:
+    logo: material/robot-outline
+    repo: fontawesome/brands/github
+  features:
+    - content.action.edit       # pencil -> edit on GitHub
+    - content.action.view       # eye -> view source
+    - content.code.annotate
+    - content.code.copy
+    - content.code.select
+    - content.footnote.tooltips
+    - content.tooltips
+    - navigation.footer
+    - navigation.indexes
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - search.share
+    - search.suggest
+    - toc.follow
+    # Off on purpose (also off on the Material site):
+    # - navigation.instant  # XHR page loads; breaks links when served outside site_url (IDE preview, file://)
+    # - content.tabs.link   # one click switched every Request/Response tab on the page and jumped the scroll
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/link
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/toggle-switch
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: indigo
+      toggle:
+        icon: material/toggle-switch-off
+        name: Switch to system preference
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - abbr
+  - attr_list
+  - md_in_html
+  - def_list
+  - footnotes
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+      # GitHub-style slugs so in-page links work both on GitHub and the site
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: [.]        # repo root, so pages can embed real sources (.mmd, DBML, CI)
+      check_paths: true     # a missing snippet file fails the build
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.mark
+  - pymdownx.keys
+
+extra:
+  social:
+    - icon: fontawesome/brands/linkedin
+      link: https://www.linkedin.com/in/jannusuraj
+
+copyright: Copyright &copy; 2026 Suraj Jannu.
+
+# Explicit order - otherwise MkDocs sorts alphabetically by file name.
+# New pages must be added here or they won't show in the menu (strict build warns).
+nav:
+  - Home: index.md
+  - Requirements:
+      - Product Overview: requirement/2026/mvp/overview.md
+      - Functional Requirements:
+        - Accounts and Access: requirement/2026/mvp/functional/accounts-and-access.md
+        - Assistant Experience: requirement/2026/mvp/functional/assistant-experience.md
+        - Conversations, Knowledge and Memory: requirement/2026/mvp/functional/conversations-knowledge-and-memory.md
+        - Models and Integrations: requirement/2026/mvp/functional/models-and-integrations.md
+        - Usage, Notifications and Audit: requirement/2026/mvp/functional/usage-notifications-and-audit.md
+        - Safety and Privacy: requirement/2026/mvp/functional/safety-and-privacy.md
+      - Non-Functional Requirements: requirement/2026/mvp/non-functional-requirements.md
+      - Security Requirements: requirement/2026/mvp/security-requirements.md
+      - MVP Scope: requirement/2026/mvp/mvp-scope.md
+      - Pending Product Decisions: requirement/2026/mvp/pending-product-decisions.md
+      - Design Principles: requirement/2026/mvp/design-principles.md
+      - Status and Traceability: requirement/2026/mvp/status-and-traceability.md
+  - Architecture:
+      - High Level Design: high-level-design/readme.md
+      - Component Level Design:
+          - Common Standards: component-level-design/general-guidelines/readme.md
+          - Assistant: component-level-design/assistant-service/readme.md
+          - Conversation: component-level-design/conversation-service/readme.md
+          - Identity: component-level-design/identity-service/readme.md
+          - Notification: component-level-design/notification-service/readme.md
+          - Orchestration: component-level-design/orchestration-service/readme.md
+          - Subscription: component-level-design/subscription-management-service/readme.md
+  - Decision Records:
+      - File Management: adr/2026/file-management-service.md
+      - Frontend Application: adr/2026/frontend-application-design.md
+      - Knowledge Management: adr/2026/knowledge-management-service.md
+  - Guidelines:
+      - API: guidelines/api-guidelines.md
+      - Event: guidelines/event-guidelines.md
+      - Database: guidelines/database-guidelines.md
+      - Scheduled Background Job: guidelines/background-job-guidelines.md
+      - Coding: guidelines/coding-guidelines.md
+  - Tools:
+      - Mermaid: tools/mermaid.md
+      - dbdiagram.io: tools/dbdiagram.md

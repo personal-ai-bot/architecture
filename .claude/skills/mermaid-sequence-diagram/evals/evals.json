@@ -1,0 +1,23 @@
+{
+  "skill_name": "mermaid-sequence-diagram",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "draw the forgot password flow: user enters email on web app, identity checks user exists, creates otp, sends otp email through notification (kafka like registration), user enters otp + new password, identity verifies otp and asks IAM to set new password. if otp wrong 5 times lock it. put it in the identity factsheet",
+      "expected_output": "Phase-2 question batch first (participants, failure paths, lock behaviour, output target). With defaults: inline mermaid under Sequence Diagrams in the identity page, autonumber, declared participants (Identity Service, IAM Service, Message Broker, Notification Service), alt for wrong OTP / lock, -) or broker for async publish, numbered narrative using component wording, important considerations; lint passes; strict build passes.",
+      "files": [
+        "evals/files/identity-component.md"
+      ],
+      "setup": {
+        "evals/files/identity-component.md": "docs/component-level-design/identity-service/readme.md"
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Create an mmd file for file upload in a new file service: client asks for presigned url, file service stores FILE row as PENDING, client uploads directly to S3, S3 event triggers file service which marks it UPLOADED and publishes file-uploaded event for knowledge service. Assume defaults, don't ask me.",
+      "expected_output": "a file-upload.mmd at a proposed location (no fence) with autonumber, S3 as external participant, async S3 event and Kafka publish, alt for upload failure/expiry; report lists assumed defaults; lint_sequence passes.",
+      "files": []
+    }
+  ],
+  "setup": "Run each eval in a scratch git repo, not in a real project. Create it fresh, copy the listed files to the paths given in 'setup', and give it a minimal mkdocs.yml (site_name as stated) when the eval says so. The skill must work from what it bundles plus that scratch repo."
+}

@@ -1,0 +1,49 @@
+{
+  "skill_name": "service-factsheet",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write the factsheet for the Subscription service of our Fleet Tracker docs. Rough notes: plans (FREE, PRO), users subscribe to a plan, pay via Stripe, subscription expires monthly unless renewed, we emit subscription-activated and subscription-expired events, list plans / subscribe / cancel / get my subscription APIs. Don't ask me questions, go with sensible defaults and list what you assumed.",
+      "expected_output": "Scratch repo has only mkdocs.yml (site_name: Fleet Tracker, explicit nav) and an empty docs/. Factsheet follows the bundled template order; topic names use the derived short name `ft` (never `paia` or a literal `<project>`); API/job/event-ownership/partition tables pass check_tables.py with bundled guidelines; guideline defaults filled (Timeout 60 seconds, RF 3, min ISR 2, acks=all); subscription expiry job, outbox for events, Open Questions lists defaults incl. the short name; report says bundled guidelines were used; nav updated; strict build passes.",
+      "files": [],
+      "setup": {
+        "mkdocs.yml": "minimal, site_name: Fleet Tracker"
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Add a 'Forgot password / reset password' capability to the identity service factsheet - it should send an OTP email via notification service like registration does.",
+      "expected_output": "Only identity factsheet edited: new APIs (request reset, confirm reset), OTP PURPOSE reuse, new sequence flow with inline mermaid, payloads in Request/Response content tabs, no existing sections rewritten, job IDs untouched/unique.",
+      "files": [
+        "assets/examples/identity-component.md"
+      ],
+      "setup": {
+        "assets/examples/identity-component.md": "docs/component-level-design/identity-service/readme.md"
+      }
+    },
+    {
+      "id": 3,
+      "prompt": "can you do the detailed design doc for knowledge service (RAG: upload files/urls, chunk, embed, search with citations). use the requirements in docs/requirements/knowledge.md and the old API list in docs/adr/knowledge-api-inventory.md. assume defaults.",
+      "expected_output": "Factsheet next to existing ones (or a proposed location) with boundary matrix vs vector DB / model provider, async ingestion (202 + events), consumer idempotency, cleanup jobs tied to the stated retention, short name derived from site_name, wired into nav.",
+      "files": [
+        "evals/files/requirements-knowledge.md",
+        "evals/files/knowledge-api-inventory.md"
+      ],
+      "setup": {
+        "evals/files/requirements-knowledge.md": "docs/requirements/knowledge.md",
+        "evals/files/knowledge-api-inventory.md": "docs/adr/knowledge-api-inventory.md",
+        "mkdocs.yml": "minimal, site_name: Personal AI Assistant"
+      }
+    },
+    {
+      "id": 4,
+      "prompt": "I've written docs/memory/readme.md in my own format (Purpose, Responsibilities, API Design, Data Model, Open Decisions). Put it into our factsheet structure, keep my content.",
+      "expected_output": "Phase-2 message with source->template mapping, gaps and conflicts before editing; after confirmation: template order, content preserved (coverage check run against saved draft copy), Open Decisions -> Open Questions, inferred items listed, nav + index wired, bundled lint_sequence/lint_erd/check_tables and strict build pass.",
+      "files": [],
+      "setup": {
+        "docs/memory/readme.md": "a free-form draft the grader writes (5 sections, ~4 APIs, 2 tables, 2 open decisions)"
+      }
+    }
+  ],
+  "setup": "Run each eval in a scratch git repo, not in a real project. Create it fresh, copy the listed files to the paths given in 'setup', and give it a minimal mkdocs.yml (site_name as stated) when the eval says so. The skill must work from what it bundles plus that scratch repo."
+}
