@@ -38,29 +38,29 @@ Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). L
 
 ### Technology Decisions
 
-| Sl No | Decision Area            | Decision Taken      |
-|-------|--------------------------|---------------------|
-| 01    | Backend framework        | Java, Spring Boot   |
-| 02    | Database                 | AWS RDS             |
-| 03    | Cache                    | Redis               |
-| 04    | Secret Management        | AWS Secrets Manager |
-| 05    | Configuration Management | AWS Parameter Store |
-| 06    | Messaging Provider       | Kafka               |
+| Decision Area            | Decision Taken      |
+|--------------------------|---------------------|
+| Backend framework        | Java, Spring Boot   |
+| Database                 | AWS RDS             |
+| Cache                    | Redis               |
+| Secret Management        | AWS Secrets Manager |
+| Configuration Management | AWS Parameter Store |
+| Messaging Provider       | Kafka               |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                           |
-|-------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Component architecture     | Microservices                                                                                                                                                                                                            |
-| 02    | API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                 |
-| 03    | Asynchronous communication | Event-Driven Architecture over Kafka: <topics produced / consumed>. Publish through the Transactional Outbox; consume idempotently (`EVENT` table) with a DLQ and retry. Write `Not used` if the component has no topics |
-| 04    | Event delivery             | At-least-once (outbox + idempotent consumer)                                                                                                                                                                             |
+| Decision Area              | Decision Taken                                                                                                                                                                                                           |
+|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Component architecture     | Microservices                                                                                                                                                                                                            |
+| API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                 |
+| Asynchronous communication | Event-Driven Architecture over Kafka: <topics produced / consumed>. Publish through the Transactional Outbox; consume idempotently (`EVENT` table) with a DLQ and retry. Write `Not used` if the component has no topics |
+| Event delivery             | At-least-once (outbox + idempotent consumer)                                                                                                                                                                             |
 
 ### <Component Name> Component Decisions
 
-| Sl No | Decision Area | Decision Taken |
-|-------|---------------|----------------|
-| 01    |               |                |
+| Decision Area | Decision Taken |
+|---------------|----------------|
+|               |                |
 
 ---
 
@@ -89,19 +89,29 @@ Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). L
 
 #### Entity Relationship Diagram
 
-```mermaid
-erDiagram
-    TABLE_A ||--o{ TABLE_B : "has"
-    TABLE_A {
-        UUID ID PK
-        TIMESTAMPTZ CREATED_AT
-        TIMESTAMPTZ UPDATED_AT
-    }
-    TABLE_B {
-        UUID ID PK
-        UUID TABLE_A_ID FK
-    }
-```
+=== "Diagram"
+
+    ```mermaid
+    erDiagram
+        TABLE_A ||--o{ TABLE_B : "has"
+        TABLE_A {
+            UUID ID PK
+            TIMESTAMPTZ CREATED_AT
+            TIMESTAMPTZ UPDATED_AT
+        }
+        TABLE_B {
+            UUID ID PK
+            UUID TABLE_A_ID FK
+        }
+    ```
+
+=== "DBML (er-diagram.txt)"
+
+    Source for [dbdiagram.io](../tools/dbdiagram.md), generated from the schema tables below: `docs/er-diagram.txt`. Generate it with `tables_to_dbml.py <page> -o docs/er-diagram.txt`, then remove the leading `;` from the snippet line (it only keeps this template building).
+
+    ```text
+    ;--8<-- "docs/component-level-design/<component>-service/docs/er-diagram.txt"
+    ```
 
 #### Database Schema
 
@@ -291,7 +301,7 @@ SELECT ...;
 
 ### Scheduled Jobs
 
-#### <ABBR>-BG-01 <Job Title>
+#### <Job Title>
 
 | Attribute                     | Value                                                             |
 |-------------------------------|-------------------------------------------------------------------|

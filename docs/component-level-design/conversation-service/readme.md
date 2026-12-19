@@ -21,9 +21,8 @@
 | 05 | Store feedback on individual assistant responses                                                                                                                                                                                                    |
 | 06 | Store AI execution metadata and ordered tool execution history                                                                                                                                                                                      |
 | 07 | Enforce conversation ownership and message-level authorization                                                                                                                                                                                      |
-| 08 | Publish conversation/execution lifecycle events using Transactional Outbox                                                                                                                                                                          |
-| 09 | Delete conversations and apply configured data-retention and deletion policies                                                                                                                                                                      |
-| 10 | Associate every conversation with exactly one workspace; a conversation can't move between workspaces ([Workspace and Multi-Tenancy Management](../../requirements/functional/workspaces-and-assistants.md#workspace-and-multi-tenancy-management)) |
+| 08 | Delete conversations and apply configured data-retention and deletion policies                                                                                                                                                                      |
+| 09 | Associate every conversation with exactly one workspace; a conversation can't move between workspaces ([Workspace and Multi-Tenancy Management](../../requirements/functional/workspaces-and-assistants.md#workspace-and-multi-tenancy-management)) |
 
 ### Non-Functional Requirements
 
@@ -51,7 +50,6 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 - Own conversation, message, feedback, execution and tool-execution records (system of record).
 - Validate ownership and relationships for every conversation, message, feedback and execution operation.
 - Persist execution details supplied by the Orchestration Component.
-- Publish conversation/execution lifecycle events reliably through the Transactional Outbox.
 
 ### Boundary definition
 
@@ -70,42 +68,40 @@ The following are out of scope for the Conversation Component:
 
 ### Technology Decisions
 
-| Sl No | Decision Area            | Decision Taken                          |
-|-------|--------------------------|-----------------------------------------|
-| 01    | Backend framework        | Java, Spring Boot                       |
-| 02    | Database                 | AWS RDS (PostgreSQL)                    |
-| 03    | Cache                    | Redis                                   |
-| 04    | Secret Management        | AWS Secrets Manager                     |
-| 05    | Configuration Management | AWS Parameter Store                     |
-| 06    | Messaging Provider       | Kafka (asynchronous event distribution) |
-| 07    | Identifier generation    | UUIDv7 for all generated identifiers    |
+| Decision Area            | Decision Taken                       |
+|--------------------------|--------------------------------------|
+| Backend framework        | Java, Spring Boot                    |
+| Database                 | AWS RDS (PostgreSQL)                 |
+| Cache                    | Redis                                |
+| Secret Management        | AWS Secrets Manager                  |
+| Configuration Management | AWS Parameter Store                  |
+| Identifier generation    | UUIDv7 for all generated identifiers |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                                        |
-|-------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Component architecture     | Microservices                                                                                                                                                                                                                                         |
-| 02    | API communication          | HTTP (REST) for public/client-facing APIs; gRPC for internal synchronous calls from the Orchestration Component                                                                                                                                       |
-| 03    | Cross-component workflows  | Eventual consistency using events; no distributed transactions                                                                                                                                                                                        |
-| 04    | Asynchronous communication | Event-Driven Architecture over Kafka. Conversation and execution lifecycle events (completed, failed, cancelled) are published through the Transactional Outbox and consumed independently by Usage and Memory Components (topic names to be defined) |
+| Decision Area              | Decision Taken                                                                                                                                                                                                                                                                        |
+|----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Component architecture     | Microservices                                                                                                                                                                                                                                                                         |
+| API communication          | HTTP (REST) for public/client-facing APIs; gRPC for internal synchronous calls from the Orchestration Component                                                                                                                                                                       |
+| Cross-component workflows  | Eventual consistency using events; no distributed transactions                                                                                                                                                                                                                        |
+| Asynchronous communication | Not used: the component publishes and consumes no events. Execution results are published by the Orchestration Component after this component acknowledges the final save ([User Query Execution Result Topic](../orchestration-service/readme.md#user-query-execution-result-topic)) |
 
 ### Conversation Component Decisions
 
-| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                                              |
-|-------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Event publication          | Transactional Outbox Pattern for conversation/execution lifecycle events                                                                                                                                                                                    |
-| 02    | Transactions               | PostgreSQL with local ACID transactions                                                                                                                                                                                                                     |
-| 03    | Consistency                | Strong consistency for conversation/message writes and ownership checks                                                                                                                                                                                     |
-| 04    | Completion atomicity       | Persist the final assistant message, final execution status, tool history and outbox event atomically where they form one completion operation                                                                                                              |
-| 05    | Initial execution state    | The initial user message and `PROCESSING` execution state may be committed before model execution begins                                                                                                                                                    |
-| 06    | Identifiers                | UUIDv7 for conversation, message, feedback, execution and tool-execution records; the UI generates conversation and message IDs                                                                                                                             |
-| 07    | Conversation deletion      | Soft delete (MVP); deleted conversations must not appear in list, retrieval or message APIs                                                                                                                                                                 |
-| 08    | Message representation     | Each user or assistant message is a separate record; user input and assistant output are never combined in one row                                                                                                                                          |
-| 09    | Execution data             | Actual user input and assistant output remain in `MESSAGE` and are not duplicated in `EXECUTION`                                                                                                                                                            |
-| 10    | Cross-component references | No database foreign keys to Identity or Assistant component databases                                                                                                                                                                                       |
-| 11    | Failed/cancelled execution | Persisted with its final status; a successful-completion event is never published for an execution that did not complete successfully                                                                                                                       |
-| 12    | gRPC contract              | Internal gRPC service methods follow the equivalent resource operations of the HTTP endpoint paths                                                                                                                                                          |
-| 13    | Workspace association      | `WORKSPACE_ID` is set when the conversation is created and is immutable. Orchestration Component validates the workspace with Assistant Component before creating the conversation; Conversation Component stores it as a reference (no cross-component FK) |
+| Decision Area              | Decision Taken                                                                                                                                                                                                                                              |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Transactions               | PostgreSQL with local ACID transactions                                                                                                                                                                                                                     |
+| Consistency                | Strong consistency for conversation/message writes and ownership checks                                                                                                                                                                                     |
+| Completion atomicity       | Persist the final assistant message, final execution status, token usage and tool history atomically where they form one completion operation                                                                                                               |
+| Initial execution state    | The initial user message and `PROCESSING` execution state may be committed before model execution begins                                                                                                                                                    |
+| Identifiers                | UUIDv7 for conversation, message, feedback, execution and tool-execution records; the UI generates conversation and message IDs                                                                                                                             |
+| Conversation deletion      | Soft delete (MVP); deleted conversations must not appear in list, retrieval or message APIs                                                                                                                                                                 |
+| Message representation     | Each user or assistant message is a separate record; user input and assistant output are never combined in one row                                                                                                                                          |
+| Execution data             | Actual user input and assistant output remain in `MESSAGE` and are not duplicated in `EXECUTION`                                                                                                                                                            |
+| Cross-component references | No database foreign keys to Identity or Assistant component databases                                                                                                                                                                                       |
+| Failed/cancelled execution | Persisted with its final status and any billable token usage the provider reported                                                                                                                                                                          |
+| gRPC contract              | Internal gRPC service methods follow the equivalent resource operations of the HTTP endpoint paths                                                                                                                                                          |
+| Workspace association      | `WORKSPACE_ID` is set when the conversation is created and is immutable. Orchestration Component validates the workspace with Assistant Component before creating the conversation; Conversation Component stores it as a reference (no cross-component FK) |
 
 !!! note
 
@@ -134,92 +130,92 @@ The following are out of scope for the Conversation Component:
 | **Multi-region disaster recovery**    | Required                      |
 
 - A relational database fits the component: conversation/message writes and ownership checks require strong consistency.
-- Local ACID transactions let the final assistant message, execution status, tool history and outbox event be committed together.
+- Local ACID transactions let the final assistant message, execution status and tool history be committed together.
 - Foreign keys are enforced within this component's database, and unique constraints support ID uniqueness and idempotency.
 - We can go with Amazon RDS for PostgreSQL for the Conversation Component database.
 
 #### Entity Relationship Diagram
 
-```mermaid
-erDiagram
-    CONVERSATION ||--o{ MESSAGE : "contains"
-    CONVERSATION ||--o{ EXECUTION : "has"
-    MESSAGE ||--o{ FEEDBACK : "receives"
-    MESSAGE ||--o{ EXECUTION : "is user message of"
-    MESSAGE |o--o| EXECUTION : "is assistant message of"
-    EXECUTION ||--o{ EXECUTION_TOOL : "invokes"
-    CONVERSATION {
-        UUID ID PK
-        UUID USER_ID "Identity-owned, no FK"
-        UUID WORKSPACE_ID "Assistant-owned, no FK"
-        VARCHAR NAME "max 255"
-        BOOLEAN DELETED
-        TIMESTAMPTZ CONVERSATION_CREATED_AT
-        TIMESTAMPTZ CREATED_AT
-        TIMESTAMPTZ UPDATED_AT
-    }
-    MESSAGE {
-        UUID ID PK
-        UUID CONVERSATION_ID FK
-        VARCHAR ROLE "max 20; USER, ASSISTANT"
-        TEXT CONTENT
-        VARCHAR STATUS "max 20; PENDING, COMPLETED, FAILED, CANCELLED"
-        VARCHAR MODEL "max 100"
-        VARCHAR PROVIDER "max 100"
-        TIMESTAMPTZ MESSAGE_CREATED_AT
-        TIMESTAMPTZ CREATED_AT
-        TIMESTAMPTZ UPDATED_AT
-    }
-    FEEDBACK {
-        UUID ID PK
-        UUID MESSAGE_ID FK
-        UUID USER_ID "Identity-owned, no FK"
-        VARCHAR FEEDBACK_TYPE "max 20; THUMBS_UP, THUMBS_DOWN"
-        TEXT COMMENTS
-        TIMESTAMPTZ CREATED_AT
-        TIMESTAMPTZ UPDATED_AT
-    }
-    EXECUTION {
-        UUID ID PK
-        UUID CONVERSATION_ID FK
-        UUID USER_MESSAGE_ID FK
-        UUID ASSISTANT_MESSAGE_ID FK, UK
-        VARCHAR MODEL "max 100"
-        VARCHAR PROVIDER "max 100"
-        VARCHAR STATUS "max 20; PROCESSING, COMPLETED, FAILED, CANCELLED"
-        INTEGER INPUT_TOKENS
-        INTEGER OUTPUT_TOKENS
-        TIMESTAMPTZ STARTED_AT
-        TIMESTAMPTZ COMPLETED_AT
-        TIMESTAMPTZ CREATED_AT
-        TIMESTAMPTZ UPDATED_AT
-    }
-    EXECUTION_TOOL {
-        UUID ID PK
-        UUID EXECUTION_ID FK
-        INTEGER SEQUENCE_NUMBER
-        VARCHAR TOOL_TYPE "max 20; MCP, AGENT, SKILL"
-        VARCHAR TOOL_ID "max 100"
-        VARCHAR TOOL_NAME "max 255"
-        JSONB INPUT
-        JSONB OUTPUT
-        VARCHAR STATUS "max 20; SUCCESS, FAILED"
-        TIMESTAMPTZ STARTED_AT
-        TIMESTAMPTZ COMPLETED_AT
-        TIMESTAMPTZ CREATED_AT
-        TIMESTAMPTZ UPDATED_AT
-    }
-    OUTBOX_EVENTS {
-        UUID ID PK
-        VARCHAR EVENT_TYPE "max 100"
-        JSONB PAYLOAD
-        INTEGER RETRY_COUNT
-        VARCHAR STATUS "max 20; PENDING, SKIPPED, PUBLISHED, FAILED"
-        TIMESTAMPTZ PUBLISHED_AT
-        TIMESTAMPTZ CREATED_AT
-        TIMESTAMPTZ UPDATED_AT
-    }
-```
+=== "Diagram"
+
+    ```mermaid
+    erDiagram
+        CONVERSATION ||--o{ MESSAGE : "contains"
+        CONVERSATION ||--o{ EXECUTION : "has"
+        MESSAGE ||--o{ FEEDBACK : "receives"
+        MESSAGE ||--o{ EXECUTION : "is user message of"
+        MESSAGE |o--o| EXECUTION : "is assistant message of"
+        EXECUTION ||--o{ EXECUTION_TOOL : "invokes"
+        CONVERSATION {
+            UUID ID PK
+            UUID USER_ID "Identity-owned, no FK"
+            UUID WORKSPACE_ID "Assistant-owned, no FK"
+            VARCHAR NAME "max 255"
+            BOOLEAN DELETED
+            TIMESTAMPTZ CONVERSATION_CREATED_AT
+            TIMESTAMPTZ CREATED_AT
+            TIMESTAMPTZ UPDATED_AT
+        }
+        MESSAGE {
+            UUID ID PK
+            UUID CONVERSATION_ID FK
+            VARCHAR ROLE "max 20; USER, ASSISTANT"
+            TEXT CONTENT
+            VARCHAR STATUS "max 20; PENDING, COMPLETED, FAILED, CANCELLED"
+            VARCHAR MODEL "max 100"
+            VARCHAR PROVIDER "max 100"
+            TIMESTAMPTZ MESSAGE_CREATED_AT
+            TIMESTAMPTZ CREATED_AT
+            TIMESTAMPTZ UPDATED_AT
+        }
+        FEEDBACK {
+            UUID ID PK
+            UUID MESSAGE_ID FK
+            UUID USER_ID "Identity-owned, no FK"
+            VARCHAR FEEDBACK_TYPE "max 20; THUMBS_UP, THUMBS_DOWN"
+            TEXT COMMENTS
+            TIMESTAMPTZ CREATED_AT
+            TIMESTAMPTZ UPDATED_AT
+        }
+        EXECUTION {
+            UUID ID PK
+            UUID CONVERSATION_ID FK
+            UUID USER_MESSAGE_ID FK
+            UUID ASSISTANT_MESSAGE_ID FK, UK
+            VARCHAR MODEL "max 100"
+            VARCHAR PROVIDER "max 100"
+            VARCHAR STATUS "max 20; PROCESSING, COMPLETED, FAILED, CANCELLED"
+            INTEGER INPUT_TOKENS
+            INTEGER OUTPUT_TOKENS
+            TIMESTAMPTZ STARTED_AT
+            TIMESTAMPTZ COMPLETED_AT
+            TIMESTAMPTZ CREATED_AT
+            TIMESTAMPTZ UPDATED_AT
+        }
+        EXECUTION_TOOL {
+            UUID ID PK
+            UUID EXECUTION_ID FK
+            INTEGER SEQUENCE_NUMBER
+            VARCHAR TOOL_TYPE "max 20; MCP, AGENT, SKILL"
+            VARCHAR TOOL_ID "max 100"
+            VARCHAR TOOL_NAME "max 255"
+            JSONB INPUT
+            JSONB OUTPUT
+            VARCHAR STATUS "max 20; SUCCESS, FAILED"
+            TIMESTAMPTZ STARTED_AT
+            TIMESTAMPTZ COMPLETED_AT
+            TIMESTAMPTZ CREATED_AT
+            TIMESTAMPTZ UPDATED_AT
+        }
+    ```
+
+=== "DBML (er-diagram.txt)"
+
+    Source for [dbdiagram.io](../../tools/dbdiagram.md), generated from the schema tables below: [`docs/er-diagram.txt`](docs/er-diagram.txt).
+
+    ```text
+    --8<-- "docs/component-level-design/conversation-service/docs/er-diagram.txt"
+    ```
 
 #### Database Schema
 
@@ -329,21 +325,21 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 ##### **4. EXECUTION**
 
-| Column               | Data Type   | Size | Constraint          | Description                              |
-|----------------------|-------------|------|---------------------|------------------------------------------|
-| ID                   | UUID        | -    | PK, NOT NULL        | UUIDv7                                   |
-| CONVERSATION_ID      | UUID        | -    | FK, NOT NULL        | Conversation reference (CONVERSATION.ID) |
-| USER_MESSAGE_ID      | UUID        | -    | FK, NOT NULL        | User message reference (MESSAGE.ID)      |
-| ASSISTANT_MESSAGE_ID | UUID        | -    | FK, UK, NULL        | Assistant message reference (MESSAGE.ID) |
-| MODEL                | VARCHAR     | 100  | NULL                | Selected model                           |
-| PROVIDER             | VARCHAR     | 100  | NULL                | AI provider                              |
-| STATUS               | VARCHAR     | 20   | NOT NULL            | PROCESSING, COMPLETED, FAILED, CANCELLED |
-| INPUT_TOKENS         | INTEGER     | -    | NOT NULL, DEFAULT 0 | Input token count                        |
-| OUTPUT_TOKENS        | INTEGER     | -    | NOT NULL, DEFAULT 0 | Output token count                       |
-| STARTED_AT           | TIMESTAMPTZ | -    | NULL                | Execution start timestamp                |
-| COMPLETED_AT         | TIMESTAMPTZ | -    | NULL                | Execution completion timestamp           |
-| CREATED_AT           | TIMESTAMPTZ | -    | NOT NULL            | Record creation timestamp                |
-| UPDATED_AT           | TIMESTAMPTZ | -    | NOT NULL            | Last record update timestamp             |
+| Column               | Data Type   | Size | Constraint          | Description                                                                  |
+|----------------------|-------------|------|---------------------|------------------------------------------------------------------------------|
+| ID                   | UUID        | -    | PK, NOT NULL        | UUIDv7, generated by the Orchestration Component (the quota reservation key) |
+| CONVERSATION_ID      | UUID        | -    | FK, NOT NULL        | Conversation reference (CONVERSATION.ID)                                     |
+| USER_MESSAGE_ID      | UUID        | -    | FK, NOT NULL        | User message reference (MESSAGE.ID)                                          |
+| ASSISTANT_MESSAGE_ID | UUID        | -    | FK, UK, NULL        | Assistant message reference (MESSAGE.ID)                                     |
+| MODEL                | VARCHAR     | 100  | NULL                | Selected model                                                               |
+| PROVIDER             | VARCHAR     | 100  | NULL                | AI provider                                                                  |
+| STATUS               | VARCHAR     | 20   | NOT NULL            | PROCESSING, COMPLETED, FAILED, CANCELLED                                     |
+| INPUT_TOKENS         | INTEGER     | -    | NOT NULL, DEFAULT 0 | Input token count                                                            |
+| OUTPUT_TOKENS        | INTEGER     | -    | NOT NULL, DEFAULT 0 | Output token count                                                           |
+| STARTED_AT           | TIMESTAMPTZ | -    | NULL                | Execution start timestamp                                                    |
+| COMPLETED_AT         | TIMESTAMPTZ | -    | NULL                | Execution completion timestamp                                               |
+| CREATED_AT           | TIMESTAMPTZ | -    | NOT NULL            | Record creation timestamp                                                    |
+| UPDATED_AT           | TIMESTAMPTZ | -    | NOT NULL            | Last record update timestamp                                                 |
 
 **Constraints**
 
@@ -410,39 +406,6 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 - Stores the tools invoked during an execution in their execution order. One execution can contain many ordered tool-execution records.
 - Tool input/output can contain sensitive information. Apply size limits, redaction, access controls and retention rules. Avoid storing secrets or unrestricted raw payloads.
 - `CREATED_AT` / `UPDATED_AT` are added to match the mandatory-column convention; they are not in the source notes.
-
-##### **6. OUTBOX_EVENTS**
-
-| Column       | Data Type   | Size | Constraint          | Description                          |
-|--------------|-------------|------|---------------------|--------------------------------------|
-| ID           | UUID        | -    | PK, NOT NULL        | Unique event identifier              |
-| EVENT_TYPE   | VARCHAR     | 100  | NOT NULL            | Event type                           |
-| PAYLOAD      | JSONB       | -    | NOT NULL            | Conversation/execution event payload |
-| RETRY_COUNT  | INTEGER     | -    | NOT NULL, DEFAULT 0 | Number of publishing attempts        |
-| STATUS       | VARCHAR     | 20   | NOT NULL            | PENDING, SKIPPED, PUBLISHED, FAILED  |
-| PUBLISHED_AT | TIMESTAMPTZ | -    | NULL                | Successful publishing timestamp      |
-| CREATED_AT   | TIMESTAMPTZ | -    | NOT NULL            | Record creation timestamp            |
-| UPDATED_AT   | TIMESTAMPTZ | -    | NOT NULL            | Last updated timestamp               |
-
-**Constraints**
-
-| Constraint Name               | Constraint Type | Definition                                                        |
-|-------------------------------|-----------------|-------------------------------------------------------------------|
-| PK_OUTBOX_EVENTS              | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                |
-| CHK_OUTBOX_EVENTS_STATUS      | CHECK           | `CHECK (STATUS IN ('PENDING', 'SKIPPED', 'PUBLISHED', 'FAILED'))` |
-| CHK_OUTBOX_EVENTS_RETRY_COUNT | CHECK           | `CHECK (RETRY_COUNT >= 0)`                                        |
-| CHK_OUTBOX_EVENTS_PAYLOAD     | CHECK           | `CHECK (jsonb_typeof(PAYLOAD) = 'object')`                        |
-
-**Additional Indexes**
-
-| Index Name                | Definition                                    | Purpose                                            |
-|---------------------------|-----------------------------------------------|----------------------------------------------------|
-| IDX_OUTBOX_EVENTS_PENDING | `INDEX (CREATED_AT) WHERE STATUS = 'PENDING'` | Efficiently retrieve pending events for publishing |
-
-**Design notes:**
-
-- The relevant conversation/message/execution changes and the corresponding outbox event must be committed in the same local database transaction.
-- The outbox schema follows the platform's common event envelope and publication-state conventions (same shape as the Identity Component outbox).
 
 **Views**
 
@@ -839,38 +802,11 @@ View required: **No**. The documented access paths are single-table queries serv
 
 ### Topic Specifications
 
-NA. The component publishes conversation/execution lifecycle events through `OUTBOX_EVENTS`, consumed independently by the Usage Component and the Memory Component, but the topic names, event types (completed, failed, cancelled) and payloads are not yet defined (see [Open Questions](#open-questions)). Whatever the payload, it must carry `workspaceId` alongside `userId` and `conversationId`, because usage and cost are tracked per workspace ([Cost requirement](../../requirements/non-functional/ai-quality-and-cost.md)).
+NA. The component neither publishes nor consumes topics. Execution results (completed, failed, cancelled, with token usage) are published by the Orchestration Component once this component acknowledges the final save; see the [User Query Execution Result Topic](../orchestration-service/readme.md#user-query-execution-result-topic) for the payload.
 
 ### Scheduled Jobs
 
-!!! note
-
-    No cleanup scheduler is required for the MVP, as agreed. Data retention and eventual deletion requirements should still be documented; a cleanup job can be introduced later when retention rules and operational needs are defined. The outbox publisher below is required for reliable event delivery; it is a publication mechanism, not a data-cleanup scheduler.
-
-#### CONV-BG-01 Outbox event publisher
-
-| Attribute                     | Value                                                                                                          |
-|-------------------------------|----------------------------------------------------------------------------------------------------------------|
-| **Job Name**                  | Outbox event publisher                                                                                         |
-| **Purpose**                   | Reliably publish conversation/execution lifecycle events to Kafka                                              |
-| **Description**               | Fetch `OUTBOX_EVENTS` where STATUS = PENDING (or FAILED and RETRY_COUNT < :maxRetryCount) and publish to Kafka |
-| **Interval / Schedule**       |                                                                                                                |
-| **Timezone**                  | UTC (unless explicitly required otherwise)                                                                     |
-| **Leader election required**  | Yes                                                                                                            |
-| **Execution Mode**            | Single instance (Kafka publish will distribute the load)                                                       |
-| **Distributed Lock Required** | Yes                                                                                                            |
-| **Execution Timeout**         | 60 seconds                                                                                                     |
-| **Retry Policy**              | NA                                                                                                             |
-| **Failure Handling**          | Log and Skip                                                                                                   |
-| **Idempotency**               | Yes                                                                                                            |
-| **Batch Size**                |                                                                                                                |
-| **Concurrency**               | NA                                                                                                             |
-| **Monitoring and Alerting**   | NA                                                                                                             |
-| **Audit**                     | No                                                                                                             |
-
-!!! note
-
-    Only the purpose of this job comes from the source notes. Leader election, execution mode, lock, timeout and failure handling use the house defaults from the other factsheets; interval and batch size are not yet defined (see [Open Questions](#open-questions)).
+NA. No scheduler is required yet. Data retention and eventual deletion requirements should still be documented; a cleanup job can be introduced when retention rules and operational needs are defined (see [Open Questions](#open-questions)).
 
 ### Sequence Diagrams
 
@@ -891,7 +827,7 @@ sequenceDiagram
     User->>Client: Submit prompt
     Client->>Client: Generate UUIDv7 conversation and message IDs
     Client->>Orch: Submit prompt (workspaceId)
-    Orch->>Conv: Create/ensure conversation in workspaceId, persist user message and initial execution (gRPC)
+    Orch->>Conv: Create/ensure conversation in workspaceId, persist user message and initial execution with its executionId (gRPC)
     Conv->>Conv: New conversation: store WORKSPACE_ID. Existing: check it matches
     Conv->>DB: Commit conversation, user message, EXECUTION (STATUS = PROCESSING)
     DB-->>Conv: Committed
@@ -901,38 +837,37 @@ sequenceDiagram
     Orch->>Conv: Submit assistant message, final execution status, model/provider/tokens, ordered tool executions (gRPC)
     Conv->>Conv: Validate ownership and relationships
     alt Execution completed
-        Conv->>DB: Commit assistant message, EXECUTION (COMPLETED), EXECUTION_TOOL rows, completion outbox event (one transaction)
+        Conv->>DB: Commit assistant message, EXECUTION (COMPLETED) with token usage, EXECUTION_TOOL rows (one transaction)
     else Execution failed or cancelled
-        Conv->>DB: Commit final records with STATUS = FAILED / CANCELLED and matching outbox event (one transaction)
+        Conv->>DB: Commit final records with STATUS = FAILED / CANCELLED (one transaction)
     end
     DB-->>Conv: Committed
     Conv-->>Orch: Acknowledged
-    Conv->>Kafka: Outbox publisher publishes event
+    Orch->>Kafka: Publish execution result (paia.user-query-execution-result.<env>.topic)
     Kafka->>Usage: Consume event
     Kafka->>Mem: Consume event
 ```
 
 1. The UI (Web Application) generates UUIDv7 conversation and message IDs.
 2. The UI submits the prompt, with the selected `workspaceId`, to the Orchestration Component.
-3. The Orchestration Component (after validating the workspace with the Assistant Component) asks the Conversation Component to create/ensure the conversation in that workspace and persist the user message and initial execution state.
+3. The Orchestration Component (after validating the workspace with the Assistant Component) asks the Conversation Component to create/ensure the conversation in that workspace and persist the user message and initial execution state. The execution ID is generated by the Orchestration Component, which has already reserved quota with it in the Usage Component; a retried call with the same ID is idempotent.
     - A new conversation stores `WORKSPACE_ID`; for an existing conversation the stored value must match, otherwise the call is rejected.
     - The initial user message and `PROCESSING` execution state may be committed before model execution begins.
 4. The Orchestration Component executes the request and streams the response.
 5. The Orchestration Component submits the assistant message, final execution status, model/provider/token details and ordered tool-execution records.
 6. The Conversation Component validates ownership and relationships.
-7. The Conversation Component commits the relevant final records and the outbox event in one local transaction:
+7. The Conversation Component commits the relevant final records in one local transaction:
     - Final assistant message.
-    - Final execution status.
+    - Final execution status and token usage.
     - Ordered tool history.
-    - Outbox event.
-8. The outbox publisher sends the event to Kafka.
-9. The Usage Component and the Memory Component consume the event independently.
+8. After the acknowledgement, the Orchestration Component publishes the execution result to the [User Query Execution Result Topic](../orchestration-service/readme.md#user-query-execution-result-topic).
+9. The Usage Component and the Memory Component consume the event independently. The Usage Component reconciles the quota reservation made before execution.
 
-- **On failure or cancellation:** a failed or cancelled execution is also persisted with its final status. A successful-completion event is not published for an execution that did not complete successfully; appropriate event types or status values for failure and cancellation must be defined (see [Open Questions](#open-questions)).
+- **On failure or cancellation:** a failed or cancelled execution is also persisted with its final status, and the Orchestration Component publishes `USER_QUERY_EXECUTION_FAILED` or `USER_QUERY_EXECUTION_CANCELLED`.
 
 !!! note
 
-    Cross-component workflows use eventual consistency and events; distributed transactions are not introduced. Write operations are idempotent so that the Orchestration Component can retry safely.
+    Cross-component workflows use eventual consistency; distributed transactions are not introduced. Write operations are idempotent so that the Orchestration Component can retry safely.
 
 ---
 
@@ -944,17 +879,15 @@ sequenceDiagram
 |-------------------------|----------------------------------------------------------------------------------------------------------------------|
 | Orchestration Component | Caller over gRPC; ensures conversations exist (with their `workspaceId`) and supplies messages and execution details |
 | Assistant Component     | Owner of the workspaces that conversations reference by `WORKSPACE_ID` (reference only; no call)                     |
-| Usage Component         | Consumes conversation/execution lifecycle events                                                                     |
-| Memory Component        | Consumes conversation/execution lifecycle events                                                                     |
 
 ### Infrastructure Providers
 
-| Attribute              | Description                                                    |
-|------------------------|----------------------------------------------------------------|
-| Secret Provider        | For central secret management                                  |
-| Configuration Provider | For central configuration management                           |
-| SQL Database           | For storing conversation, message, feedback and execution data |
-| Message Broker         | For publishing conversation/execution lifecycle events (Kafka) |
+| Attribute              | Description                                                                                            |
+|------------------------|--------------------------------------------------------------------------------------------------------|
+| Secret Provider        | For central secret management                                                                          |
+| Configuration Provider | For central configuration management                                                                   |
+| SQL Database           | For storing conversation, message, feedback and execution data                                         |
+| Message Broker         | NA. The component publishes no events (execution results are published by the Orchestration Component) |
 
 ---
 
@@ -967,12 +900,12 @@ sequenceDiagram
 | 03 | Whether partial streamed content is persisted incrementally                                                                                                                          |
 | 04 | Feedback cardinality: one current feedback per user/message or multiple feedback records (drives `UK_FEEDBACK_MESSAGE_ID_USER_ID` and Create Feedback idempotency)                   |
 | 05 | Retention and deletion policy for messages, feedback, execution history, tool inputs/outputs, backups and downstream copies                                                          |
-| 06 | Exact event types for completed, failed and cancelled executions, plus topic names, owner, key and payloads for the Topic Specifications                                             |
+| 06 | Whether the Memory Component needs fields beyond the execution-result payload owned by the Orchestration Component                                                                   |
 | 07 | API contracts (endpoints/gRPC methods) for persisting the user message and initial execution, and for submitting the assistant message, final execution status and tool executions   |
 | 08 | Response payloads for Create or Update Conversation, Rename Conversation, Retrieve Conversation Messages, Create/Update/Retrieve Feedback; request payload for Update Feedback       |
 | 09 | Whether Create or Update Conversation should move under the `/internal/` prefix, given it is called only by the Orchestration Component                                              |
 | 10 | Data types and sizes for all columns (proposed above), and the status/time index for `EXECUTION`                                                                                     |
-| 11 | Interval and batch size for CONV-BG-01 Outbox event publisher, and whether an outbox cleanup job is needed                                                                           |
+| 11 | Whether a retention cleanup job is needed once retention rules are defined                                                                                                           |
 | 12 | Whether the component uses Redis (baseline technology row kept; the source does not mention a cache)                                                                                 |
 | 13 | Expected requests per second for each API                                                                                                                                            |
 | 14 | Visibility of conversations in a disabled (deleted) workspace: assumed hidden in the UI with the workspace and retained here; confirm, and whether retention cleanup applies to them |

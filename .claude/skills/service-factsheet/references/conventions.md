@@ -62,7 +62,7 @@ The database guideline (the project's, else `assets/guidelines/database-guidelin
 - `EVENT` (the service consumes events and needs idempotency): `EVENT_ID UK`, topic, correlation id, encrypted value, expiry, attempt count, status.
 - `<X>_REQUESTS` / `<X>_TASKS`: long-running, multi-step workflows such as account deletion.
 
-**ER diagram**: an inline `erDiagram` block containing every table in the schema section, with its PK/FK columns and relationships. Business columns are optional when they would clutter the diagram.
+**ER diagram**: an inline `erDiagram` block containing every table in the schema section, with its PK/FK columns and relationships. Business columns are optional when they would clutter the diagram. The section is two content tabs: `=== "Diagram"` (the `erDiagram`, or an existing image) and `=== "DBML (er-diagram.txt)"`, which embeds `<component folder>/docs/er-diagram.txt` with a `--8<--` snippet inside a ```` ```text ```` fence. Generate that file from the schema tables with `scripts/tables_to_dbml.py <factsheet.md> -o <component folder>/docs/er-diagram.txt` and regenerate it whenever a table changes; never edit it by hand.
 
 **Views**: end the schema section with a `**Views**` block stating `View required: **Yes**` or `**No**` plus a one-line reason. Say Yes only when a business rule or multi-table join is reused by several APIs/jobs; then give a `View Name | Purpose` table and a `CREATE VIEW V_<NAME> AS ...` SQL block per view.
 
@@ -94,7 +94,7 @@ The database guideline (the project's, else `assets/guidelines/database-guidelin
 
 ## 7. Scheduled jobs
 
-- ID `<ABBR>-BG-NN <Title>`, numbered sequentially from 01 and unique within the file. Grep existing factsheets for `-BG-` to see the abbreviations in use (the sample project uses `IDS` for Identity, `NS` for Notification). For a new service, take its name initials (e.g. `SUBS`, `KNS`, `CONV`) and check they don't collide.
+- Heading is the job title only (`#### Expired OTP cleanup`), with no job ID, and unique within the file. Refer to a job by linking its heading: "the [Expired OTP cleanup](#expired-otp-cleanup) job" (another page: `../<folder>/readme.md#<slug>`).
 - Use all 16 attribute rows. `Description` holds the exact selection criteria (e.g. "STATUS = FAILED AND RETRY_ATTEMPT_COUNT < :maxRetryCount, batch of 100").
 - Defaults: Timezone UTC; single-instance jobs use leader election + a distributed lock, Execution Mode `Single instance`, timeout `60 seconds`, failure handling `Log and Skip`, Idempotency `Yes`.
 - Every retention rule in the requirements (e.g. "keep conversations 180 days") and every expiry column implies a cleanup job. Every outbox or failed-event table implies a retry job.
@@ -116,7 +116,7 @@ The database guideline (the project's, else `assets/guidelines/database-guidelin
 - [ ] Enum values are identical in the column description, the CHECK constraint, and the narrative.
 - [ ] Success status codes agree with the sequence narratives (sync vs async).
 - [ ] Every produced event has an outbox; every consumed event has idempotency, a DLQ, and a retry path.
-- [ ] Job IDs are sequential and unique, and every expiry or retention column has a cleanup job.
+- [ ] Job titles are unique, carry no job ID, and every expiry or retention column has a cleanup job.
 - [ ] Topic names follow `<short-name>.<event-category>.<env>.topic` with the project short name (never a bare `<project>`) and have an Owner row; each topic has Event Ownership and Partition Configuration tables; API and job tables pass `check_tables.py`; headers use `X-Correlation-Id`; no `dev`, `X-Correlation-ID` or `eventSchemaVersion` / `eventSchemeVersion`.
 - [ ] No copy-paste leaks from another service (search for names from `assets/examples/`, e.g. "Identity", "OTP", "USER_PARTIALLY_REGISTERED", and from the factsheet you used as a model).
 - [ ] The Dependencies sections list every service and infra component that appears in the flows.

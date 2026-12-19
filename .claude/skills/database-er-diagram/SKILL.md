@@ -122,6 +122,7 @@ Edit only the database section, and the Open Questions section for any assumed d
 ```bash
 python3 <skill-dir>/scripts/lint_erd.py <er-diagram.mmd | page.md>
 python3 <skill-dir>/scripts/format_md_tables.py <page.md>   # when a page was edited
+python3 <skill-dir>/scripts/tables_to_dbml.py <page.md> -o <component folder>/docs/er-diagram.txt   # DBML for the ER section's "DBML (er-diagram.txt)" tab
 mkdocs build --strict -d /tmp/site-check                    # when a page was edited and the project uses MkDocs (use its venv if any)
 ```
 

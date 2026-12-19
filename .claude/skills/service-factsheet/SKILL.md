@@ -35,11 +35,11 @@ The skill must work in any repo, so learn this one first, and keep what you lear
 | Project name | `site_name` in `mkdocs.yml`, else the README H1, else ask |
 | Short name (`<project>`) | A prefix already used in topic names in existing pages (grep `\.topic`). Else the lowercase initials of the project name (*Personal AI Assistant* → `paia`). Never leave `<project>` literal |
 | Factsheet location | Where existing factsheets live (grep for `## Detailed Design` or `### API Specifications`); else propose `<docs>/component-level-design/<name>-service/readme.md` |
-| Project template | A file in the docs that looks like the template (placeholders `<Component Name>`, `<ABBR>-BG-01`) |
+| Project template | A file in the docs that looks like the template (placeholders `<Component Name>`, `<Job Title>`) |
 | Project guidelines | Files named `*api*guideline*`, `*event*guideline*`, `*job*guideline*`, `*database*guideline*`, and a shared/general NFR page |
 | Requirements | PRD / requirement pages: `FR-`, `NFR-` IDs, decisions (retention, region, scale) |
 | High-level design | The page listing components and external systems |
-| Existing factsheets | Their contracts (topics, APIs called), job ID prefixes, table naming style |
+| Existing factsheets | Their contracts (topics, APIs called), job titles, table naming style |
 | Site wiring | `mkdocs.yml` `nav:` (explicit or not), a factsheet index page, how to build (`mkdocs`, `venv/bin/mkdocs`, `python -m mkdocs`) |
 
 **Precedence:** the project's own template and guidelines win over the bundled ones, because they are what reviewers in that repo hold you to. Use bundled files only for what the project lacks, and say which ones you used. If a project guideline and the bundled one differ, follow the project and mention it.
@@ -107,7 +107,7 @@ Re-home the content, don't rewrite it:
 
 ### 5. Updating an existing factsheet (single section mode)
 
-Edit only that section plus what it forces: the ER diagram if a table was added, Dependencies if a new service is called, job IDs (sequential and unique). Match the file's surrounding style.
+Edit only that section plus what it forces: the ER diagram if a table was added, Dependencies if a new service is called, job titles (unique; no job IDs). Match the file's surrounding style.
 
 ### 6. Wire it into the site
 
@@ -121,6 +121,7 @@ Edit only that section plus what it forces: the ER diagram if a table was added,
 python3 <skill-dir>/scripts/format_md_tables.py <factsheet.md>
 python3 <skill-dir>/scripts/lint_sequence.py <factsheet.md>
 python3 <skill-dir>/scripts/lint_erd.py <factsheet.md>
+python3 <skill-dir>/scripts/tables_to_dbml.py <factsheet.md> -o <component folder>/docs/er-diagram.txt   # DBML tab source; rerun after any table change
 python3 <skill-dir>/scripts/check_tables.py [--guides <project-guidelines-dir>] <factsheet.md>
 mkdocs build --strict -d /tmp/site-check   # if the project uses MkDocs; use its venv if it has one
 ```

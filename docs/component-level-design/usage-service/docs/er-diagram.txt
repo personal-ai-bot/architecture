@@ -1,0 +1,206 @@
+// Generated from the Database Schema tables of the component page.
+// Regenerate with tables_to_dbml.py; do not edit by hand.
+
+// 1. PLANS
+Table PLANS {
+  ID uuid [primary key, note: 'Subscription Component\'s PLAN.ID (not generated here)']
+  PLAN_CODE varchar(50) [not null, note: 'Stable plan code, e.g. FREE, GO, PLUS, PRO']
+  LIMITS_VERSION integer [not null, note: 'Version of the plan\'s limits snapshot, as published']
+  IS_DEFAULT boolean [not null, default: false, note: 'Plan applied to users with no current paid subscription (Free)']
+  QUOTA_PERIOD varchar(20) [not null, note: 'DAILY, MONTHLY']
+  EXHAUSTION_POLICY varchar(20) [not null, note: 'BLOCK, WARN, SOFT_LIMIT, FALLBACK']
+  WARNING_THRESHOLDS jsonb [not null, note: 'Ascending percentages, e.g. [80, 90, 100]']
+  ENABLED boolean [not null, note: 'Mirrors the plan\'s enabled flag in the Subscription Component']
+  SOURCE_EVENT_TIMESTAMP timestamptz [not null, note: 'timestamp of the event that produced this row (stale-event guard)']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (IS_DEFAULT) [name: 'UK_PLANS_IS_DEFAULT', unique, note: 'WHERE IS_DEFAULT = TRUE']
+  }
+}
+
+// 2. PLAN_LIMITS
+Table PLAN_LIMITS {
+  ID uuid [primary key, note: 'UUIDv7']
+  PLAN_ID uuid [not null, note: 'Plan reference (PLANS.ID)']
+  PROVIDER varchar(100) [note: 'AI provider; NULL = all providers (global limit)']
+  MODEL varchar(100) [note: 'AI model; NULL = all models of the provider']
+  INPUT_TOKEN_LIMIT integer [note: 'Input-token limit per period; NULL = not limited']
+  OUTPUT_TOKEN_LIMIT integer [note: 'Output-token limit per period; NULL = not limited']
+  REQUEST_COUNT_LIMIT integer [note: 'Model-request limit per period; NULL = not limited']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (PLAN_ID, PROVIDER, MODEL) [unique]
+  }
+}
+
+// 3. USER_PLANS
+Table USER_PLANS {
+  ID uuid [primary key, note: 'UUIDv7']
+  USER_ID uuid [not null, unique, note: 'User identifier (Identity-owned, no FK)']
+  PLAN_ID uuid [not null, note: 'Applicable plan (PLANS.ID)']
+  SUBSCRIPTION_ID uuid [note: 'Subscription identifier (Subscription-owned, no FK)']
+  EFFECTIVE_FROM timestamptz [not null, note: 'Start of applicability; also anchors the billing-aligned quota period']
+  EFFECTIVE_UNTIL timestamptz [note: 'End of applicability (subscription expiration date)']
+  SOURCE_EVENT_TIMESTAMP timestamptz [not null, note: 'timestamp of the event that produced this row (stale-event guard)']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (PLAN_ID) [name: 'IDX_USER_PLANS_PLAN_ID']
+  }
+}
+
+// 4. USAGE_COUNTERS
+Table USAGE_COUNTERS {
+  ID uuid [primary key, note: 'UUIDv7']
+  USER_ID uuid [not null, note: 'User identifier (Identity-owned, no FK)']
+  PROVIDER varchar(100) [note: 'Provider; NULL = all providers']
+  MODEL varchar(100) [note: 'Model; NULL = all models of the provider']
+  PERIOD_START timestamptz [not null, note: 'Usage period start']
+  PERIOD_END timestamptz [not null, note: 'Usage period end (exclusive)']
+  INPUT_TOKENS_USED integer [not null, default: 0, note: 'Total input tokens']
+  OUTPUT_TOKENS_USED integer [not null, default: 0, note: 'Total output tokens']
+  REQUESTS_USED integer [not null, default: 0, note: 'Total model requests']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (USER_ID, PROVIDER, MODEL, PERIOD_START) [unique]
+    (PERIOD_END) [name: 'IDX_USAGE_COUNTERS_PERIOD_END']
+  }
+}
+
+// 5. USAGE_RESERVATIONS
+Table USAGE_RESERVATIONS {
+  ID uuid [primary key, note: 'UUIDv7; returned as reservationId']
+  EXECUTION_ID uuid [not null, unique, note: 'Execution identifier (Conversation EXECUTION.ID, no FK)']
+  USER_ID uuid [not null, note: 'User identifier (Identity-owned, no FK)']
+  WORKSPACE_ID uuid [not null, note: 'Workspace attribution (Assistant-owned, no FK)']
+  PROVIDER varchar(100) [not null, note: 'Provider']
+  MODEL varchar(100) [not null, note: 'Model reserved (the fallback model if one was applied)']
+  PERIOD_START timestamptz [not null, note: 'Quota period start']
+  RESERVED_INPUT_TOKENS integer [not null, note: 'Reserved input tokens']
+  RESERVED_OUTPUT_TOKENS integer [not null, note: 'Reserved output tokens']
+  RESERVED_REQUESTS integer [not null, default: 1, note: 'Reserved request count']
+  ACTUAL_INPUT_TOKENS integer [note: 'Actual input tokens (set on reconciliation)']
+  ACTUAL_OUTPUT_TOKENS integer [note: 'Actual output tokens (set on reconciliation)']
+  ACTUAL_REQUESTS integer [note: 'Actual request count (set on reconciliation)']
+  FALLBACK_APPLIED boolean [not null, default: false, note: 'Whether the FALLBACK policy selected a different model']
+  STATUS varchar(20) [not null, note: 'RESERVED, RECONCILED, RELEASED, EXPIRED, FAILED']
+  EXPIRES_AT timestamptz [not null, note: 'Time after which the reservation is treated as stale']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (USER_ID, PERIOD_START) [name: 'IDX_USAGE_RESERVATIONS_OUTSTANDING', note: 'WHERE STATUS = \'RESERVED\'']
+    (STATUS, EXPIRES_AT) [name: 'IDX_USAGE_RESERVATIONS_STATUS_EXPIRES']
+  }
+}
+
+// 6. USAGE_RECORDS
+Table USAGE_RECORDS {
+  ID uuid [primary key, note: 'UUIDv7']
+  EVENT_ID varchar(100) [not null, unique, note: 'ID of the execution-result event that produced it']
+  EXECUTION_ID uuid [not null, unique, note: 'Conversation execution identifier (no FK)']
+  USER_ID uuid [not null, note: 'User identifier (Identity-owned, no FK)']
+  WORKSPACE_ID uuid [not null, note: 'Workspace attribution (Assistant-owned, no FK)']
+  PROVIDER varchar(100) [not null, note: 'AI provider']
+  MODEL varchar(100) [not null, note: 'Model identifier']
+  EXECUTION_STATUS varchar(20) [not null, note: 'COMPLETED, FAILED, CANCELLED']
+  INPUT_TOKENS integer [not null, default: 0, note: 'Actual input tokens']
+  OUTPUT_TOKENS integer [not null, default: 0, note: 'Actual output tokens']
+  REQUEST_COUNT integer [not null, default: 0, note: 'Number of billable model requests']
+  ESTIMATED_COST decimal(20,10) [not null, note: 'Calculated provider cost']
+  CURRENCY varchar(3) [not null, note: 'ISO currency code of the cost']
+  PRICING_VERSION varchar(50) [not null, note: 'MODEL_PRICES.PRICING_VERSION used']
+  OCCURRED_AT timestamptz [not null, note: 'Execution completion timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (USER_ID, OCCURRED_AT) [name: 'IDX_USAGE_RECORDS_USER_ID_OCCURRED_AT']
+    (USER_ID, WORKSPACE_ID, OCCURRED_AT) [name: 'IDX_USAGE_RECORDS_USER_WORKSPACE_OCCURRED']
+    (OCCURRED_AT) [name: 'IDX_USAGE_RECORDS_OCCURRED_AT']
+  }
+}
+
+// 7. MODEL_PRICES
+Table MODEL_PRICES {
+  ID uuid [primary key, note: 'UUIDv7']
+  PROVIDER varchar(100) [not null, note: 'AI provider']
+  MODEL varchar(100) [not null, note: 'Model identifier']
+  INPUT_PRICE_PER_MILLION decimal(20,10) [not null, note: 'Price per million input tokens']
+  OUTPUT_PRICE_PER_MILLION decimal(20,10) [not null, note: 'Price per million output tokens']
+  CURRENCY varchar(3) [not null, note: 'ISO currency code']
+  PRICING_VERSION varchar(50) [not null, note: 'Pricing version label']
+  EFFECTIVE_FROM timestamptz [not null, note: 'Pricing start']
+  EFFECTIVE_UNTIL timestamptz [note: 'Pricing end; NULL = current']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (PROVIDER, MODEL, PRICING_VERSION) [unique]
+  }
+}
+
+// 8. USAGE_NOTIFICATIONS
+Table USAGE_NOTIFICATIONS {
+  ID uuid [primary key, note: 'UUIDv7']
+  USER_ID uuid [not null, note: 'User identifier (Identity-owned, no FK)']
+  PROVIDER varchar(100) [note: 'Limit scope provider; NULL = all providers']
+  MODEL varchar(100) [note: 'Limit scope model; NULL = all models']
+  DIMENSION varchar(20) [not null, note: 'INPUT_TOKENS, OUTPUT_TOKENS, REQUESTS']
+  PERIOD_START timestamptz [not null, note: 'Quota period start']
+  THRESHOLD_PERCENT integer [not null, note: 'Threshold crossed, e.g. 80, 90, 100']
+  OUTBOX_EVENT_ID uuid [not null, note: 'Email request published for it (OUTBOX_EVENTS.ID)']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (USER_ID, PROVIDER, MODEL, DIMENSION, PERIOD_START, THRESHOLD_PERCENT) [unique]
+    (PERIOD_START) [name: 'IDX_USAGE_NOTIFICATIONS_PERIOD_START']
+    (OUTBOX_EVENT_ID) [name: 'IDX_USAGE_NOTIFICATIONS_OUTBOX_EVENT_ID']
+  }
+}
+
+// 9. PROCESSED_EVENTS
+Table PROCESSED_EVENTS {
+  ID uuid [primary key, note: 'UUIDv7']
+  EVENT_ID varchar(100) [not null, unique, note: 'Unique identifier of the consumed event']
+  EVENT_TYPE varchar(100) [not null, note: 'Event type']
+  SOURCE varchar(100) [not null, note: 'Producer component']
+  TOPIC_NAME varchar(200) [not null, note: 'Topic the event was consumed from']
+  PROCESSED_AT timestamptz [not null, note: 'Processing timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (PROCESSED_AT) [name: 'IDX_PROCESSED_EVENTS_PROCESSED_AT']
+  }
+}
+
+// 10. OUTBOX_EVENTS
+Table OUTBOX_EVENTS {
+  ID uuid [primary key, note: 'Unique event identifier']
+  EVENT_TYPE varchar(100) [not null, note: 'Event type']
+  PAYLOAD jsonb [not null, note: 'Event payload']
+  RETRY_COUNT integer [not null, default: 0, note: 'Number of publishing attempts']
+  STATUS varchar(20) [not null, note: 'PENDING, SKIPPED, PUBLISHED, FAILED']
+  PUBLISHED_AT timestamptz [note: 'Successful publishing timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (CREATED_AT) [name: 'IDX_OUTBOX_EVENTS_PENDING', note: 'WHERE STATUS = \'PENDING\'']
+    (STATUS) [name: 'IDX_OUTBOX_EVENTS_STATUS']
+  }
+}
+
+// Relationships
+Ref: PLANS.ID < PLAN_LIMITS.PLAN_ID
+Ref: PLANS.ID < USER_PLANS.PLAN_ID
+Ref: OUTBOX_EVENTS.ID < USAGE_NOTIFICATIONS.OUTBOX_EVENT_ID

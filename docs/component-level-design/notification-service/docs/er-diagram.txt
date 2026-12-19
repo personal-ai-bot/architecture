@@ -1,25 +1,23 @@
+// Generated from the Database Schema tables of the component page.
+// Regenerate with tables_to_dbml.py; do not edit by hand.
 
-
-// 1. User
+// 1. EVENT
 Table EVENT {
-  ID uuid [primary key]
-  EVENT_ID varchar [not null, unique]
-  EVENT_TYPE varchar [not null, note: 'USER_PARTIALLY_REGISTERED, USER_REQUESTED_OTP']
-  CORRELATION_ID varchar [not null]
-
-  CHANNEL varchar [not null]
-
-  SOURCE varchar [not null]
-  KEY varchar
-  VALUE blob [not null, note: 'value is encrypted']
-  EVENT_TIMESTAMP timestamp [not null]
-  EXPIRY_TIMESTAMP timestamp
-  
-  ATTEMPT_COUNT integer [not null, default: 0]
-  STATUS varchar [not null, note: 'COMPLETED, FAILED, PROCESSING, PENDING, EXPIRED']
-  ERROR_MESSAGE text 
-  COMPLETED_AT timestamp
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Internal unique identifier']
+  EVENT_ID varchar(100) [not null, unique, note: 'Unique identifier of the incoming event']
+  EVENT_TYPE varchar(100) [not null, note: 'Event type (e.g., USER_PARTIALLY_REGISTERED, USER_REQUESTED_OTP)']
+  TOPIC_NAME varchar(200) [not null, note: 'Topic Name']
+  CORRELATION_ID varchar(100) [not null, note: 'Correlation identifier for tracing the request']
+  CHANNEL varchar(20) [not null, note: 'Notification channel (e.g., EMAIL)']
+  SOURCE varchar(100) [not null, note: 'Name of the event-producing component']
+  EVENT_KEY varchar(1024) [note: 'Event Key']
+  VALUE bytea [not null, note: 'Event payload (Encrypted)']
+  EVENT_TIMESTAMP timestamptz [not null, note: 'Timestamp when the business event occurred']
+  EXPIRY_TIMESTAMP timestamptz [note: 'Time after which the notification must not be sent']
+  RETRY_ATTEMPT_COUNT integer [not null, default: 0, note: 'Number of delivery attempts']
+  STATUS varchar(30) [not null, note: 'Processing status: PENDING, PROCESSING, COMPLETED, FAILED, EXPIRED, FAILED_DLQ']
+  ERROR_MESSAGE text [note: 'Latest sanitized error details']
+  COMPLETED_AT timestamptz [note: 'Timestamp when notification processing completed']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
 }
-

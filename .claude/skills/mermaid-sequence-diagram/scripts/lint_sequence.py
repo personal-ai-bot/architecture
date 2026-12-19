@@ -26,6 +26,8 @@ def lint(src, where):
         l = raw.strip()
         if not l or l.startswith("%%"):
             continue
+        if ";" in l:
+            errors.append(f"{where}:{n}: `;` ends a Mermaid statement, so the rest of the line breaks the diagram; use `,` or `and`")
         word = l.split()[0]
         d = DECL.match(l)
         if d:
@@ -115,6 +117,8 @@ def selftest():
     assert any("autonumber" in x for x in w) and any("A->>B" in x for x in w), w
     e, w = lint("sequenceDiagram\n autonumber\n actor U\n participant K as Kafka\n participant A\n U->>A: x\n A->>K: publish\n", "async")
     assert not e and not w, (e, w)
+    e, w = lint("sequenceDiagram\n autonumber\n actor U\n participant A\n U->>A: BEGIN; insert\n A-->>U: ok\n", "semi")
+    assert any("`;` ends a Mermaid statement" in x for x in e), e
     print("selftest ok")
 
 

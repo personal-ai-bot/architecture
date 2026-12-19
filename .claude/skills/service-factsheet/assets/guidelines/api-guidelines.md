@@ -66,18 +66,20 @@
 
 - All APIs must use standardized **Http Status** codes for common scenarios to facilitate consistent error handling across components.
 
-| Scenario                                            | Status code                 |
-|-----------------------------------------------------|-----------------------------|
-| **Successful**                                      | 200 (OK)                    |
-| **Resource Created**                                | 201 (CREATED)               |
-| **Request accepted for asynchronous processing**    | 202 (ACCEPTED)              |
-| **Successful operation without response body**      | 204 (NO_CONTENT)            |
-| **Invalid Input**                                   | 400 (BAD_REQUEST)           |
-| **Authentication required / invalid**               | 401 (UNAUTHORIZED)          |
-| **Insufficient permissions**                        | 403 (FORBIDDEN)             |
-| **Resource Not Found**                              | 404 (NOT_FOUND)             |
-| **Request validation failed (optional convention)** | 422 (UNPROCESSABLE_ENTITY)  |
-| **Internal Server Error**                           | 500 (INTERNAL_SERVER_ERROR) |
+| Scenario                                                       | Status code                 |
+|----------------------------------------------------------------|-----------------------------|
+| **Successful**                                                 | 200 (OK)                    |
+| **Resource Created**                                           | 201 (CREATED)               |
+| **Request accepted for asynchronous processing**               | 202 (ACCEPTED)              |
+| **Successful operation without response body**                 | 204 (NO_CONTENT)            |
+| **Invalid Input**                                              | 400 (BAD_REQUEST)           |
+| **Authentication required / invalid**                          | 401 (UNAUTHORIZED)          |
+| **Insufficient permissions**                                   | 403 (FORBIDDEN)             |
+| **Resource Not Found**                                         | 404 (NOT_FOUND)             |
+| **Request validation failed (optional convention)**            | 422 (UNPROCESSABLE_ENTITY)  |
+| **Quota or rate limit exceeded**                               | 429 (TOO_MANY_REQUESTS)     |
+| **Internal Server Error**                                      | 500 (INTERNAL_SERVER_ERROR) |
+| **Dependency unavailable; request cannot be safely processed** | 503 (SERVICE_UNAVAILABLE)   |
  
 - Use camelCase for all query parameters, request body fields, and response body fields. This is a common convention in JSON and helps maintain consistency across APIs.
 

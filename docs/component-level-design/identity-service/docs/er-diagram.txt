@@ -1,112 +1,141 @@
+// Generated from the Database Schema tables of the component page.
+// Regenerate with tables_to_dbml.py; do not edit by hand.
 
-
-// 1. User
+// 1. USERS
 Table USERS {
-  ID uuid [primary key]
-  EMAIL varchar [not null, unique]
-  ACCOUNT_STATUS varchar [not null]
-  EMAIL_VERIFIED_AT timestamp
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique internal user identifier']
+  EMAIL varchar(254) [not null, unique, note: 'User\'s email address']
+  ACCOUNT_STATUS varchar(30) [not null, note: 'ACTIVE, PENDING_VERIFICATION, DEACTIVATED, DELETION_PENDING, DELETED']
+  EMAIL_VERIFIED_AT timestamptz [note: 'Email verification timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (ACCOUNT_STATUS) [name: 'IDX_USERS_ACCOUNT_STATUS']
+  }
 }
 
-// 2. User Authentication Identity
+// 2. USER_AUTH_IDENTITY
 Table USER_AUTH_IDENTITY {
-  ID uuid [primary key]
-  USER_ID uuid [not null]
-  PROVIDER varchar [not null]
-  PROVIDER_SUBJECT_ID varchar [not null]
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique authentication identity identifier']
+  USER_ID uuid [not null, note: 'Reference to USERS.ID']
+  PROVIDER varchar(50) [not null, note: 'LOCAL, GOOGLE, MICROSOFT, etc.']
+  PROVIDER_SUBJECT_ID varchar(255) [not null, note: 'Provider-specific user identifier']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
 
   indexes {
     (PROVIDER, PROVIDER_SUBJECT_ID) [unique]
+    (USER_ID) [name: 'IDX_USER_AUTH_IDENTITY_USER_ID']
   }
 }
 
 // 3. OTP
 Table OTP {
-  ID uuid [primary key]
-  USER_ID uuid [not null]
-  PURPOSE varchar [not null, note: 'EMAIL_VERIFICATION, PASSWORD_RESET']
-  OTP_HASH varchar [not null]
-  OTP_EXPIRY timestamp [not null]
-  ATTEMPT_COUNT integer [not null, default: 0]
-  STATUS varchar [not null, note: 'PENDING, VERIFIED, EXPIRED, INVALIDATED']
-  VERIFIED_AT timestamp
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique OTP challenge identifier']
+  USER_ID uuid [not null, note: 'Reference to USERS.ID']
+  PURPOSE varchar(50) [not null, note: 'EMAIL_VERIFICATION, LOGIN']
+  OTP_HASH varchar(255) [not null, note: 'Securely hashed OTP']
+  OTP_EXPIRY timestamptz [not null, note: 'OTP expiration timestamp']
+  ATTEMPT_COUNT integer [not null, default: 0, note: 'Failed verification attempts']
+  STATUS varchar(20) [not null, note: 'PENDING, VERIFIED, EXPIRED, INVALIDATED']
+  VERIFIED_AT timestamptz [note: 'OTP verification timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (USER_ID, PURPOSE) [name: 'IDX_OTP_USER_PURPOSE']
+    (STATUS, OTP_EXPIRY) [name: 'IDX_OTP_STATUS_EXPIRY']
+  }
 }
 
-// 4. User Profile
+// 4. USER_PROFILE
 Table USER_PROFILE {
-  USER_ID uuid [primary key]
-  FIRST_NAME varchar
-  LAST_NAME varchar
-  DISPLAY_NAME varchar
-  PROFILE_PICTURE varchar
-  PREFERRED_LANGUAGE varchar
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  USER_ID uuid [primary key, note: 'Reference to USERS.ID']
+  FIRST_NAME varchar(100) [note: 'User\'s first name']
+  LAST_NAME varchar(100) [note: 'User\'s last name']
+  DISPLAY_NAME varchar(150) [note: 'User\'s display name']
+  PROFILE_PICTURE varchar(2048) [note: 'Profile picture URL']
+  PREFERRED_LANGUAGE varchar(20) [note: 'Preferred language (e.g. en, en-US)']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
 }
 
-// 5. Device
+// 5. DEVICE
 Table DEVICE {
-  ID uuid [primary key]
-  USER_ID uuid [not null]
-  NAME varchar
-  TYPE varchar
-  PLATFORM varchar
-  BROWSER varchar
-  IP varchar
-  LAST_SEEN timestamp
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique device identifier']
+  USER_ID uuid [not null, note: 'Reference to USERS.ID']
+  NAME varchar(150) [note: 'Device name']
+  TYPE varchar(30) [note: 'MOBILE, DESKTOP, TABLET']
+  PLATFORM varchar(50) [note: 'Android, iOS, Windows, macOS']
+  BROWSER varchar(100) [note: 'Browser information']
+  IP inet [note: 'IPv4 or IPv6 address']
+  LAST_SEEN timestamptz [note: 'Last activity timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (USER_ID) [name: 'IDX_DEVICE_USER_ID']
+  }
 }
 
-// 6. Outbox Events
+// 6. OUTBOX_EVENTS
 Table OUTBOX_EVENTS {
-  ID uuid [primary key]
-  EVENT_TYPE varchar [not null]
-  PAYLOAD text [not null, note: 'Notification event payload']
-  RETRY_COUNT integer [not null, default: 0]
-  STATUS varchar [not null, note: 'PENDING, PUBLISHED, FAILED']
-  PUBLISHED_AT timestamp
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique event identifier']
+  EVENT_TYPE varchar(100) [not null, note: 'Event type']
+  PAYLOAD jsonb [not null, note: 'Notification event payload']
+  RETRY_COUNT integer [not null, default: 0, note: 'Number of publishing attempts']
+  STATUS varchar(20) [not null, note: 'PENDING, SKIPPED, PUBLISHED, FAILED']
+  PUBLISHED_AT timestamptz [note: 'Successful publishing timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (CREATED_AT) [name: 'IDX_OUTBOX_EVENTS_PENDING', note: 'WHERE STATUS = \'PENDING\'']
+    (EVENT_TYPE) [name: 'IDX_OUTBOX_EVENTS_EVENT_TYPE']
+    (STATUS) [name: 'IDX_OUTBOX_EVENTS_STATUS']
+  }
 }
 
+// 7. ACCOUNT_DELETION_REQUESTS
 Table ACCOUNT_DELETION_REQUESTS {
-  ID uuid [primary key]
-  USER_ID uuid [not null]
-  STATUS varchar [not null, note: 'PENDING, IN_PROGRESS, COMPLETED, FAILED']
-  REQUESTED_AT timestamp [not null]
-  COMPLETED_AT timestamp
+  ID uuid [primary key, note: 'Unique account deletion request identifier']
+  USER_ID uuid [not null, unique, note: 'Reference to the user whose account is being deleted']
+  STATUS varchar(30) [not null, note: 'PENDING, IN_PROGRESS, COMPLETED, FAILED']
+  REQUESTED_AT timestamptz [not null, note: 'Timestamp when account deletion was requested']
+  COMPLETED_AT timestamptz [note: 'Timestamp when account deletion was completed']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
 
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  indexes {
+    (STATUS) [name: 'IDX_ACCOUNT_DELETION_REQUESTS_STATUS']
+  }
 }
 
+// 8. ACCOUNT_DELETION_TASKS
 Table ACCOUNT_DELETION_TASKS {
-  ID uuid [primary key]
-  DELETION_REQUEST_ID uuid [not null]
-  SERVICE_NAME varchar [not null, note: 'CONVERSATION_SERVICE, ASSET_SERVICE, MEMORY_SERVICE, ASSISTANT_SERVICE, KNOWLEDGE_SERVICE']
-  STATUS varchar [not null, note: 'PENDING, IN_PROGRESS, COMPLETED, FAILED']
-  RETRY_COUNT integer [not null, default: 0]
+  ID uuid [primary key, note: 'Unique deletion task identifier']
+  DELETION_REQUEST_ID uuid [not null, note: 'Reference to the account deletion request']
+  SERVICE_NAME varchar(100) [not null, note: 'Name of the application component responsible for data cleanup']
+  STATUS varchar(30) [not null, note: 'PENDING, IN_PROGRESS, COMPLETED, FAILED']
+  RETRY_COUNT integer [not null, default: 0, note: 'Number of cleanup retry attempts']
+  LAST_ATTEMPT_AT timestamptz [note: 'Timestamp of the last cleanup attempt']
+  COMPLETED_AT timestamptz [note: 'Timestamp when the component completed data cleanup']
+  ERROR_MESSAGE text [note: 'Details of the last cleanup failure']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
 
-  LAST_ATTEMPT_AT timestamp [not null]
-  COMPLETED_AT timestamp
-  ERROR_MESSAGE text
-
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  indexes {
+    (DELETION_REQUEST_ID, SERVICE_NAME) [unique]
+    (DELETION_REQUEST_ID, STATUS) [name: 'IDX_ACCOUNT_DELETION_TASKS_REQUEST_STATUS']
+    (STATUS) [name: 'IDX_ACCOUNT_DELETION_TASKS_STATUS']
+  }
 }
-
 
 // Relationships
 Ref: USERS.ID < USER_AUTH_IDENTITY.USER_ID
 Ref: USERS.ID < OTP.USER_ID
-Ref: USERS.ID - USER_PROFILE.USER_ID
+Ref: USERS.ID < USER_PROFILE.USER_ID
 Ref: USERS.ID < DEVICE.USER_ID
 Ref: USERS.ID - ACCOUNT_DELETION_REQUESTS.USER_ID
-Ref: ACCOUNT_DELETION_REQUESTS.ID - ACCOUNT_DELETION_TASKS.DELETION_REQUEST_ID
+Ref: account_deletion_requests.ID < ACCOUNT_DELETION_TASKS.DELETION_REQUEST_ID

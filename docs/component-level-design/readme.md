@@ -7,3 +7,4 @@
 - [Notification Component](notification-service/readme.md)
 - [Orchestration Component](orchestration-service/readme.md)
 - [Subscription Component](subscription-management-service/readme.md)
+- [Usage Component](usage-service/readme.md)

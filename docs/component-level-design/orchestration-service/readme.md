@@ -25,31 +25,33 @@
 | 09 | Handle AI provider/model failures and configured fallback behavior                                                                                                                                                    |
 | 10 | Provide execution status and meaningful errors                                                                                                                                                                        |
 | 11 | Coordinate persistence with Conversation Component                                                                                                                                                                    |
-| 12 | Publish completion events through Conversation Component's Transactional Outbox                                                                                                                                       |
+| 12 | Publish the result of every user query execution (completed, failed or cancelled, with token usage) to `paia.user-query-execution-result.<env>.topic`                                                                 |
 | 13 | Accept the selected `workspaceId` with every prompt, validate it with Assistant Component before any other call, and pass it to Conversation Component                                                                |
+| 14 | Reserve quota through Usage Component before every model execution, and reject the request without calling the provider when quota is exhausted or cannot be determined                                               |
 
 ### Non-Functional Requirements
 
 Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md). List only component-specific NFRs here.
 
-| ID | Category    | Description                                                                                                                                                |
-|----|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01 | Security    | Derive user identity from the validated access token; never trust a client-supplied user ID                                                                |
-| 02 | Security    | Authorize access to the conversation and message before execution or cancellation                                                                          |
-| 03 | Security    | Validate model and feature access server-side through Subscription Component or trusted entitlement data                                                   |
-| 04 | Security    | Do not expose provider credentials to the client                                                                                                           |
-| 05 | Security    | Protect prompts, model outputs and tool results from unauthorized access                                                                                   |
-| 06 | Security    | Apply request size limits, rate limits and timeouts                                                                                                        |
-| 07 | Security    | Redact secrets and sensitive data from logs and tool execution diagnostics                                                                                 |
-| 08 | Security    | Use service-to-service identity for internal gRPC calls                                                                                                    |
-| 09 | Reliability | Apply timeouts to provider and internal component calls                                                                                                    |
-| 10 | Reliability | Support cancellation propagation where provider capabilities allow it                                                                                      |
-| 11 | Reliability | Handle provider throttling, unavailability and malformed responses                                                                                         |
-| 12 | Reliability | Apply fallback only where policy allows it; do not silently switch models if the user explicitly selected a model and the change affects expected behavior |
-| 13 | Reliability | Use bounded concurrency and backpressure for streaming                                                                                                     |
-| 14 | Reliability | Treat client disconnects explicitly                                                                                                                        |
-| 15 | Reliability | Ensure retries do not create duplicate messages or executions; use UUIDv7 identifiers and idempotent persistence operations                                |
-| 16 | Reliability | Persist final status as `COMPLETED`, `FAILED` or `CANCELLED`                                                                                               |
+| ID | Category     | Description                                                                                                                                                |
+|----|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01 | Security     | Derive user identity from the validated access token; never trust a client-supplied user ID                                                                |
+| 02 | Security     | Authorize access to the conversation and message before execution or cancellation                                                                          |
+| 03 | Security     | Validate model and feature access server-side through Subscription Component or trusted entitlement data                                                   |
+| 04 | Security     | Do not expose provider credentials to the client                                                                                                           |
+| 05 | Cost control | Never invoke a model without a successful quota reservation; pass actual provider token usage to Conversation Component for reconciliation                 |
+| 05 | Security     | Protect prompts, model outputs and tool results from unauthorized access                                                                                   |
+| 06 | Security     | Apply request size limits, rate limits and timeouts                                                                                                        |
+| 07 | Security     | Redact secrets and sensitive data from logs and tool execution diagnostics                                                                                 |
+| 08 | Security     | Use service-to-service identity for internal gRPC calls                                                                                                    |
+| 09 | Reliability  | Apply timeouts to provider and internal component calls                                                                                                    |
+| 10 | Reliability  | Support cancellation propagation where provider capabilities allow it                                                                                      |
+| 11 | Reliability  | Handle provider throttling, unavailability and malformed responses                                                                                         |
+| 12 | Reliability  | Apply fallback only where policy allows it; do not silently switch models if the user explicitly selected a model and the change affects expected behavior |
+| 13 | Reliability  | Use bounded concurrency and backpressure for streaming                                                                                                     |
+| 14 | Reliability  | Treat client disconnects explicitly                                                                                                                        |
+| 15 | Reliability  | Ensure retries do not create duplicate messages or executions; use UUIDv7 identifiers and idempotent persistence operations                                |
+| 16 | Reliability  | Persist final status as `COMPLETED`, `FAILED` or `CANCELLED`                                                                                               |
 
 ---
 
@@ -58,6 +60,7 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 | Responsibility                                                     | Orchestration Component                        | AI Model Provider                |
 |--------------------------------------------------------------------|------------------------------------------------|----------------------------------|
 | Validate the selected model against subscription entitlements      | Yes                                            | No                               |
+| Reserve quota before model execution                               | Yes (calls Usage Component)                    | No                               |
 | Invoke models                                                      | Yes (through the AI Model Gateway abstraction) | Partially (executes the model)   |
 | Handle provider-specific behavior                                  | Yes (AI Model Gateway)                         | No                               |
 | Stream response chunks to the client                               | Yes                                            | No                               |
@@ -83,46 +86,47 @@ The Orchestration Component does not own the following; they belong to other com
 
 ### Technology Decisions
 
-| Sl No | Decision Area              | Decision Taken                                                                       |
-|-------|----------------------------|--------------------------------------------------------------------------------------|
-| 01    | Backend framework          | Java, Spring Boot                                                                    |
-| 02    | Database                   | NA (no owned database; data is persisted by Conversation Component)                  |
-| 03    | Cache                      | Redis (model list cache, entitlement cache, cross-instance cancellation signals)     |
-| 04    | Secret Management          | AWS Secrets Manager                                                                  |
-| 05    | Configuration Management   | AWS Parameter Store                                                                  |
-| 06    | Messaging Provider         | Kafka (asynchronous downstream events, published by Conversation Component's outbox) |
-| 07    | Model provider integration | AI Model Gateway abstraction                                                         |
+| Decision Area              | Decision Taken                                                                   |
+|----------------------------|----------------------------------------------------------------------------------|
+| Backend framework          | Java, Spring Boot                                                                |
+| Database                   | NA (no owned database; data is persisted by Conversation Component)              |
+| Cache                      | Redis (model list cache, entitlement cache, cross-instance cancellation signals) |
+| Secret Management          | AWS Secrets Manager                                                              |
+| Configuration Management   | AWS Parameter Store                                                              |
+| Messaging Provider         | Kafka (owns and publishes `paia.user-query-execution-result.<env>.topic`)        |
+| Model provider integration | AI Model Gateway abstraction                                                     |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area                        | Decision Taken                                                                                                                                                                                                                                      |
-|-------|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Component architecture               | Microservices                                                                                                                                                                                                                                       |
-| 02    | API communication                    | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                            |
-| 03    | Client-facing streaming              | HTTP + Server-Sent Events (SSE)                                                                                                                                                                                                                     |
-| 04    | Internal synchronous component calls | gRPC                                                                                                                                                                                                                                                |
-| 05    | Asynchronous communication           | Event-Driven Architecture, indirectly: the component owns no topics. Completion events are published by Conversation Component's Transactional Outbox in the same transaction that stores the execution, so no event is lost if Orchestration fails |
+| Decision Area                        | Decision Taken                                                                                                                                                                                                                                                                           |
+|--------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Component architecture               | Microservices                                                                                                                                                                                                                                                                            |
+| API communication                    | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                                                                 |
+| Client-facing streaming              | HTTP + Server-Sent Events (SSE)                                                                                                                                                                                                                                                          |
+| Internal synchronous component calls | gRPC                                                                                                                                                                                                                                                                                     |
+| Asynchronous communication           | Event-Driven Architecture over Kafka. Owns and publishes `paia.user-query-execution-result.<env>.topic` after Conversation Component has persisted the result. No Transactional Outbox (the component owns no database): publication uses an idempotent producer with in-process retries |
+| Event delivery                       | At-least-once while the publishing instance is alive (`acks=all`, idempotent producer, retries). An instance crash between the Conversation save and the publish loses the event; Usage Component's stale-reservation recovery bounds the impact                                         |
 
 ### Orchestration Component Decisions
 
-| Sl No | Decision Area                                  | Decision Taken                                                                                                                                                                                                                                                                                                                                                                                  |
-|-------|------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Prompt submission and streaming                | A single HTTP POST request with an SSE response (MVP). The request body carries the prompt and the response streams generated content. This avoids placing a potentially large or sensitive prompt in a GET URL and avoids a separate POST-to-GET in-memory execution hand-off                                                                                                                  |
-| 02    | Identifier generation                          | The UI generates `conversationId` and `messageId`. All generated IDs use UUIDv7                                                                                                                                                                                                                                                                                                                 |
-| 03    | Completion event publication                   | No separate outbox in the Orchestration Component. Conversation Component owns the durable execution record and the event publication transaction (Transactional Outbox)                                                                                                                                                                                                                        |
-| 04    | Execution state                                | Transient execution state lives in memory while a request runs; it must never be the only durable record of a completed or failed execution                                                                                                                                                                                                                                                     |
-| 05    | Entitlement enforcement                        | The selected model and entitlement are always validated server-side during execution; client-side checks are for user experience, not security enforcement                                                                                                                                                                                                                                      |
-| 06    | Cancellation                                   | Best-effort. Cancellation is propagated to the execution and the upstream provider operation where supported, not just to network output                                                                                                                                                                                                                                                        |
-| 07    | Regeneration                                   | Regeneration creates a new assistant response/message ID and must not overwrite the previous assistant response                                                                                                                                                                                                                                                                                 |
-| 08    | Workspace context                              | The workspace comes from the conversation. Only the first message of a new conversation carries `workspaceId`; for an existing conversation a different value is rejected. Assistant Component validates the workspace (owned by the user, enabled) and returns its configuration and artifacts **before** the user message is persisted, so no conversation is created in an invalid workspace |
-| 09    | Execution configuration                        | Model: the request's `model` if given, else the workspace `defaultModel`, else the platform default; the result is always entitlement-checked. Temperature: workspace value, else platform default. Instructions are layered as platform system and security instructions, then the workspace system prompt, then conversation context; the workspace prompt never replaces the platform layers |
-| 10    | Separate GET streaming endpoint                | Not required. Submission (POST) and streaming (SSE) share one HTTP request lifecycle                                                                                                                                                                                                                                                                                                            |
-| 11    | Execution context                              | Request-scoped, held in memory by the instance handling the POST. The load balancer keeps the connection on that instance for its whole lifetime                                                                                                                                                                                                                                                |
-| 12    | Distributed execution state                    | Not required for streaming. The only cross-instance need is cancellation, handled by a Redis cancellation signal (key with TTL + pub/sub)                                                                                                                                                                                                                                                       |
-| 13    | Cancellation                                   | Separate POST endpoint, reachable on any instance; it signals the executing instance through Redis. Closing the SSE connection also cancels                                                                                                                                                                                                                                                     |
-| 14    | Conversation persistence and execution history | Owned by Conversation Component; Orchestration keeps nothing durable                                                                                                                                                                                                                                                                                                                            |
-| 15    | Instance failure                               | The stream disconnects. The client reloads the persisted history and retries or regenerates; `ORCH-BG-01` marks executions left in `PROCESSING` as failed                                                                                                                                                                                                                                       |
-| 16    | SSE event names                                | `message.started`, `message.delta`, then exactly one of `message.completed`, `message.failed` or `message.cancelled`                                                                                                                                                                                                                                                                            |
+| Decision Area                                  | Decision Taken                                                                                                                                                                                                                                                                                                                                                                                  |
+|------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Prompt submission and streaming                | A single HTTP POST request with an SSE response (MVP). The request body carries the prompt and the response streams generated content. This avoids placing a potentially large or sensitive prompt in a GET URL and avoids a separate POST-to-GET in-memory execution hand-off                                                                                                                  |
+| Identifier generation                          | The UI generates `conversationId` and `messageId`. All generated IDs use UUIDv7                                                                                                                                                                                                                                                                                                                 |
+| Completion event publication                   | The Orchestration Component publishes the execution result itself, directly to Kafka, once Conversation Component acknowledges the final save. It is the topic owner: it defines the event types and payload                                                                                                                                                                                    |
+| Execution state                                | Transient execution state lives in memory while a request runs; it must never be the only durable record of a completed or failed execution                                                                                                                                                                                                                                                     |
+| Entitlement enforcement                        | The selected model and entitlement are always validated server-side during execution; client-side checks are for user experience, not security enforcement                                                                                                                                                                                                                                      |
+| Cancellation                                   | Best-effort. Cancellation is propagated to the execution and the upstream provider operation where supported, not just to network output                                                                                                                                                                                                                                                        |
+| Regeneration                                   | Regeneration creates a new assistant response/message ID and must not overwrite the previous assistant response                                                                                                                                                                                                                                                                                 |
+| Workspace context                              | The workspace comes from the conversation. Only the first message of a new conversation carries `workspaceId`; for an existing conversation a different value is rejected. Assistant Component validates the workspace (owned by the user, enabled) and returns its configuration and artifacts **before** the user message is persisted, so no conversation is created in an invalid workspace |
+| Execution configuration                        | Model: the request's `model` if given, else the workspace `defaultModel`, else the platform default; the result is always entitlement-checked. Temperature: workspace value, else platform default. Instructions are layered as platform system and security instructions, then the workspace system prompt, then conversation context; the workspace prompt never replaces the platform layers |
+| Separate GET streaming endpoint                | Not required. Submission (POST) and streaming (SSE) share one HTTP request lifecycle                                                                                                                                                                                                                                                                                                            |
+| Execution context                              | Request-scoped, held in memory by the instance handling the POST. The load balancer keeps the connection on that instance for its whole lifetime                                                                                                                                                                                                                                                |
+| Distributed execution state                    | Not required for streaming. The only cross-instance need is cancellation, handled by a Redis cancellation signal (key with TTL + pub/sub)                                                                                                                                                                                                                                                       |
+| Cancellation                                   | Separate POST endpoint, reachable on any instance; it signals the executing instance through Redis. Closing the SSE connection also cancels                                                                                                                                                                                                                                                     |
+| Conversation persistence and execution history | Owned by Conversation Component; Orchestration keeps nothing durable                                                                                                                                                                                                                                                                                                                            |
+| Instance failure                               | The stream disconnects. The client reloads the persisted history and retries or regenerates; the [Stale execution reconciliation](#stale-execution-reconciliation) job marks executions left in `PROCESSING` as failed                                                                                                                                                                                                                                       |
+| SSE event names                                | `message.started`, `message.delta`, then exactly one of `message.completed`, `message.failed` or `message.cancelled`                                                                                                                                                                                                                                                                            |
 
 ---
 
@@ -294,15 +298,17 @@ Returns the models available to the authenticated user, based on their subscript
     - Responsibilities, in order:
         1. Validate the access token and derive the authenticated user ID.
         2. Read the conversation from Conversation Component. If it exists, validate ownership and take its `workspaceId`. If it doesn't, use the request's `workspaceId` (required in that case).
-        3. Retrieve the workspace configuration and enabled MCPs, Agents and Skills from Assistant Component; this also validates that the workspace is the user's and is enabled.
-        4. Ensure the conversation exists and persist the user message through Conversation Component.
-        5. Validate model access and applicable subscription restrictions through Subscription Component.
-        6. Execute the model request.
-        7. Stream response events to the client using SSE.
-        8. Persist the assistant response, execution status and tool execution history through Conversation Component.
-        9. Close the SSE connection when the execution completes, fails or is cancelled.
+        3. Retrieve the workspace configuration and enabled MCPs, Agents and Skills from Assistant Component; this also validates that the workspace is the user's and is enabled. Memory is used only when the configuration has `enableMemory: true` (a `null` configuration means memory off).
+        4. Resolve the model and temperature, and validate model access and applicable subscription restrictions through Subscription Component.
+        5. Generate the execution ID (UUIDv7) and reserve quota through Usage Component. On `429 QUOTA_EXHAUSTED` or `503 QUOTA_UNAVAILABLE`, return that error without persisting anything or calling the provider. If the reservation applied a fallback model, tell the client.
+        6. Ensure the conversation exists and persist the user message and initial execution (with the execution ID) through Conversation Component.
+        7. Execute the model request.
+        8. Stream response events to the client using SSE.
+        9. Persist the assistant response, execution status, actual provider token usage and tool execution history through Conversation Component.
+        10. Close the SSE connection when the execution completes, fails or is cancelled.
+        11. Publish the execution result to the [User Query Execution Result Topic](#user-query-execution-result-topic) once Conversation Component has acknowledged the final save.
     - The UI generates `conversationId` and `messageId` using UUIDv7. The assistant message ID may be generated by the UI or the Orchestration Component; the implementation must use one consistent contract.
-    - If the instance crashes, the stream disconnects without a terminal event. The client then reloads the persisted conversation history and decides whether to retry or regenerate. The user message is already persisted (step 4); `ORCH-BG-01` marks the orphaned execution as failed.
+    - If the instance crashes, the stream disconnects without a terminal event. The client then reloads the persisted conversation history and decides whether to retry or regenerate. The user message is already persisted (step 6); the [Stale execution reconciliation](#stale-execution-reconciliation) job marks the orphaned execution as failed, and the resulting failed-execution event releases or reconciles the quota reservation in Usage Component.
 
 #### Cancel Ongoing Response API
 
@@ -340,7 +346,7 @@ Returns the models available to the authenticated user, based on their subscript
 !!! note
     - Request headers: `Authorization: Bearer <accessToken>` (required), `X-Correlation-Id` (recommended). No request body.
     - **This request can land on a different instance** from the one streaming the response. The receiving instance therefore doesn't look for the execution in its own memory. It validates conversation and message ownership, then writes a cancellation signal to the Distributed Cache (Redis): the key `cancel:{assistantMessageId}` with a short TTL, plus a pub/sub message on the cancellation channel. It returns 202 ACCEPTED straight away.
-    - The instance running the execution subscribes to the channel (and checks the key between model chunks and tool calls, in case a message is missed). On a match it signals cancellation to the model provider and any active tool execution where supported, records `CANCELLED` through Conversation Component, sends `message.cancelled` and closes the stream.
+    - The instance running the execution subscribes to the channel (and checks the key between model chunks and tool calls, in case a message is missed). On a match it signals cancellation to the model provider and any active tool execution where supported, records `CANCELLED` through Conversation Component, sends `message.cancelled`, closes the stream and publishes `USER_QUERY_EXECUTION_CANCELLED`.
     - Responsibilities: validate conversation ownership; locate the active execution (through the cancellation signal); signal cancellation to the provider and active tools; update the execution status through Conversation Component; stop streaming response events.
     - Cancellation is best-effort: the execution may already have completed when the request arrives, in which case the signal expires unused and the completed response stands. Calling it twice is safe.
     - The client can also cancel by closing the SSE connection. That always reaches the right instance, which must then cancel the execution, not just stop sending output.
@@ -357,37 +363,124 @@ Returns the models available to the authenticated user, based on their subscript
 
 ### Topic Specifications
 
-NA. The Orchestration Component neither owns nor consumes topics.
+!!! note "Topic prefix"
+    `paia` is the project prefix (`<project>` in the [Event Guidelines](../../guidelines/event-guidelines.md#2-event-naming-conventions)):
+    **P**ersonal **AI** **A**ssistant. Always use the literal `<env>` placeholder for the environment.
+
+#### User Query Execution Result Topic
+
+| Attribute            | Value                                                                                 |
+|----------------------|---------------------------------------------------------------------------------------|
+| **Topic Name**       | `paia.user-query-execution-result.<env>.topic`                                        |
+| **Owner**            | Orchestration Component                                                               |
+| **Consumer Name**    | `paia.usage.user-query-execution-result.<env>.consumer` (Usage); Memory to be defined |
+| **DLQ Name**         | `paia.usage.user-query-execution-result.<env>.dlq` (Usage); Memory to be defined      |
+| **Idempotency**      | Yes                                                                                   |
+| **Audit**            | No                                                                                    |
+| **Read/Write Heavy** | Write Heavy                                                                           |
+| **Batch Supported**  | No                                                                                    |
+| **Key**              | User Id (So that a user's execution results are applied in order)                     |
+
+**Event Ownership**
+
+| Attribute                | Value                                                                                                                                                  |
+|--------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Event Name**           | USER_QUERY_EXECUTION_COMPLETED, USER_QUERY_EXECUTION_FAILED, USER_QUERY_EXECUTION_CANCELLED                                                            |
+| **Producer**             | Orchestration Component                                                                                                                                |
+| **Consumers**            | Usage Component, Memory Component                                                                                                                      |
+| **Trigger**              | Conversation Component has acknowledged the final save of the execution (completed, failed or cancelled), or the [Stale execution reconciliation](#stale-execution-reconciliation) job has failed a stale execution |
+| **Payload Schema**       | See the Kafka Success / Kafka Failure tabs below                                                                                                       |
+| **Delivery Requirement** | At-least-once while the publishing instance is alive (idempotent producer, `acks=all`, retries); idempotent consumers                                  |
+| **Ordering Requirement** | Yes, per key                                                                                                                                           |
+| **Retry Policy**         | Producer: 3 retries with exponential backoff. Consumers: 3 retries, exponential backoff, then DLQ                                                      |
+| **Retention**            | 7 days                                                                                                                                                 |
+| **Sensitivity**          | Internal                                                                                                                                               |
+
+**Partition Configuration**
+
+| Attribute                    | Value                                                          |
+|------------------------------|----------------------------------------------------------------|
+| **Number of Partitions**     | 12 (estimate: consumer parallelism for 1,000 concurrent chats) |
+| **Replication Factor**       | 3                                                              |
+| **Minimum In-Sync Replicas** | 2                                                              |
+| **Producer Acknowledgment**  | acks=all                                                       |
+| **Partition Key**            | User Id                                                        |
+| **Retention Period**         | 7 days                                                         |
+| **Cleanup Policy**           | delete                                                         |
+| **Maximum Message Size**     | 1 MB                                                           |
+
+=== "Kafka Success"
+
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
+      },
+      "key": "<user id>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "USER_QUERY_EXECUTION_COMPLETED",
+        "source": "orchestration-service",
+        "timestamp": "2026-12-19T08:00:05Z",
+        "expiryTimestamp": null,
+        "data": {
+          "executionId": "<execution id>",
+          "conversationId": "<conversation id>",
+          "userMessageId": "<user message id>",
+          "assistantMessageId": "<assistant message id>",
+          "userId": "<user id>",
+          "workspaceId": "<workspace id>",
+          "provider": "provider-a",
+          "model": "model-x",
+          "status": "COMPLETED",
+          "inputTokens": 11850,
+          "outputTokens": 1420,
+          "requestCount": 1,
+          "memoryEnabled": false,
+          "startedAt": "2026-12-19T08:00:00Z",
+          "completedAt": "2026-12-19T08:00:05Z"
+        }
+      }
+    }
+    ```
+
+=== "Kafka Failure"
+
+    NA. Consumers do not publish a response event. An event that still fails after the consumer retries goes to that consumer's DLQ.
 
 !!! note
-    Completion events are published to Kafka by Conversation Component's Transactional Outbox, for downstream consumers such as Usage Component and Memory Component. The Orchestration Component does not maintain a separate outbox for conversation completion events.
+    - One event per execution. `USER_QUERY_EXECUTION_FAILED` and `USER_QUERY_EXECUTION_CANCELLED` carry the same `data`, with `status` `FAILED` or `CANCELLED` and whatever billable tokens the provider reported (0 if none). The Usage Component uses them to reconcile or release the quota reservation.
+    - The event is published only after Conversation Component acknowledges the final save, so consumers never see a result that isn't persisted. `executionId` is the ID this component generated and reserved quota with.
+    - `memoryEnabled` is the workspace's `enableMemory` setting at execution time; the Memory Component stores nothing for an execution where it is `false`.
+    - The payload carries no prompt, completion or tool content. `requestCount` is 1 per execution until billable requests are defined (see the [Usage Component](../usage-service/readme.md#open-questions)).
+    - Without an outbox, an instance crash after the save and before the publish loses the event. The [Stale execution reconciliation](#stale-execution-reconciliation) job publishes `USER_QUERY_EXECUTION_FAILED` for executions it fails, and the Usage Component's stale-reservation recovery (the [Stale reservation recovery](../usage-service/readme.md#stale-reservation-recovery) job) counts an unreconciled reservation as used after its grace period, so quota is never silently returned.
 
 ### Scheduled Jobs
 
 No scheduled job is required for the core synchronous execution path. The following jobs may be introduced for operational hygiene.
 
-#### ORCH-BG-01 Stale execution reconciliation
+#### Stale execution reconciliation
 
-| Attribute                     | Value                                                                                                             |
-|-------------------------------|-------------------------------------------------------------------------------------------------------------------|
-| **Job Name**                  | Stale execution reconciliation                                                                                    |
-| **Purpose**                   | Find executions left in `PROCESSING` due to crashes or interrupted requests and reconcile/mark them appropriately |
-| **Description**               | Executions with status `PROCESSING` that are stale; exact staleness threshold and batch to be defined             |
-| **Interval / Schedule**       | Every 5 minutes                                                                                                   |
-| **Timezone**                  | UTC                                                                                                               |
-| **Leader election required**  | Yes                                                                                                               |
-| **Execution Mode**            | Single instance                                                                                                   |
-| **Distributed Lock Required** | Yes                                                                                                               |
-| **Execution Timeout**         | 60 seconds                                                                                                        |
-| **Retry Policy**              | Next scheduled run                                                                                                |
-| **Failure Handling**          | Log and Skip                                                                                                      |
-| **Idempotency**               | Yes                                                                                                               |
-| **Batch Size**                |                                                                                                                   |
-| **Concurrency**               | Sequential                                                                                                        |
-| **Monitoring and Alerting**   | Success/failure metrics, reconciled record count and execution duration                                           |
-| **Audit**                     | No                                                                                                                |
+| Attribute                     | Value                                                                                                                                                                                                       |
+|-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Job Name**                  | Stale execution reconciliation                                                                                                                                                                              |
+| **Purpose**                   | Find executions left in `PROCESSING` due to crashes or interrupted requests and reconcile/mark them appropriately                                                                                           |
+| **Description**               | Executions with status `PROCESSING` that are stale; mark them `FAILED` through Conversation Component and publish `USER_QUERY_EXECUTION_FAILED` for each. Exact staleness threshold and batch to be defined |
+| **Interval / Schedule**       | Every 5 minutes                                                                                                                                                                                             |
+| **Timezone**                  | UTC                                                                                                                                                                                                         |
+| **Leader election required**  | Yes                                                                                                                                                                                                         |
+| **Execution Mode**            | Single instance                                                                                                                                                                                             |
+| **Distributed Lock Required** | Yes                                                                                                                                                                                                         |
+| **Execution Timeout**         | 60 seconds                                                                                                                                                                                                  |
+| **Retry Policy**              | Next scheduled run                                                                                                                                                                                          |
+| **Failure Handling**          | Log and Skip                                                                                                                                                                                                |
+| **Idempotency**               | Yes                                                                                                                                                                                                         |
+| **Batch Size**                |                                                                                                                                                                                                             |
+| **Concurrency**               | Sequential                                                                                                                                                                                                  |
+| **Monitoring and Alerting**   | Success/failure metrics, reconciled record count and execution duration                                                                                                                                     |
+| **Audit**                     | No                                                                                                                                                                                                          |
 
-#### ORCH-BG-02 Temporary artifact cleanup
+#### Temporary artifact cleanup
 
 | Attribute                     | Value                                                                              |
 |-------------------------------|------------------------------------------------------------------------------------|
@@ -409,7 +502,7 @@ No scheduled job is required for the core synchronous execution path. The follow
 | **Audit**                     | No                                                                                 |
 
 !!! note
-    Execution data retention cleanup is not owned by the Orchestration Component: Conversation Component owns the execution records and handles them through its retention policy. Conversation Component also owns outbox publication and cleanup of its persisted conversation/execution records. Do not create duplicate cleanup ownership in the Orchestration Component.
+    Execution data retention cleanup is not owned by the Orchestration Component: Conversation Component owns the execution records and handles them through its retention policy.  Do not create duplicate cleanup ownership in the Orchestration Component.
 
 ### Sequence Diagrams
 
@@ -424,6 +517,7 @@ sequenceDiagram
     participant Conv as Conversation Service
     participant Asst as Assistant Service
     participant Subs as Subscription Service
+    participant Usage as Usage Service
     participant Gateway as AI Model Gateway / Provider
     participant Kafka as Message Broker
 
@@ -445,11 +539,19 @@ sequenceDiagram
         Asst-->>Orch: NOT_FOUND / UNPROCESSABLE_ENTITY
         Orch-->>Client: Error response (nothing persisted)
     end
-    Orch->>Conv: Ensure conversation, persist user message and initial execution (gRPC)
-    Conv-->>Orch: Acknowledged
     Orch->>Orch: Resolve model (request, workspace default, platform default) and temperature
     Orch->>Subs: Check access to the resolved model and subscription restrictions (gRPC or trusted cache)
     Subs-->>Orch: Entitlement result
+    Orch->>Orch: Generate executionId (UUIDv7)
+    Orch->>Usage: Reserve quota (executionId, workspaceId, provider, model, token estimates) (gRPC)
+    alt Reserved
+        Usage-->>Orch: 201 CREATED / 200 OK (reservation)
+    else Quota exhausted or unavailable
+        Usage-->>Orch: 429 QUOTA_EXHAUSTED / 503 QUOTA_UNAVAILABLE
+        Orch-->>Client: Error response (nothing persisted, provider not called)
+    end
+    Orch->>Conv: Ensure conversation, persist user message and initial execution with executionId (gRPC)
+    Conv-->>Orch: Acknowledged
     Orch-->>Client: SSE event: message.started
     Orch->>Conv: Retrieve conversation context (gRPC)
     Conv-->>Orch: Conversation history
@@ -459,11 +561,11 @@ sequenceDiagram
         Gateway-->>Orch: Response chunk
         Orch-->>Client: SSE event: message.delta
     end
-    Orch->>Conv: Persist assistant message, execution status and tool history (gRPC)
-    Conv->>Conv: Commit records and outbox event in a local transaction
+    Orch->>Conv: Persist assistant message, execution status, actual token usage and tool history (gRPC)
+    Conv->>Conv: Commit records in a local transaction
     Conv-->>Orch: Acknowledged
     Orch-->>Client: SSE event: message.completed, then close the stream
-    Conv->>Kafka: Outbox publisher publishes completion event (includes workspaceId)
+    Orch->>Kafka: Publish USER_QUERY_EXECUTION_COMPLETED (paia.user-query-execution-result.<env>.topic)
 ```
 
 1. The client submits the prompt with a UUIDv7 `messageId` (and `workspaceId` if the conversation is new). The request and the SSE stream share one HTTP connection, held by one instance.
@@ -473,17 +575,19 @@ sequenceDiagram
     - **New conversation:** it uses the `workspaceId` from the request; without one the request is rejected.
 4. Orchestration Component retrieves the workspace configuration and enabled artifacts from Assistant Component, which also validates the workspace.
     - **On failure:** a workspace that doesn't exist, belongs to another user or is disabled returns an error, and nothing is persisted.
-5. Orchestration Component ensures the conversation exists and persists the user message and initial execution state through Conversation Component.
-6. Orchestration Component resolves the model (the request's `model`, else the workspace default, else the platform default) and the temperature, then checks model access and subscription restrictions through Subscription Component or a trusted cached result.
-7. Orchestration Component sends `message.started` and assembles the conversation context.
-8. Orchestration Component builds the instructions in a fixed order (platform system and security instructions, then the workspace system prompt, then the conversation context) and invokes the AI Model Gateway/provider.
-9. Orchestration Component streams each chunk as `message.delta`.
-10. Orchestration Component persists the assistant response, execution status and tool execution history through Conversation Component, which commits them with an outbox event in one local transaction.
-11. Orchestration Component sends `message.completed` and closes the stream.
-12. Conversation Component's outbox publisher publishes the event, including `workspaceId`, for Usage Component and Memory Component.
+5. Orchestration Component resolves the model (the request's `model`, else the workspace default, else the platform default) and the temperature, then checks model access and subscription restrictions through Subscription Component or a trusted cached result.
+6. Orchestration Component generates the execution ID and reserves quota through [Usage Component](../usage-service/readme.md#reserve-quota-api).
+    - **On quota exhausted or unavailable:** it returns `429` or `503` to the client; nothing is persisted and the provider is not called. A fallback model applied by the reservation is used and reported to the client.
+7. Orchestration Component ensures the conversation exists and persists the user message and initial execution state, with the execution ID, through Conversation Component.
+8. Orchestration Component sends `message.started` and assembles the conversation context.
+9. Orchestration Component builds the instructions in a fixed order (platform system and security instructions, then the workspace system prompt, then the conversation context) and invokes the AI Model Gateway/provider.
+10. Orchestration Component streams each chunk as `message.delta`.
+11. Orchestration Component persists the assistant response, execution status, actual provider token usage and tool execution history through Conversation Component, which commits them with an outbox event in one local transaction.
+12. Orchestration Component sends `message.completed` and closes the stream.
+13. Orchestration Component publishes `USER_QUERY_EXECUTION_COMPLETED`, including `workspaceId` and token usage, to the [User Query Execution Result Topic](#user-query-execution-result-topic) for Usage Component (which reconciles the quota reservation) and Memory Component.
 
-- **On failure:** the execution is persisted as `FAILED` and the stream ends with `message.failed`.
-- **On instance crash:** the stream disconnects without a terminal event. The client reloads the persisted history and decides whether to retry or regenerate; `ORCH-BG-01` later marks the execution left in `PROCESSING` as failed.
+- **On failure:** the execution is persisted as `FAILED`, the stream ends with `message.failed`, and `USER_QUERY_EXECUTION_FAILED` is published.
+- **On instance crash:** the stream disconnects without a terminal event. The client reloads the persisted history and decides whether to retry or regenerate; the [Stale execution reconciliation](#stale-execution-reconciliation) job later marks the execution left in `PROCESSING` as failed.
 
 #### Cancel Ongoing Response Flow
 
@@ -497,6 +601,7 @@ sequenceDiagram
     participant Redis as Distributed Cache (Redis)
     participant Gateway as AI Model Gateway / Provider
     participant Conv as Conversation Service
+    participant Kafka as Message Broker
 
     Note over Client,OrchA: SSE stream open on instance A
     User->>Client: Stop response
@@ -516,6 +621,7 @@ sequenceDiagram
         OrchA->>Conv: Record status CANCELLED and partial tool history (gRPC)
         Conv-->>OrchA: Acknowledged
         OrchA-->>Client: SSE event: message.cancelled, then close the stream
+        OrchA->>Kafka: Publish USER_QUERY_EXECUTION_CANCELLED (billable tokens so far)
     else Already completed
         OrchA->>OrchA: Ignore signal (key expires by TTL)
     end
@@ -529,6 +635,7 @@ sequenceDiagram
 4. If the execution is still running, instance A cancels the provider operation and any active tool execution where supported.
 5. Instance A records `CANCELLED` through Conversation Component.
 6. Instance A sends `message.cancelled` and closes the stream.
+7. Instance A publishes `USER_QUERY_EXECUTION_CANCELLED` with the billable tokens reported so far, so the Usage Component reconciles or releases the reservation.
 
 - **Already completed:** the signal is ignored and expires by TTL; the completed response stands.
 
@@ -544,18 +651,19 @@ sequenceDiagram
 
 ### Application Components
 
-| Attribute              | Description                                                                                                                                                                                                    |
-|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Conversation Component | gRPC. Read conversation (ownership and `workspaceId`), create/update conversation, persist messages, retrieve history, persist execution and tool details. Owns the Transactional Outbox for completion events |
-| Assistant Component    | Returns the workspace's configuration and enabled artifacts and validates the workspace (gRPC). Also calls this component's List Available Models to check a workspace's `defaultModel`                        |
-| Subscription Component | gRPC. Validate subscription-based model and feature access                                                                                                                                                     |
+| Attribute              | Description                                                                                                                                                                             |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Conversation Component | gRPC. Read conversation (ownership and `workspaceId`), create/update conversation, persist messages, retrieve history, persist execution and tool details                               |
+| Assistant Component    | Returns the workspace's configuration and enabled artifacts and validates the workspace (gRPC). Also calls this component's List Available Models to check a workspace's `defaultModel` |
+| Subscription Component | gRPC. Validate subscription-based model and feature access                                                                                                                              |
+| Usage Component        | gRPC. Reserve quota before every model execution (Reserve Quota API); reconciliation happens asynchronously from Conversation Component\'s execution events                             |
 
 ### Infrastructure Providers
 
 | Attribute              | Description                                                                                                                                                   |
 |------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | AI Model Provider      | Invoked through the AI Model Gateway (internal component / provider integration), which handles provider-specific behavior                                    |
-| Message Broker         | Kafka. Asynchronous, via Conversation Component's outbox; distributes completed execution/conversation events                                                 |
+| Message Broker         | Kafka. Publishes execution results to `paia.user-query-execution-result.<env>.topic`                                                                          |
 | Distributed Cache      | Cached model list and trusted entitlement results; cancellation signals (`cancel:{assistantMessageId}` keys with TTL and a pub/sub channel) between instances |
 | Secret Provider        | For central secret management (provider credentials)                                                                                                          |
 | Configuration Provider | For central configuration management                                                                                                                          |
@@ -572,8 +680,8 @@ sequenceDiagram
 - Supported input/output modalities for the MVP.
 - Execution concurrency and per-user rate limits (API `Number of request per second` values are left blank until decided).
 - Whether the assistant message ID is generated by the UI or by the Orchestration Component.
-- Where `ORCH-BG-01` reads `PROCESSING` executions from, since the Orchestration Component owns no database and Conversation Component owns the execution records; staleness threshold and batch size for both jobs. Leader election, lock, timeout, retry and failure-handling values for the jobs are house defaults, not source decisions.
-- Whether `ORCH-BG-02` is needed at all (only if temporary files or generated artifacts exist).
+- Where the [Stale execution reconciliation](#stale-execution-reconciliation) job reads `PROCESSING` executions from, since the Orchestration Component owns no database and Conversation Component owns the execution records; staleness threshold and batch size for both jobs. Leader election, lock, timeout, retry and failure-handling values for the jobs are house defaults, not source decisions.
+- Whether the [Temporary artifact cleanup](#temporary-artifact-cleanup) job is needed at all (only if temporary files or generated artifacts exist).
 - Source of "required memory context" in the request flow (Memory Component call or not).
 - Whether the AI Model Gateway is a separate deployable component or a module inside the Orchestration Component.
 - Name and topic of the completion event published by Conversation Component.

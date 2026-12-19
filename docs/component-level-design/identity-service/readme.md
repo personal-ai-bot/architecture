@@ -53,24 +53,24 @@
 
 ### Technology Decisions
 
-| Sl No | Decision Area                  | Decision Taken      |
-|-------|--------------------------------|---------------------|
-| 01    | Backend framework              | Java, Spring Boot   |
-| 02    | Database                       | AWS RDS             |
-| 03    | Cache                          | Redis               |
-| 04    | Secret Management              | AWS Secrets Manager |
-| 05    | Configuration Management       | AWS Parameter Store |
-| 06    | Identity and Access Management | AWS Cognito         |
-| 07    | Messaging Provider             | Kafka               |
+| Decision Area                  | Decision Taken      |
+|--------------------------------|---------------------|
+| Backend framework              | Java, Spring Boot   |
+| Database                       | AWS RDS             |
+| Cache                          | Redis               |
+| Secret Management              | AWS Secrets Manager |
+| Configuration Management       | AWS Parameter Store |
+| Identity and Access Management | AWS Cognito         |
+| Messaging Provider             | Kafka               |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                                        |
-|-------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Component architecture     | Microservices                                                                                                                                                                                                                                         |
-| 02    | API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                              |
-| 03    | Asynchronous communication | Event-Driven Architecture over Kafka. Email notifications (registration and password OTPs) are published to `paia.send-email-notification.<env>.topic` through the Transactional Outbox; results arrive on `paia.sent-email-notification.<env>.topic` |
-| 04    | Event delivery             | At-least-once with the Transactional Outbox (`OUTBOX_EVENTS` + retry job); consumers are idempotent by `eventId`                                                                                                                                      |
+| Decision Area              | Decision Taken                                                                                                                                                                                                                                        |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Component architecture     | Microservices                                                                                                                                                                                                                                         |
+| API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                              |
+| Asynchronous communication | Event-Driven Architecture over Kafka. Email notifications (registration and password OTPs) are published to `paia.send-email-notification.<env>.topic` through the Transactional Outbox; results arrive on `paia.sent-email-notification.<env>.topic` |
+| Event delivery             | At-least-once with the Transactional Outbox (`OUTBOX_EVENTS` + retry job); consumers are idempotent by `eventId`                                                                                                                                      |
 
 ### Identity Component Decisions
 
@@ -108,7 +108,17 @@
 
 #### Entity Relationship Diagram
 
-![ER Diagram](docs/er-diagram.svg)
+=== "Diagram"
+
+    ![ER Diagram](docs/er-diagram.svg)
+
+=== "DBML (er-diagram.txt)"
+
+    Source for [dbdiagram.io](../../tools/dbdiagram.md), generated from the schema tables below: [`docs/er-diagram.txt`](docs/er-diagram.txt).
+
+    ```text
+    --8<-- "docs/component-level-design/identity-service/docs/er-diagram.txt"
+    ```
 
 #### Database Schema
 
@@ -988,7 +998,7 @@ View required: **No**. Every API reads one table, or joins USERS with USER_PROFI
 
 ### Scheduled Jobs
 
-#### IDS-BG-01 Expired OTP cleanup
+#### Expired OTP cleanup
 
 | Attribute                     | Value                                      |
 |-------------------------------|--------------------------------------------|
@@ -1008,7 +1018,7 @@ View required: **No**. Every API reads one table, or joins USERS with USER_PROFI
 | **Monitoring and Alerting**   | NA                                         |
 | **Audit**                     | No                                         |
 
-#### IDS-BG-02 Old outbox cleanup
+#### Old outbox cleanup
 
 | Attribute                     | Value                                          |
 |-------------------------------|------------------------------------------------|
@@ -1028,7 +1038,7 @@ View required: **No**. Every API reads one table, or joins USERS with USER_PROFI
 | **Monitoring and Alerting**   | NA                                             |
 | **Audit**                     | No                                             |
 
-#### IDS-BG-03 Incomplete registration cleanup
+#### Incomplete registration cleanup
 
 | Attribute                     | Value                                                                             |
 |-------------------------------|-----------------------------------------------------------------------------------|
@@ -1048,7 +1058,7 @@ View required: **No**. Every API reads one table, or joins USERS with USER_PROFI
 | **Monitoring and Alerting**   | NA                                                                                |
 | **Audit**                     | No                                                                                |
 
-#### IDS-BG-04 Account deletion retry
+#### Account deletion retry
 
 | Attribute                     | Value                                       |
 |-------------------------------|---------------------------------------------|
@@ -1068,7 +1078,7 @@ View required: **No**. Every API reads one table, or joins USERS with USER_PROFI
 | **Monitoring and Alerting**   | NA                                          |
 | **Audit**                     | No                                          |
 
-#### IDS-BG-05 Outbox failed event retry
+#### Outbox failed event retry
 
 | Attribute                     | Value                                                                          |
 |-------------------------------|--------------------------------------------------------------------------------|

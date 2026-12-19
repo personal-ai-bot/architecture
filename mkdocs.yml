@@ -141,6 +141,7 @@ nav:
           - Assistant: component-level-design/assistant-service/readme.md
           - Conversation: component-level-design/conversation-service/readme.md
           - Orchestration: component-level-design/orchestration-service/readme.md
+          - Usage: component-level-design/usage-service/readme.md
   - Decision Records:
       - File Management: adr/2026/file-management-service.md
       - Frontend Application: adr/2026/frontend-application-design.md

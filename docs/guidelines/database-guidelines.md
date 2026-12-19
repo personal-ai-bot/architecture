@@ -151,7 +151,7 @@ Reuse these shapes instead of inventing new ones.
 
     **Reference:** [Identity](../component-level-design/identity-service/readme.md#6-outbox_events) ·
     [Subscription](../component-level-design/subscription-management-service/readme.md#8-outbox_events) ·
-    [Conversation](../component-level-design/conversation-service/readme.md#6-outbox_events)
+    [Usage](../component-level-design/usage-service/readme.md#10-outbox_events)
 
 === "EVENT (inbox)"
 

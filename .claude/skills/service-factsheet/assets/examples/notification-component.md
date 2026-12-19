@@ -48,22 +48,22 @@ It provides a unified interface for sending notifications and ensures that messa
 
 ### Technology Decisions
 
-| Sl No | Decision Area            | Decision Taken                 |
-|-------|--------------------------|--------------------------------|
-| 01    | Backend framework        | Java, Spring Boot              |
-| 02    | Database                 | AWS RDS                        |
-| 03    | Cache                    | Redis                          |
-| 04    | Secret Management        | AWS Secrets Manager            |
-| 05    | Configuration Management | AWS Parameter Store            |
-| 06    | Messaging Provider       | Kafka                          |
-| 07    | Email Provider           | AWS SES (Simple email Service) |
+| Decision Area            | Decision Taken                 |
+|--------------------------|--------------------------------|
+| Backend framework        | Java, Spring Boot              |
+| Database                 | AWS RDS                        |
+| Cache                    | Redis                          |
+| Secret Management        | AWS Secrets Manager            |
+| Configuration Management | AWS Parameter Store            |
+| Messaging Provider       | Kafka                          |
+| Email Provider           | AWS SES (Simple email Service) |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area          | Decision Taken                           |
-|-------|------------------------|------------------------------------------|
-| 01    | Component architecture | Microservices                            |
-| 02    | API communication      | REST APIs (Synchronous and Asynchronous) |
+| Decision Area          | Decision Taken                           |
+|------------------------|------------------------------------------|
+| Component architecture | Microservices                            |
+| API communication      | REST APIs (Synchronous and Asynchronous) |
 
 ### Notification Component Decisions
 
@@ -278,7 +278,7 @@ View required: **No**. The component has a single EVENT table, so there is nothi
 
 ### Scheduled Jobs
 
-#### NS-BG-01 Deletes the expired and unwanted notifications
+#### Deletes the expired and unwanted notifications
 
 | Attribute                     | Value                                                                                                                                   |
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
@@ -299,7 +299,7 @@ View required: **No**. The component has a single EVENT table, so there is nothi
 | **Monitoring and Alerting**   | NA                                                                                                                                      |
 | **Audit**                     | No                                                                                                                                      |
 
-#### NS-BG-02 Retry failed notifications
+#### Retry failed notifications
 
 | Attribute                     | Value                                                                                                                                                                               |
 |-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

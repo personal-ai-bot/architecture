@@ -11,19 +11,20 @@
 
 ### Functional Requirements
 
-| ID | Description                                                                                 |
-|----|---------------------------------------------------------------------------------------------|
-| 01 | Support product-defined subscription plans such as Free, Go, Plus and Pro                   |
-| 02 | Manage subscription plans, including pricing, currency and validity period                  |
-| 03 | Support individual user subscriptions                                                       |
-| 04 | Provide a default Free plan for every registered user                                       |
-| 05 | Support subscription purchases through an integrated payment provider                       |
-| 06 | Track subscription payment status                                                           |
-| 07 | Automatically update subscription status when it expires                                    |
-| 08 | Notify users about payment failures, subscription cancellations and expirations             |
-| 09 | Provide users with their current subscription information                                   |
-| 10 | Integrate with the Entitlement Component to make the applicable plan entitlements available |
-| 11 | Manage the catalog of features and usage limits that plans are composed of                  |
+| ID | Description                                                                                                         |
+|----|---------------------------------------------------------------------------------------------------------------------|
+| 01 | Support product-defined subscription plans such as Free, Go, Plus and Pro                                           |
+| 02 | Manage subscription plans, including pricing, currency and validity period                                          |
+| 03 | Support individual user subscriptions                                                                               |
+| 04 | Provide a default Free plan for every registered user                                                               |
+| 05 | Support subscription purchases through an integrated payment provider                                               |
+| 06 | Track subscription payment status                                                                                   |
+| 07 | Automatically update subscription status when it expires                                                            |
+| 08 | Notify users about payment failures, subscription cancellations and expirations                                     |
+| 09 | Provide users with their current subscription information                                                           |
+| 10 | Integrate with the Entitlement Component to make the applicable plan entitlements available                         |
+| 11 | Manage the catalog of features and usage limits that plans are composed of                                          |
+| 12 | Publish each plan's quota policy and usage limits (`PLAN_LIMITS_CHANGED`) so the Usage Component can enforce quotas |
 
 ### Non-Functional Requirements
 
@@ -86,45 +87,46 @@ Out of scope for the Subscription Component:
 
 ### Technology Decisions
 
-| Sl No | Decision Area            | Decision Taken              |
-|-------|--------------------------|-----------------------------|
-| 01    | Backend framework        | Java, Spring Boot 3.x       |
-| 02    | Database                 | AWS RDS (PostgreSQL)        |
-| 03    | Cache                    | Redis (if required)         |
-| 04    | Secret Management        | AWS Secrets Manager         |
-| 05    | Configuration Management | AWS Parameter Store         |
-| 06    | Messaging Provider       | Kafka                       |
-| 07    | Database Access          | Spring Data JPA / Hibernate |
-| 08    | Payment Integration      | External payment provider   |
-| 09    | Deployment               | Containerized application   |
+| Decision Area            | Decision Taken              |
+|--------------------------|-----------------------------|
+| Backend framework        | Java, Spring Boot 3.x       |
+| Database                 | AWS RDS (PostgreSQL)        |
+| Cache                    | Redis (if required)         |
+| Secret Management        | AWS Secrets Manager         |
+| Configuration Management | AWS Parameter Store         |
+| Messaging Provider       | Kafka                       |
+| Database Access          | Spring Data JPA / Hibernate |
+| Payment Integration      | External payment provider   |
+| Deployment               | Containerized application   |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                     |
-|-------|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Component architecture     | Microservices                                                                                                                                                                                                                      |
-| 02    | API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                           |
-| 03    | Asynchronous communication | Event-Driven Architecture over Kafka. Publishes subscription lifecycle events to `paia.subscription-lifecycle.<env>.topic` and email requests to `paia.send-email-notification.<env>.topic`, both through the Transactional Outbox |
-| 04    | Event delivery             | At-least-once with the Transactional Outbox; payment-provider callbacks are processed idempotently before any event is published                                                                                                   |
+| Decision Area              | Decision Taken                                                                                                                                                                                                                                                                    |
+|----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Component architecture     | Microservices                                                                                                                                                                                                                                                                     |
+| API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                                                          |
+| Asynchronous communication | Event-Driven Architecture over Kafka. Publishes subscription lifecycle events to `paia.subscription-lifecycle.<env>.topic`, plan limits to `paia.plan-limits.<env>.topic` and email requests to `paia.send-email-notification.<env>.topic`, both through the Transactional Outbox |
+| Event delivery             | At-least-once with the Transactional Outbox; payment-provider callbacks are processed idempotently before any event is published                                                                                                                                                  |
 
 ### Subscription Component Decisions
 
-| Sl No | Decision Area          | Decision Taken                                                                                                                     |
-|-------|------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Subscription plans     | Support product-defined plans such as Free, Go, Plus and Pro                                                                       |
-| 02    | Default plan           | Free is the default plan for every registered user                                                                                 |
-| 03    | Free subscription      | Free is treated as a fallback plan without creating a separate user subscription record                                            |
-| 04    | Subscription ownership | Subscriptions are associated with individual users                                                                                 |
-| 05    | Active subscription    | A user has only one applicable paid subscription at a time                                                                         |
-| 06    | Cancellation           | Cancellation stops future renewal. Access continues until the expiration date                                                      |
-| 07    | Downgrade              | Downgrade takes effect immediately                                                                                                 |
-| 08    | Expiration             | An expired paid subscription falls back to the Free plan, if the account remains eligible                                          |
-| 09    | Payment failure        | Failed payments are tracked and the user is notified to retry payment                                                              |
-| 10    | Payment verification   | Payment status is updated based on verified payment-provider notifications, not browser redirects                                  |
-| 11    | Entitlements           | Applicable entitlements are determined by the Entitlement Component                                                                |
-| 12    | Usage                  | Usage tracking and reporting belong to the Usage Component                                                                         |
-| 13    | Event publishing       | Use the Transactional Outbox Pattern for subscription lifecycle and notification events                                            |
-| 14    | Features and limits    | Features and usage limits are reusable catalog entries linked to plans (many-to-many). They are disabled, never physically deleted |
+| Decision Area          | Decision Taken                                                                                                                                                                                                                                                                                                                        |
+|------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Subscription plans     | Support product-defined plans such as Free, Go, Plus and Pro                                                                                                                                                                                                                                                                          |
+| Default plan           | Free is the default plan for every registered user                                                                                                                                                                                                                                                                                    |
+| Free subscription      | Free is treated as a fallback plan without creating a separate user subscription record                                                                                                                                                                                                                                               |
+| Subscription ownership | Subscriptions are associated with individual users                                                                                                                                                                                                                                                                                    |
+| Active subscription    | A user has only one applicable paid subscription at a time                                                                                                                                                                                                                                                                            |
+| Cancellation           | Cancellation stops future renewal. Access continues until the expiration date                                                                                                                                                                                                                                                         |
+| Downgrade              | Downgrade takes effect immediately                                                                                                                                                                                                                                                                                                    |
+| Expiration             | An expired paid subscription falls back to the Free plan, if the account remains eligible                                                                                                                                                                                                                                             |
+| Payment failure        | Failed payments are tracked and the user is notified to retry payment                                                                                                                                                                                                                                                                 |
+| Payment verification   | Payment status is updated based on verified payment-provider notifications, not browser redirects                                                                                                                                                                                                                                     |
+| Entitlements           | Applicable entitlements are determined by the Entitlement Component                                                                                                                                                                                                                                                                   |
+| Usage                  | Usage tracking and reporting belong to the Usage Component                                                                                                                                                                                                                                                                            |
+| Event publishing       | Use the Transactional Outbox Pattern for subscription lifecycle and notification events                                                                                                                                                                                                                                               |
+| Features and limits    | Features and usage limits are reusable catalog entries linked to plans (many-to-many). They are disabled, never physically deleted                                                                                                                                                                                                    |
+| Quota policy           | Each plan carries an exhaustion policy (BLOCK, WARN, SOFT_LIMIT, FALLBACK) and warning thresholds. Usage limits may be scoped to a provider and model (`INPUT_TOKENS`, `OUTPUT_TOKENS`, `MODEL_REQUESTS`). Any change publishes the plan's full limits snapshot with an incremented `LIMITS_VERSION`; the Usage Component enforces it |
 
 !!! note
 
@@ -158,7 +160,20 @@ Out of scope for the Subscription Component:
 
 #### Entity Relationship Diagram
 
-![Entity Relationship Diagram](./docs/er-diagram.svg)
+=== "Diagram"
+
+    ![Entity Relationship Diagram](./docs/er-diagram.svg)
+
+    !!! note
+        The diagram image predates the quota columns: `PLAN.EXHAUSTION_POLICY`, `PLAN.WARNING_THRESHOLDS`, `PLAN.LIMITS_VERSION`, `LIMIT.PROVIDER` and `LIMIT.MODEL`. The DBML tab is current: paste it into dbdiagram.io to regenerate the image.
+
+=== "DBML (er-diagram.txt)"
+
+    Source for [dbdiagram.io](../../tools/dbdiagram.md), generated from the schema tables below: [`docs/er-diagram.txt`](docs/er-diagram.txt).
+
+    ```text
+    --8<-- "docs/component-level-design/subscription-management-service/docs/er-diagram.txt"
+    ```
 
 #### Database Schema
 
@@ -166,25 +181,31 @@ Out of scope for the Subscription Component:
 
 Stores available subscription plans.
 
-| Column               | Data Type   | Size | Constraint   | Description                                |
-|----------------------|-------------|------|--------------|--------------------------------------------|
-| ID                   | UUID        | -    | PK, NOT NULL | Unique plan identifier                     |
-| NAME                 | VARCHAR     | 100  | NOT NULL     | Display name                               |
-| PLAN                 | VARCHAR     | 50   | UK, NOT NULL | Stable plan code, e.g. FREE, GO, PLUS, PRO |
-| AMOUNT               | DECIMAL     | 12,2 | NOT NULL     | Plan price                                 |
-| CURRENCY             | VARCHAR     | 3    | NOT NULL     | ISO currency code                          |
-| VALIDITY_PERIOD_DAYS | INTEGER     | -    | NOT NULL     | Plan validity period in days               |
-| ENABLED              | BOOLEAN     | -    | NOT NULL     | Indicates whether the plan is available    |
-| CREATED_AT           | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp                  |
-| UPDATED_AT           | TIMESTAMPTZ | -    | NOT NULL     | Last updated timestamp                     |
+| Column               | Data Type   | Size | Constraint                        | Description                                                                                 |
+|----------------------|-------------|------|-----------------------------------|---------------------------------------------------------------------------------------------|
+| ID                   | UUID        | -    | PK, NOT NULL                      | Unique plan identifier                                                                      |
+| NAME                 | VARCHAR     | 100  | NOT NULL                          | Display name                                                                                |
+| PLAN                 | VARCHAR     | 50   | UK, NOT NULL                      | Stable plan code, e.g. FREE, GO, PLUS, PRO                                                  |
+| AMOUNT               | DECIMAL     | 12,2 | NOT NULL                          | Plan price                                                                                  |
+| CURRENCY             | VARCHAR     | 3    | NOT NULL                          | ISO currency code                                                                           |
+| VALIDITY_PERIOD_DAYS | INTEGER     | -    | NOT NULL                          | Plan validity period in days                                                                |
+| EXHAUSTION_POLICY    | VARCHAR     | 20   | NOT NULL, DEFAULT 'BLOCK'         | Behavior when a quota is exhausted: BLOCK, WARN, SOFT_LIMIT, FALLBACK                       |
+| WARNING_THRESHOLDS   | JSONB       | -    | NOT NULL, DEFAULT '[80, 90, 100]' | Ascending usage percentages at which users are notified                                     |
+| LIMITS_VERSION       | INTEGER     | -    | NOT NULL, DEFAULT 1               | Incremented whenever the plan's policy or limits change; published in `PLAN_LIMITS_CHANGED` |
+| ENABLED              | BOOLEAN     | -    | NOT NULL                          | Indicates whether the plan is available                                                     |
+| CREATED_AT           | TIMESTAMPTZ | -    | NOT NULL                          | Record creation timestamp                                                                   |
+| UPDATED_AT           | TIMESTAMPTZ | -    | NOT NULL                          | Last updated timestamp                                                                      |
 
 **Constraints**
 
-| Constraint Name | Constraint Type | Definition            |
-|-----------------|-----------------|-----------------------|
-| PK_PLAN         | PRIMARY KEY     | `PRIMARY KEY (ID)`    |
-| UK_PLAN_PLAN    | UNIQUE          | `UNIQUE (PLAN)`       |
-| CHK_PLAN_AMOUNT | CHECK           | `CHECK (AMOUNT >= 0)` |
+| Constraint Name             | Constraint Type | Definition                                                                 |
+|-----------------------------|-----------------|----------------------------------------------------------------------------|
+| PK_PLAN                     | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                         |
+| UK_PLAN_PLAN                | UNIQUE          | `UNIQUE (PLAN)`                                                            |
+| CHK_PLAN_AMOUNT             | CHECK           | `CHECK (AMOUNT >= 0)`                                                      |
+| CHK_PLAN_EXHAUSTION_POLICY  | CHECK           | `CHECK (EXHAUSTION_POLICY IN ('BLOCK', 'WARN', 'SOFT_LIMIT', 'FALLBACK'))` |
+| CHK_PLAN_WARNING_THRESHOLDS | CHECK           | `CHECK (jsonb_typeof(WARNING_THRESHOLDS) = 'array')`                       |
+| CHK_PLAN_LIMITS_VERSION     | CHECK           | `CHECK (LIMITS_VERSION >= 1)`                                              |
 
 **Additional Indexes**
 
@@ -222,23 +243,26 @@ Stores the catalog of features that can be assigned to subscription plans.
 
 Stores the catalog of usage limits that can be assigned to subscription plans.
 
-| Column     | Data Type   | Size | Constraint   | Description                                 |
-|------------|-------------|------|--------------|---------------------------------------------|
-| ID         | UUID        | -    | PK, NOT NULL | Unique limit identifier                     |
-| NAME       | VARCHAR     | 100  | NOT NULL     | Limit identifier                            |
-| VALUE      | VARCHAR     | 100  | NOT NULL     | Allowed limit value                         |
-| UNIT       | VARCHAR     | 30   | NOT NULL     | Measurement unit, e.g. COUNT, GB            |
-| PERIOD     | VARCHAR     | 30   | NOT NULL     | Limit period, e.g. MONTHLY, LIFETIME, TOTAL |
-| ENABLED    | BOOLEAN     | -    | NOT NULL     | Indicates whether the limit is available    |
-| CREATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp                   |
-| UPDATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Last updated timestamp                      |
+| Column     | Data Type   | Size | Constraint   | Description                                                                            |
+|------------|-------------|------|--------------|----------------------------------------------------------------------------------------|
+| ID         | UUID        | -    | PK, NOT NULL | Unique limit identifier                                                                |
+| NAME       | VARCHAR     | 100  | NOT NULL     | Limit identifier                                                                       |
+| VALUE      | VARCHAR     | 100  | NOT NULL     | Allowed limit value                                                                    |
+| UNIT       | VARCHAR     | 30   | NOT NULL     | Measurement unit, e.g. COUNT, GB, TOKENS                                               |
+| PERIOD     | VARCHAR     | 30   | NOT NULL     | Limit period, e.g. MONTHLY, LIFETIME, TOTAL                                            |
+| PROVIDER   | VARCHAR     | 100  | NULL         | AI provider the limit applies to; NULL = all providers (token and request limits only) |
+| MODEL      | VARCHAR     | 100  | NULL         | AI model the limit applies to; NULL = all models of the provider                       |
+| ENABLED    | BOOLEAN     | -    | NOT NULL     | Indicates whether the limit is available                                               |
+| CREATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp                                                              |
+| UPDATED_AT | TIMESTAMPTZ | -    | NOT NULL     | Last updated timestamp                                                                 |
 
 **Constraints**
 
-| Constraint Name | Constraint Type | Definition                           |
-|-----------------|-----------------|--------------------------------------|
-| PK_LIMIT        | PRIMARY KEY     | `PRIMARY KEY (ID)`                   |
-| UK_LIMIT_VALUE  | UNIQUE          | `UNIQUE (NAME, VALUE, UNIT, PERIOD)` |
+| Constraint Name | Constraint Type | Definition                                                               |
+|-----------------|-----------------|--------------------------------------------------------------------------|
+| PK_LIMIT        | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                       |
+| UK_LIMIT_VALUE  | UNIQUE          | `UNIQUE NULLS NOT DISTINCT (NAME, VALUE, UNIT, PERIOD, PROVIDER, MODEL)` |
+| CHK_LIMIT_SCOPE | CHECK           | `CHECK (MODEL IS NULL OR PROVIDER IS NOT NULL)`                          |
 
 **Additional Indexes**
 
@@ -250,11 +274,16 @@ Stores the catalog of usage limits that can be assigned to subscription plans.
 
 - Example limits:
 
-| NAME           | VALUE | UNIT  | PERIOD   |
-|----------------|-------|-------|----------|
-| MAX_MESSAGES   | 1000  | COUNT | MONTHLY  |
-| MAX_WORKSPACES | 5     | COUNT | LIFETIME |
-| STORAGE        | 10    | GB    | TOTAL    |
+| NAME           | VALUE   | UNIT   | PERIOD   |
+|----------------|---------|--------|----------|
+| MAX_MESSAGES   | 1000    | COUNT  | MONTHLY  |
+| MAX_WORKSPACES | 5       | COUNT  | LIFETIME |
+| STORAGE        | 10      | GB     | TOTAL    |
+| INPUT_TOKENS   | 1000000 | TOKENS | MONTHLY  |
+| OUTPUT_TOKENS  | 250000  | TOKENS | MONTHLY  |
+| MODEL_REQUESTS | 500     | COUNT  | MONTHLY  |
+
+- `INPUT_TOKENS`, `OUTPUT_TOKENS` and `MODEL_REQUESTS` limits are quota limits enforced by the Usage Component. They may set `PROVIDER` and `MODEL`; NULL means all providers or all models (provider-wide and global limits). Other limit names never set them.
 
 ##### **4. PLAN_FEATURE**
 
@@ -306,7 +335,7 @@ Links subscription plans to the usage limits they include.
 
 **Design notes:**
 
-- A plan must not be linked to two limits with the same `NAME` (e.g. two `MAX_MESSAGES` values). The Create/Update Plan APIs validate this, because a simple constraint cannot enforce it across tables.
+- A plan must not be linked to two limits with the same `NAME`, `PROVIDER` and `MODEL` (e.g. two `MAX_MESSAGES` values, or two global `OUTPUT_TOKENS` limits). All of a plan's quota limits must share one `PERIOD` (`DAILY` or `MONTHLY`), published as the plan's `quotaPeriod`. The Create/Update Plan APIs validate both, because a simple constraint cannot enforce them across tables.
 
 ##### **6. USER_SUBSCRIPTION**
 
@@ -518,6 +547,8 @@ Returns the list of enabled subscription plans.
           "amount": 0,
           "currency": "USD",
           "validityPeriodDays": 30,
+          "exhaustionPolicy": "BLOCK",
+          "warningThresholds": [80, 90, 100],
           "features": [
             {
               "id": "<feature_id>",
@@ -531,7 +562,9 @@ Returns the list of enabled subscription plans.
               "name": "<usage_limit_name>",
               "value": "<usage_limit_value>",
               "unit": "<usage_limit_unit>",
-              "period": "<usage_limit_period>"
+              "period": "<usage_limit_period>",
+              "provider": null,
+              "model": null
             }
           ]
         }
@@ -580,6 +613,8 @@ Returns details of a specific subscription plan, including its features and limi
       "amount": 0,
       "currency": "USD",
       "validityPeriodDays": 30,
+      "exhaustionPolicy": "BLOCK",
+      "warningThresholds": [80, 90, 100],
       "features": [
         {
           "id": "<feature_id>",
@@ -593,7 +628,9 @@ Returns details of a specific subscription plan, including its features and limi
           "name": "<usage_limit_name>",
           "value": "<usage_limit_value>",
           "unit": "<usage_limit_unit>",
-          "period": "<usage_limit_period>"
+          "period": "<usage_limit_period>",
+          "provider": null,
+          "model": null
         }
       ]
     }
@@ -631,6 +668,8 @@ Creates a new subscription plan. Administrative API.
       "amount": 0,
       "currency": "USD",
       "validityPeriodDays": 30,
+      "exhaustionPolicy": "BLOCK",
+      "warningThresholds": [80, 90, 100],
       "featureIds": [
         "<feature_id>"
       ],
@@ -647,7 +686,7 @@ Creates a new subscription plan. Administrative API.
 
 !!! note
 
-    Every `featureIds` and `usageLimitIds` entry must reference an existing, enabled feature or limit, and a plan may not contain two limits with the same name. Otherwise the API returns `400 BAD_REQUEST`.
+    Every `featureIds` and `usageLimitIds` entry must reference an existing, enabled feature or limit, and a plan may not contain two limits with the same name, provider and model; its quota limits must share one period. Otherwise the API returns `400 BAD_REQUEST`. A successful create, update or disable writes a `PLAN_LIMITS_CHANGED` outbox event in the same transaction (see [Plan Limits Topic](#plan-limits-topic)); updating or disabling a usage limit does the same for every plan linked to it.
 
 #### Update Plan API
 
@@ -950,6 +989,8 @@ Returns all usage limits, including disabled ones. Administrative API.
           "value": "<usage_limit_value>",
           "unit": "<usage_limit_unit>",
           "period": "<usage_limit_period>",
+          "provider": null,
+          "model": null,
           "enabled": true
         }
       ]
@@ -992,6 +1033,8 @@ Returns a specific usage limit. Administrative API.
       "value": "<usage_limit_value>",
       "unit": "<usage_limit_unit>",
       "period": "<usage_limit_period>",
+      "provider": null,
+      "model": null,
       "enabled": true
     }
     ```
@@ -1027,6 +1070,8 @@ Creates a new usage limit. Administrative API.
       "value": "<usage_limit_value>",
       "unit": "<usage_limit_unit>",
       "period": "<usage_limit_period>",
+      "provider": null,
+      "model": null,
       "enabled": true
     }
     ```
@@ -1040,6 +1085,8 @@ Creates a new usage limit. Administrative API.
       "value": "<usage_limit_value>",
       "unit": "<usage_limit_unit>",
       "period": "<usage_limit_period>",
+      "provider": null,
+      "model": null,
       "enabled": true
     }
     ```
@@ -1337,8 +1384,8 @@ Receives verified payment status notifications from the payment provider.
 | **Topic Name**          | `paia.subscription-lifecycle.<env>.topic`                              |
 | **Publisher Component** | Subscription Component                                                 |
 | **Consumer Component**  | Usage Component                                                        |
-| **Consumer Name**       | NA                                                                     |
-| **DLQ Name**            | NA                                                                     |
+| **Consumer Name**       | `paia.usage.subscription-lifecycle.<env>.consumer`                     |
+| **DLQ Name**            | `paia.usage.subscription-lifecycle.<env>.dlq`                          |
 | **Idempotency**         | Yes                                                                    |
 | **Audit**               | Yes                                                                    |
 | **Read/Write Heavy**    | Write Heavy                                                            |
@@ -1427,6 +1474,93 @@ Event types published on this topic:
     ```
 
 
+#### Plan Limits Topic
+
+| Attribute            | Value                                                               |
+|----------------------|---------------------------------------------------------------------|
+| **Topic Name**       | `paia.plan-limits.<env>.topic`                                      |
+| **Owner**            | Subscription Component                                              |
+| **Consumer Name**    | `paia.usage.plan-limits.<env>.consumer`                             |
+| **DLQ Name**         | `paia.usage.plan-limits.<env>.dlq`                                  |
+| **Idempotency**      | Yes                                                                 |
+| **Audit**            | Yes                                                                 |
+| **Read/Write Heavy** | Read Heavy                                                          |
+| **Batch Supported**  | No                                                                  |
+| **Key**              | Plan Id (So that versions of the same plan are applied in sequence) |
+
+**Event Ownership**
+
+| Attribute                | Value                                                                                            |
+|--------------------------|--------------------------------------------------------------------------------------------------|
+| **Event Name**           | PLAN_LIMITS_CHANGED                                                                              |
+| **Producer**             | Subscription Component                                                                           |
+| **Consumers**            | Usage Component                                                                                  |
+| **Trigger**              | A plan is created, updated or disabled, or a usage limit linked to a plan is updated or disabled |
+| **Payload Schema**       | See the Kafka Success / Kafka Failure tabs below                                                 |
+| **Delivery Requirement** | At-least-once (transactional outbox + idempotent consumer)                                       |
+| **Ordering Requirement** | Yes, per key                                                                                     |
+| **Retry Policy**         | 3 retries, exponential backoff, then DLQ                                                         |
+| **Retention**            | 7 days                                                                                           |
+| **Sensitivity**          | Internal                                                                                         |
+
+**Partition Configuration**
+
+| Attribute                    | Value                      |
+|------------------------------|----------------------------|
+| **Number of Partitions**     | 3 (low volume: plan edits) |
+| **Replication Factor**       | 3                          |
+| **Minimum In-Sync Replicas** | 2                          |
+| **Producer Acknowledgment**  | acks=all                   |
+| **Partition Key**            | Plan Id                    |
+| **Retention Period**         | 7 days                     |
+| **Cleanup Policy**           | delete                     |
+| **Maximum Message Size**     | 1 MB                       |
+
+=== "Kafka Success"
+
+    ```json
+    {
+      "headers": {
+        "X-Correlation-Id": "<CorrelationId>"
+      },
+      "key": "<plan_id>",
+      "value": {
+        "eventId": "<UUID>",
+        "eventType": "PLAN_LIMITS_CHANGED",
+        "source": "subscription-service",
+        "timestamp": "2026-12-19T08:00:00Z",
+        "expiryTimestamp": null,
+        "data": {
+          "planId": "<plan_id>",
+          "plan": "PLUS",
+          "limitsVersion": 3,
+          "isDefault": false,
+          "enabled": true,
+          "quotaPeriod": "MONTHLY",
+          "exhaustionPolicy": "BLOCK",
+          "warningThresholds": [80, 90, 100],
+          "limits": [
+            {
+              "provider": "provider-a",
+              "model": "model-x",
+              "inputTokenLimit": 1000000,
+              "outputTokenLimit": 250000,
+              "requestCountLimit": 500
+            }
+          ]
+        }
+      }
+    }
+    ```
+
+=== "Kafka Failure"
+
+    NA. Consumers do not publish a response event.
+
+!!! note
+    - The event carries the plan's complete quota snapshot, not a delta: the enabled `INPUT_TOKENS`, `OUTPUT_TOKENS` and `MODEL_REQUESTS` limits, grouped by provider/model scope. `isDefault` is true for the Free plan, which is how the Usage Component knows which plan applies to users without a paid subscription.
+    - Free-plan limits are configured here like any other plan; the Usage Component never hardcodes them.
+
 #### Email Notification Topic
 
 | Attribute               | Value                                              |
@@ -1481,7 +1615,7 @@ Event types published on this topic:
 
 ### Scheduled Jobs
 
-#### SUB-BG-01 Subscription expiration
+#### Subscription expiration
 
 | Attribute                     | Value                                                                                                                                                      |
 |-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -1502,7 +1636,7 @@ Event types published on this topic:
 | **Monitoring and Alerting**   | Success/failure metrics, execution duration and alerts                                                                                                     |
 | **Audit**                     | Yes                                                                                                                                                        |
 
-#### SUB-BG-02 Failed payment notification
+#### Failed payment notification
 
 | Attribute                     | Value                                                                                                   |
 |-------------------------------|---------------------------------------------------------------------------------------------------------|
@@ -1527,7 +1661,7 @@ Event types published on this topic:
 
     Payment failure notifications are primarily event-driven (published when the webhook reports a failure). This job is used for reminders and reconciliation.
 
-#### SUB-BG-03 Outbox failed event retry
+#### Outbox failed event retry
 
 | Attribute                     | Value                                                                                          |
 |-------------------------------|------------------------------------------------------------------------------------------------|
@@ -1548,7 +1682,7 @@ Event types published on this topic:
 | **Monitoring and Alerting**   | NA                                                                                             |
 | **Audit**                     | No                                                                                             |
 
-#### SUB-BG-04 Old outbox cleanup
+#### Old outbox cleanup
 
 | Attribute                     | Value                                                                                         |
 |-------------------------------|-----------------------------------------------------------------------------------------------|
@@ -1666,22 +1800,22 @@ sequenceDiagram
 
 ### Application Components
 
-| Attribute              | Description                              |
-|------------------------|------------------------------------------|
-| Identity Component     | Provides the authenticated user identity |
-| Usage Component        | Tracks and reports actual usage          |
-| Notification Component | Sends subscription-related notifications |
+| Attribute              | Description                                                                                                |
+|------------------------|------------------------------------------------------------------------------------------------------------|
+| Identity Component     | Provides the authenticated user identity                                                                   |
+| Usage Component        | Tracks and reports actual usage and enforces quotas; consumes plan-limit and subscription lifecycle events |
+| Notification Component | Sends subscription-related notifications                                                                   |
 
 ### Infrastructure Providers
 
-| Attribute              | Description                                                   |
-|------------------------|---------------------------------------------------------------|
-| Secret Provider        | For central secret management (payment provider credentials)  |
-| Configuration Provider | For central configuration management                          |
-| SQL Database           | For storing plans, subscriptions, payments and outbox events  |
-| Distributed Cache      | Optional caching of plan and subscription information         |
-| Message Broker         | For publishing subscription lifecycle and notification events |
-| Payment Provider       | For processing subscription payments                          |
-| Log Aggregation        | For observability and operational monitoring                  |
+| Attribute              | Description                                                               |
+|------------------------|---------------------------------------------------------------------------|
+| Secret Provider        | For central secret management (payment provider credentials)              |
+| Configuration Provider | For central configuration management                                      |
+| SQL Database           | For storing plans, subscriptions, payments and outbox events              |
+| Distributed Cache      | Optional caching of plan and subscription information                     |
+| Message Broker         | For publishing subscription lifecycle, plan-limit and notification events |
+| Payment Provider       | For processing subscription payments                                      |
+| Log Aggregation        | For observability and operational monitoring                              |
 
 ---

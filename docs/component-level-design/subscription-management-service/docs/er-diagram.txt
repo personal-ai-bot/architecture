@@ -1,97 +1,135 @@
+// Generated from the Database Schema tables of the component page.
+// Regenerate with tables_to_dbml.py; do not edit by hand.
 
-// 1. Subscription Plan
+// 1. PLAN
 Table PLAN {
-  ID uuid [primary key]
-  NAME varchar [not null]
-  PLAN varchar [not null, unique, note: 'FREE, GO, PLUS, PRO']
-  AMOUNT decimal [not null]
-  CURRENCY varchar [not null]
-  VALIDITY_PERIOD_DAYS integer [not null]
-  ENABLED boolean [not null, default: true]
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique plan identifier']
+  NAME varchar(100) [not null, note: 'Display name']
+  PLAN varchar(50) [not null, unique, note: 'Stable plan code, e.g. FREE, GO, PLUS, PRO']
+  AMOUNT decimal(12,2) [not null, note: 'Plan price']
+  CURRENCY varchar(3) [not null, note: 'ISO currency code']
+  VALIDITY_PERIOD_DAYS integer [not null, note: 'Plan validity period in days']
+  EXHAUSTION_POLICY varchar(20) [not null, default: 'BLOCK', note: 'Behavior when a quota is exhausted: BLOCK, WARN, SOFT_LIMIT, FALLBACK']
+  WARNING_THRESHOLDS jsonb [not null, default: '[80, 90, 100]', note: 'Ascending usage percentages at which users are notified']
+  LIMITS_VERSION integer [not null, default: 1, note: 'Incremented whenever the plan\'s policy or limits change; published in PLAN_LIMITS_CHANGED']
+  ENABLED boolean [not null, note: 'Indicates whether the plan is available']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (ENABLED) [name: 'IDX_PLAN_ENABLED']
+  }
 }
 
-// 2. Feature (catalog)
+// 2. FEATURE
 Table FEATURE {
-  ID uuid [primary key]
-  NAME varchar [not null]
-  VALUE varchar [not null]
-  ENABLED boolean [not null, default: true]
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique feature identifier']
+  NAME varchar(1024) [not null, note: 'Feature name']
+  VALUE varchar(4096) [not null, note: 'Feature value']
+  ENABLED boolean [not null, note: 'Indicates whether the feature is available']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
 
   indexes {
     (NAME, VALUE) [unique]
+    (ENABLED) [name: 'IDX_FEATURE_ENABLED']
   }
 }
 
-// 3. Limit (catalog)
+// 3. LIMIT
 Table LIMIT {
-  ID uuid [primary key]
-  NAME varchar [not null]
-  VALUE varchar [not null]
-  UNIT varchar [not null, note: 'COUNT, GB, MB, etc.']
-  PERIOD varchar [not null, note: 'MONTHLY, DAILY, LIFETIME, TOTAL']
-  ENABLED boolean [not null, default: true]
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique limit identifier']
+  NAME varchar(100) [not null, note: 'Limit identifier']
+  VALUE varchar(100) [not null, note: 'Allowed limit value']
+  UNIT varchar(30) [not null, note: 'Measurement unit, e.g. COUNT, GB, TOKENS']
+  PERIOD varchar(30) [not null, note: 'Limit period, e.g. MONTHLY, LIFETIME, TOTAL']
+  PROVIDER varchar(100) [note: 'AI provider the limit applies to; NULL = all providers (token and request limits only)']
+  MODEL varchar(100) [note: 'AI model the limit applies to; NULL = all models of the provider']
+  ENABLED boolean [not null, note: 'Indicates whether the limit is available']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
 
   indexes {
-    (NAME, VALUE, UNIT, PERIOD) [unique]
+    (NAME, VALUE, UNIT, PERIOD, PROVIDER, MODEL) [unique]
+    (ENABLED) [name: 'IDX_LIMIT_ENABLED']
   }
 }
 
-// 4. Plan Feature (link)
+// 4. PLAN_FEATURE
 Table PLAN_FEATURE {
-  PLAN_ID uuid [not null]
-  FEATURE_ID uuid [not null]
-  CREATED_AT timestamp [not null]
+  PLAN_ID uuid [not null, note: 'Reference to PLAN.ID']
+  FEATURE_ID uuid [not null, note: 'Reference to FEATURE.ID']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
 
   indexes {
     (PLAN_ID, FEATURE_ID) [pk]
+    (FEATURE_ID) [name: 'IDX_PLAN_FEATURE_FEATURE_ID']
   }
 }
 
-// 5. Plan Limit (link)
+// 5. PLAN_LIMIT
 Table PLAN_LIMIT {
-  PLAN_ID uuid [not null]
-  LIMIT_ID uuid [not null]
-  CREATED_AT timestamp [not null]
+  PLAN_ID uuid [not null, note: 'Reference to PLAN.ID']
+  LIMIT_ID uuid [not null, note: 'Reference to LIMIT.ID']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
 
   indexes {
     (PLAN_ID, LIMIT_ID) [pk]
+    (LIMIT_ID) [name: 'IDX_PLAN_LIMIT_LIMIT_ID']
   }
 }
 
-// 6. User Subscription
+// 6. USER_SUBSCRIPTION
 Table USER_SUBSCRIPTION {
-  ID uuid [primary key]
-  USER_ID uuid [not null]
-  PLAN_ID uuid [not null]
-  START_DATE timestamp
-  EXPIRATION_DATE timestamp
-  AUTO_RENEW boolean [not null, default: false]
-  STATUS varchar [not null, note: 'CREATED, ACTIVE, PAYMENT_FAILED, CANCELLED, EXPIRED']
-  CANCELLED_AT timestamp
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
-}
-
-// 7. Payment
-Table PAYMENT {
-  ID uuid [primary key]
-  USER_SUBSCRIPTION_ID uuid [not null]
-  AMOUNT decimal [not null]
-  CURRENCY varchar [not null]
-  STATUS varchar [not null, note: 'PENDING, SUCCESS, FAILED, REFUNDED']
-  PAYMENT_PROVIDER varchar [not null]
-  PAYMENT_PROVIDER_TRANSACTION_ID varchar
-  CREATED_AT timestamp [not null]
-  UPDATED_AT timestamp [not null]
+  ID uuid [primary key, note: 'Unique user subscription identifier']
+  USER_ID uuid [not null, note: 'Reference to the user (owned by Identity Component)']
+  PLAN_ID uuid [not null, note: 'Reference to PLAN.ID']
+  START_DATE timestamptz [note: 'Subscription start date']
+  EXPIRATION_DATE timestamptz [note: 'Subscription expiration date']
+  AUTO_RENEW boolean [not null, note: 'Indicates whether automatic renewal is enabled']
+  STATUS varchar(30) [not null, note: 'CREATED, ACTIVE, PAYMENT_FAILED, CANCELLED, EXPIRED']
+  CANCELLED_AT timestamptz [note: 'Cancellation request timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
 
   indexes {
-    (PAYMENT_PROVIDER, PAYMENT_PROVIDER_TRANSACTION_ID) [unique]
+    (USER_ID) [name: 'IDX_USER_SUBSCRIPTION_USER_ID']
+    (EXPIRATION_DATE) [name: 'IDX_USER_SUBSCRIPTION_EXPIRATION', note: 'WHERE STATUS IN (\'ACTIVE\', \'CANCELLED\')']
+  }
+}
+
+// 7. PAYMENT
+Table PAYMENT {
+  ID uuid [primary key, note: 'Unique payment identifier']
+  USER_SUBSCRIPTION_ID uuid [not null, note: 'Reference to USER_SUBSCRIPTION.ID']
+  AMOUNT decimal(12,2) [not null, note: 'Payment amount']
+  CURRENCY varchar(3) [not null, note: 'ISO currency code']
+  STATUS varchar(30) [not null, note: 'PENDING, SUCCESS, FAILED, REFUNDED']
+  PAYMENT_PROVIDER varchar(100) [not null, note: 'Payment provider name']
+  PAYMENT_PROVIDER_TRANSACTION_ID varchar(255) [unique, note: 'External transaction identifier']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (USER_SUBSCRIPTION_ID) [name: 'IDX_PAYMENT_USER_SUBSCRIPTION_ID']
+    (CREATED_AT) [name: 'IDX_PAYMENT_FAILED', note: 'WHERE STATUS = \'FAILED\'']
+  }
+}
+
+// 8. OUTBOX_EVENTS
+Table OUTBOX_EVENTS {
+  ID uuid [primary key, note: 'Unique event identifier']
+  EVENT_TYPE varchar(100) [not null, note: 'Event type']
+  PAYLOAD jsonb [not null, note: 'Event payload']
+  RETRY_COUNT integer [not null, default: 0, note: 'Number of publishing attempts']
+  STATUS varchar(20) [not null, note: 'PENDING, SKIPPED, PUBLISHED, FAILED']
+  PUBLISHED_AT timestamptz [note: 'Successful publishing timestamp']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+
+  indexes {
+    (CREATED_AT) [name: 'IDX_OUTBOX_EVENTS_PENDING', note: 'WHERE STATUS = \'PENDING\'']
+    (STATUS) [name: 'IDX_OUTBOX_EVENTS_STATUS']
   }
 }
 

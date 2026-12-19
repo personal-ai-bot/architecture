@@ -48,24 +48,24 @@ It provides a unified interface for sending notifications and ensures that messa
 
 ### Technology Decisions
 
-| Sl No | Decision Area            | Decision Taken                 |
-|-------|--------------------------|--------------------------------|
-| 01    | Backend framework        | Java, Spring Boot              |
-| 02    | Database                 | AWS RDS                        |
-| 03    | Cache                    | Redis                          |
-| 04    | Secret Management        | AWS Secrets Manager            |
-| 05    | Configuration Management | AWS Parameter Store            |
-| 06    | Messaging Provider       | Kafka                          |
-| 07    | Email Provider           | AWS SES (Simple email Service) |
+| Decision Area            | Decision Taken                 |
+|--------------------------|--------------------------------|
+| Backend framework        | Java, Spring Boot              |
+| Database                 | AWS RDS                        |
+| Cache                    | Redis                          |
+| Secret Management        | AWS Secrets Manager            |
+| Configuration Management | AWS Parameter Store            |
+| Messaging Provider       | Kafka                          |
+| Email Provider           | AWS SES (Simple email Service) |
 
 ### Architecture Decisions
 
-| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                                                     |
-|-------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Component architecture     | Microservices                                                                                                                                                                                                                                                      |
-| 02    | API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                                           |
-| 03    | Asynchronous communication | Event-Driven Architecture over Kafka. Consumes email requests from `paia.send-email-notification.<env>.topic` (shared inbox topic owned by this component) and publishes the result to `paia.sent-email-notification.<env>.topic` through the Transactional Outbox |
-| 04    | Event delivery             | At-least-once; idempotent consumer via the `EVENT` table, DLQ `paia.notification.send-email-notification.<env>.dlq` and a failed-event retry job                                                                                                                   |
+| Decision Area              | Decision Taken                                                                                                                                                                                                                                                     |
+|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Component architecture     | Microservices                                                                                                                                                                                                                                                      |
+| API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                                           |
+| Asynchronous communication | Event-Driven Architecture over Kafka. Consumes email requests from `paia.send-email-notification.<env>.topic` (shared inbox topic owned by this component) and publishes the result to `paia.sent-email-notification.<env>.topic` through the Transactional Outbox |
+| Event delivery             | At-least-once; idempotent consumer via the `EVENT` table, DLQ `paia.notification.send-email-notification.<env>.dlq` and a failed-event retry job                                                                                                                   |
 
 ### Notification Component Decisions
 
@@ -104,7 +104,17 @@ It provides a unified interface for sending notifications and ensures that messa
 
 #### Entity Relationship Diagram
 
-![Notification ER Diagram](./docs/er-diagram.svg)
+=== "Diagram"
+
+    ![Notification ER Diagram](./docs/er-diagram.svg)
+
+=== "DBML (er-diagram.txt)"
+
+    Source for [dbdiagram.io](../../tools/dbdiagram.md), generated from the schema tables below: [`docs/er-diagram.txt`](docs/er-diagram.txt).
+
+    ```text
+    --8<-- "docs/component-level-design/notification-service/docs/er-diagram.txt"
+    ```
 
 #### Database Schema
 
@@ -280,7 +290,7 @@ View required: **No**. The component has a single EVENT table, so there is nothi
 
 ### Scheduled Jobs
 
-#### NS-BG-01 Deletes the expired and unwanted notifications
+#### Deletes the expired and unwanted notifications
 
 | Attribute                     | Value                                                                                                                                   |
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
@@ -301,7 +311,7 @@ View required: **No**. The component has a single EVENT table, so there is nothi
 | **Monitoring and Alerting**   | NA                                                                                                                                      |
 | **Audit**                     | No                                                                                                                                      |
 
-#### NS-BG-02 Retry failed notifications
+#### Retry failed notifications
 
 | Attribute                     | Value                                                                                                                                                                               |
 |-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
