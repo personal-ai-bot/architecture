@@ -875,10 +875,11 @@ sequenceDiagram
 
 ### Application Components
 
-| Attribute               | Description                                                                                                          |
-|-------------------------|----------------------------------------------------------------------------------------------------------------------|
-| Orchestration Component | Caller over gRPC; ensures conversations exist (with their `workspaceId`) and supplies messages and execution details |
-| Assistant Component     | Owner of the workspaces that conversations reference by `WORKSPACE_ID` (reference only; no call)                     |
+| Attribute               | Description                                                                                                                                                                       |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Orchestration Component | Caller over gRPC; ensures conversations exist (with their `workspaceId`) and supplies messages and execution details                                                              |
+| Assistant Component     | Owner of the workspaces that conversations reference by `WORKSPACE_ID` (reference only; no call)                                                                                  |
+| Audit Component         | Receives an `AUDIT_ACTIVITY_RECORDED` event on [`paia.audit-details.<env>.topic`](../audit-service/readme.md#audit-details-topic) for every API, job and topic marked Audit = Yes |
 
 ### Infrastructure Providers
 

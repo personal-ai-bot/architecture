@@ -1,0 +1,44 @@
+// Generated from the Database Schema tables of the component page.
+// Regenerate with tables_to_dbml.py; do not edit by hand.
+
+// 1. ACTION
+Table ACTION {
+  ID uuid [primary key, note: 'Action identifier']
+  NAME varchar(100) [not null, unique, note: 'Action name']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+}
+
+// 2. AUDIT_DETAILS
+Table AUDIT_DETAILS {
+  ID uuid [not null, note: 'Audit record identifier (UUIDv7)']
+  EVENT_ID uuid [not null, note: 'Producer event identifier; unique through PROCESSED_EVENTS']
+  USER_ID uuid [note: 'Associated user (Identity-owned, no FK); null for system actions']
+  ACTOR_TYPE varchar(30) [not null, note: 'USER, ADMIN, SERVICE, SYSTEM']
+  ACTION_ID uuid [not null, note: 'Reference to ACTION']
+  RESOURCE_TYPE varchar(100) [note: 'Type of the affected resource']
+  RESOURCE_ID varchar(255) [note: 'Identifier of the affected resource']
+  OUTCOME varchar(30) [not null, note: 'SUCCESS, FAILURE, DENIED']
+  ACTION_TIME timestamptz [not null, note: 'Time the activity occurred; partition key']
+  DEVICE jsonb [note: 'Device and request metadata (deviceId, ipAddress, userAgent)']
+  CORRELATION_ID varchar(100) [note: 'Correlation identifier across components']
+  SOURCE varchar(100) [not null, note: 'Producer component']
+  CREATED_AT timestamptz [not null, note: 'Time persisted by the Audit Component']
+
+  indexes {
+    (ID, ACTION_TIME) [pk]
+    (USER_ID, ACTION_TIME DESC, ID DESC) [name: 'IDX_AUDIT_DETAILS_USER_TIME']
+    (ACTION_ID, ACTION_TIME DESC, ID DESC) [name: 'IDX_AUDIT_DETAILS_ACTION_TIME']
+  }
+}
+
+// 3. PROCESSED_EVENTS
+Table PROCESSED_EVENTS {
+  ID uuid [primary key, note: 'Record identifier']
+  EVENT_ID uuid [not null, unique, note: 'Producer event identifier']
+  SOURCE varchar(100) [not null, note: 'Producer component']
+  CREATED_AT timestamptz [not null, note: 'Processing (record creation) timestamp']
+}
+
+// Relationships
+Ref: ACTION.ID < AUDIT_DETAILS.ACTION_ID

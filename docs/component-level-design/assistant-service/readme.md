@@ -138,7 +138,7 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 | Workspace deletion       | Disable only (MVP): DELETE sets `ENABLED = FALSE`. The workspace, its artifacts and its conversations are retained; no new prompts can be submitted in it                                                                                                           |
 | Workspace sharing        | Not supported ([Workspace Model decision](../../requirements/pending-product-decisions.md)); the creator is the only owner                                                                                                                                          |
 | Workspace configuration  | One-to-one with the workspace (`UNIQUE (WORKSPACE_ID)`); the configuration is identified by the workspace, so its APIs have no `{configurationId}`                                                                                                                  |
-| Missing configuration    | Optional. When none exists, Retrieve Enabled Artifacts returns `"configuration": null` and Orchestration Component applies platform defaults, with memory off                                                                                                                        |
+| Missing configuration    | Optional. When none exists, Retrieve Enabled Artifacts returns `"configuration": null` and Orchestration Component applies platform defaults, with memory off                                                                                                       |
 | Single retrieval         | Configuration and enabled artifacts are returned by one operation, so Orchestration Component makes one call per prompt                                                                                                                                             |
 | Memory opt-in            | Memory is off by default and enabled per workspace by the user (`enableMemory`). Orchestration Component reads and writes memory only when the flag is true, and passes it on the execution result so the Memory Component stores nothing for workspaces without it |
 | Configuration versioning | Not in the MVP. Can be added later to reproduce the behavior of earlier conversations                                                                                                                                                                               |
@@ -1584,7 +1584,7 @@ No cleanup scheduler is required for the MVP unless object-storage upload workfl
 | **Batch Size**                | TBD                                                                                                                   |
 | **Concurrency**               | TBD                                                                                                                   |
 | **Monitoring and Alerting**   | TBD                                                                                                                   |
-| **Audit**                     | TBD                                                                                                                   |
+| **Audit**                     | Yes                                                                                                                   |
 
 #### Orphaned object cleanup
 
@@ -1605,7 +1605,7 @@ No cleanup scheduler is required for the MVP unless object-storage upload workfl
 | **Batch Size**                | TBD                                                                                                                                                                                                |
 | **Concurrency**               | TBD                                                                                                                                                                                                |
 | **Monitoring and Alerting**   | TBD                                                                                                                                                                                                |
-| **Audit**                     | TBD                                                                                                                                                                                                |
+| **Audit**                     | No                                                                                                                                                                                                 |
 
 ### Sequence Diagrams
 
@@ -1810,6 +1810,7 @@ sequenceDiagram
 | Orchestration Component | Consumer of a workspace's configuration and enabled artifacts (gRPC, with `workspaceId`); provider of the model catalog used to validate `DEFAULT_MODEL` and `TEMPERATURE` (gRPC, cached) |
 | Conversation Component  | Stores conversations against workspace IDs owned here (reference only; no call in either direction)                                                                                       |
 | Subscription Component  | Subscription restriction checks when creating or enabling artifacts                                                                                                                       |
+| Audit Component         | Receives an `AUDIT_ACTIVITY_RECORDED` event on [`paia.audit-details.<env>.topic`](../audit-service/readme.md#audit-details-topic) for every API, job and topic marked Audit = Yes         |
 
 ### Infrastructure Providers
 

@@ -8,3 +8,4 @@
 - [Orchestration Component](orchestration-service/readme.md)
 - [Subscription Component](subscription-management-service/readme.md)
 - [Usage Component](usage-service/readme.md)
+- [Audit Component](audit-service/readme.md)

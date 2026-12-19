@@ -706,7 +706,7 @@ View required: **No**. Every API reads one table, or joins USERS with USER_PROFI
 | **Authentication**               | Yes                        |
 | **Authorization**                | No                         |
 | **Caching**                      | No                         |
-| **Audit**                        | No                         |
+| **Audit**                        | Yes                        |
 | **Synchronous/Asynchronous**     | Synchronous                |
 | **Number of request per second** |                            |
 | **Idempotency**                  | Yes                        |
@@ -1056,7 +1056,7 @@ View required: **No**. Every API reads one table, or joins USERS with USER_PROFI
 | **Batch Size**                | 10                                                                                |
 | **Concurrency**               | Yes                                                                               |
 | **Monitoring and Alerting**   | NA                                                                                |
-| **Audit**                     | No                                                                                |
+| **Audit**                     | Yes                                                                               |
 
 #### Account deletion retry
 
@@ -1076,7 +1076,7 @@ View required: **No**. Every API reads one table, or joins USERS with USER_PROFI
 | **Batch Size**                | 100                                         |
 | **Concurrency**               | Yes                                         |
 | **Monitoring and Alerting**   | NA                                          |
-| **Audit**                     | No                                          |
+| **Audit**                     | Yes                                         |
 
 #### Outbox failed event retry
 
@@ -1598,9 +1598,10 @@ sequenceDiagram
 
 ### Application Components
 
-| Attribute              | Description                              |
-|------------------------|------------------------------------------|
-| Notification Component | For sending email notifications to users |
+| Attribute              | Description                                                                                                                                                                       |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Notification Component | For sending email notifications to users                                                                                                                                          |
+| Audit Component        | Receives an `AUDIT_ACTIVITY_RECORDED` event on [`paia.audit-details.<env>.topic`](../audit-service/readme.md#audit-details-topic) for every API, job and topic marked Audit = Yes |
 
 ### Infrastructure Providers
 

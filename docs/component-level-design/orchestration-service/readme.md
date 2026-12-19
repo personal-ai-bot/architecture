@@ -125,7 +125,7 @@ The Orchestration Component does not own the following; they belong to other com
 | Distributed execution state                    | Not required for streaming. The only cross-instance need is cancellation, handled by a Redis cancellation signal (key with TTL + pub/sub)                                                                                                                                                                                                                                                       |
 | Cancellation                                   | Separate POST endpoint, reachable on any instance; it signals the executing instance through Redis. Closing the SSE connection also cancels                                                                                                                                                                                                                                                     |
 | Conversation persistence and execution history | Owned by Conversation Component; Orchestration keeps nothing durable                                                                                                                                                                                                                                                                                                                            |
-| Instance failure                               | The stream disconnects. The client reloads the persisted history and retries or regenerates; the [Stale execution reconciliation](#stale-execution-reconciliation) job marks executions left in `PROCESSING` as failed                                                                                                                                                                                                                                       |
+| Instance failure                               | The stream disconnects. The client reloads the persisted history and retries or regenerates; the [Stale execution reconciliation](#stale-execution-reconciliation) job marks executions left in `PROCESSING` as failed                                                                                                                                                                          |
 | SSE event names                                | `message.started`, `message.delta`, then exactly one of `message.completed`, `message.failed` or `message.cancelled`                                                                                                                                                                                                                                                                            |
 
 ---
@@ -383,18 +383,18 @@ Returns the models available to the authenticated user, based on their subscript
 
 **Event Ownership**
 
-| Attribute                | Value                                                                                                                                                  |
-|--------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Event Name**           | USER_QUERY_EXECUTION_COMPLETED, USER_QUERY_EXECUTION_FAILED, USER_QUERY_EXECUTION_CANCELLED                                                            |
-| **Producer**             | Orchestration Component                                                                                                                                |
-| **Consumers**            | Usage Component, Memory Component                                                                                                                      |
+| Attribute                | Value                                                                                                                                                                                                               |
+|--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Event Name**           | USER_QUERY_EXECUTION_COMPLETED, USER_QUERY_EXECUTION_FAILED, USER_QUERY_EXECUTION_CANCELLED                                                                                                                         |
+| **Producer**             | Orchestration Component                                                                                                                                                                                             |
+| **Consumers**            | Usage Component, Memory Component                                                                                                                                                                                   |
 | **Trigger**              | Conversation Component has acknowledged the final save of the execution (completed, failed or cancelled), or the [Stale execution reconciliation](#stale-execution-reconciliation) job has failed a stale execution |
-| **Payload Schema**       | See the Kafka Success / Kafka Failure tabs below                                                                                                       |
-| **Delivery Requirement** | At-least-once while the publishing instance is alive (idempotent producer, `acks=all`, retries); idempotent consumers                                  |
-| **Ordering Requirement** | Yes, per key                                                                                                                                           |
-| **Retry Policy**         | Producer: 3 retries with exponential backoff. Consumers: 3 retries, exponential backoff, then DLQ                                                      |
-| **Retention**            | 7 days                                                                                                                                                 |
-| **Sensitivity**          | Internal                                                                                                                                               |
+| **Payload Schema**       | See the Kafka Success / Kafka Failure tabs below                                                                                                                                                                    |
+| **Delivery Requirement** | At-least-once while the publishing instance is alive (idempotent producer, `acks=all`, retries); idempotent consumers                                                                                               |
+| **Ordering Requirement** | Yes, per key                                                                                                                                                                                                        |
+| **Retry Policy**         | Producer: 3 retries with exponential backoff. Consumers: 3 retries, exponential backoff, then DLQ                                                                                                                   |
+| **Retention**            | 7 days                                                                                                                                                                                                              |
+| **Sensitivity**          | Internal                                                                                                                                                                                                            |
 
 **Partition Configuration**
 
@@ -657,6 +657,7 @@ sequenceDiagram
 | Assistant Component    | Returns the workspace's configuration and enabled artifacts and validates the workspace (gRPC). Also calls this component's List Available Models to check a workspace's `defaultModel` |
 | Subscription Component | gRPC. Validate subscription-based model and feature access                                                                                                                              |
 | Usage Component        | gRPC. Reserve quota before every model execution (Reserve Quota API); reconciliation happens asynchronously from Conversation Component\'s execution events                             |
+| Audit Component        | Receives an `AUDIT_ACTIVITY_RECORDED` event on [`paia.audit-details.<env>.topic`](../audit-service/readme.md#audit-details-topic) for every API, job and topic marked Audit = Yes       |
 
 ### Infrastructure Providers
 

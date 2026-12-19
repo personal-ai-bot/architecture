@@ -31,7 +31,7 @@
 
 - Request/response headers, distributed tracing, the error response format and HTTP status codes are defined in the [API Guidelines](../../guidelines/api-guidelines.md). Event equivalents are in the [Event Guidelines](../../guidelines/event-guidelines.md).
 
-- **Audit Logging:** APIs must log relevant audit events for critical operations. Audit logs should include the following information:
+- **Audit Logging:** APIs must log relevant audit events for critical operations by publishing them to the [Audit Details topic](../audit-service/readme.md#audit-details-topic) (see the [Audit Component](../audit-service/readme.md)). Audit logs should include the following information:
 
 
 | Property           | Description                                     |

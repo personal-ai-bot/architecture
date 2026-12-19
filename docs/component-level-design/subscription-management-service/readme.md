@@ -1800,11 +1800,12 @@ sequenceDiagram
 
 ### Application Components
 
-| Attribute              | Description                                                                                                |
-|------------------------|------------------------------------------------------------------------------------------------------------|
-| Identity Component     | Provides the authenticated user identity                                                                   |
-| Usage Component        | Tracks and reports actual usage and enforces quotas; consumes plan-limit and subscription lifecycle events |
-| Notification Component | Sends subscription-related notifications                                                                   |
+| Attribute              | Description                                                                                                                                                                       |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Identity Component     | Provides the authenticated user identity                                                                                                                                          |
+| Usage Component        | Tracks and reports actual usage and enforces quotas; consumes plan-limit and subscription lifecycle events                                                                        |
+| Notification Component | Sends subscription-related notifications                                                                                                                                          |
+| Audit Component        | Receives an `AUDIT_ACTIVITY_RECORDED` event on [`paia.audit-details.<env>.topic`](../audit-service/readme.md#audit-details-topic) for every API, job and topic marked Audit = Yes |
 
 ### Infrastructure Providers
 

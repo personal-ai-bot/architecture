@@ -2,23 +2,23 @@
 
 - The following table provides a template for documenting the key attributes of an API endpoint:
 
-| Attribute                        | Value                                                |
-|----------------------------------|------------------------------------------------------|
-| **Protocol**                     | REST / GRAPH QL / GRPC / Web Socket / Webhook / SSE  |
-| **Method**                       | GET / PUT / POST / PATCH / DELETE / QUERY            |
-| **Endpoint**                     | `/<service-differentiator>/api/<version>/<endpoint>` |
-| **Timeout**                      | 60 seconds                                           |
-| **Authentication**               | Yes / No                                             |
-| **Authorization**                | Yes / No                                             |
-| **Caching**                      | Yes / No                                             |
-| **Audit**                        | Yes / No                                             |
-| **Synchronous/Asynchronous**     | Synchronous / Asynchronous                           |
-| **Idempotency**                  | Yes / No                                             |
-| **Pagination**                   | Yes / No (Only for GET and QUERY)                    |
-| **Internal/External API**        | Internal / External                                  |
-| **Read/Write Heavy Operation**   | Read Heavy / Write Heavy                             |
-| **Number of request per second** | Expected peak RPS (blank if unknown)                 |
-| **Success Http Status Code**     | 200 OK / 201 CREATED / 202 ACCEPTED / 204 NO_CONTENT |
+| Attribute                        | Value                                                                                                                                 |
+|----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| **Protocol**                     | REST / GRAPH QL / GRPC / Web Socket / Webhook / SSE                                                                                   |
+| **Method**                       | GET / PUT / POST / PATCH / DELETE / QUERY                                                                                             |
+| **Endpoint**                     | `/<service-differentiator>/api/<version>/<endpoint>`                                                                                  |
+| **Timeout**                      | 60 seconds                                                                                                                            |
+| **Authentication**               | Yes / No                                                                                                                              |
+| **Authorization**                | Yes / No                                                                                                                              |
+| **Caching**                      | Yes / No                                                                                                                              |
+| **Audit**                        | Yes (publish an audit event to the [Audit Details topic](../component-level-design/audit-service/readme.md#audit-details-topic)) / No |
+| **Synchronous/Asynchronous**     | Synchronous / Asynchronous                                                                                                            |
+| **Idempotency**                  | Yes / No                                                                                                                              |
+| **Pagination**                   | Yes / No (Only for GET and QUERY)                                                                                                     |
+| **Internal/External API**        | Internal / External                                                                                                                   |
+| **Read/Write Heavy Operation**   | Read Heavy / Write Heavy                                                                                                              |
+| **Number of request per second** | Expected peak RPS (blank if unknown)                                                                                                  |
+| **Success Http Status Code**     | 200 OK / 201 CREATED / 202 ACCEPTED / 204 NO_CONTENT                                                                                  |
 
 - Default Request Headers
 
