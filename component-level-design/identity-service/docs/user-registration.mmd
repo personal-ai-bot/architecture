@@ -1,0 +1,68 @@
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Identity as Identity Service
+    participant DB as PostgreSQL
+    participant Broker as Message Broker
+    participant Notification as Notification Service
+    participant IAM as Identity And Access Management
+
+    User->>Client: Submit registration details
+    Client->>Identity: POST /registrations
+    Identity->>IAM: Create unconfirmed user
+    IAM-->>Identity: User created
+
+    Identity->>DB: Transaction: create user, OTP and outbox event
+    DB-->>Identity: Commit successful
+    Identity-->>Client: 202 Accepted
+    Client-->>User: Show OTP verification screen
+
+    Note over Identity,DB: Internal Outbox Publisher periodically polls pending events
+    Identity->>DB: Fetch pending OTP outbox events
+    DB-->>Identity: OTP Registration notification event
+    Identity->>Broker: Publish OTP registration event
+    Identity->>DB: Mark event as published
+    Broker->>Notification: Deliver event
+    Notification->>User: Send registration OTP email
+
+    alt User requests OTP resend
+        User->>Client: Click Resend OTP
+        Client->>Identity: POST /email-verifications/resend
+        Identity->>DB: Check registration status and resend limits
+        DB-->>Identity: Registration pending
+
+        Identity->>Identity: Generate new OTP and hash
+        Identity->>DB: Transaction: invalidate old OTP, save new OTP and outbox event
+        DB-->>Identity: Commit successful
+        Identity-->>Client: 202 Accepted
+        Client-->>User: Show resend confirmation
+
+        Note over Identity,DB: Internal Outbox Publisher periodically polls pending events
+        Identity->>DB: Fetch pending OTP outbox events
+        DB-->>Identity: OTP Resend notification event
+        Identity->>Broker: Publish resend event
+        Identity->>DB: Mark event as published
+        Broker->>Notification: Deliver event
+        Notification->>User: Send new OTP email
+    end
+
+    User->>Client: Submit OTP
+    Client->>Identity: POST /email-verifications
+    Identity->>DB: Validate OTP, expiry and attempts
+
+    alt OTP is VALID
+        DB-->>Identity: OTP valid
+
+        Identity->>IAM: Confirm user
+        IAM-->>Identity: User confirmed
+        Identity->>DB: Mark OTP verified, user active and email verified
+        Identity->>IAM: Authenticate user
+        IAM-->>Identity: Return tokens
+        Identity->>Client: Return user details and tokens
+        Client-->>User: Navigate to home
+    else OTP is INVALID
+        Identity->>Client: Verification failure message
+        Client-->>User: Show error message
+    end

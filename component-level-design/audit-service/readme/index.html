@@ -1,0 +1,4945 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal AI Assistant - Your AI. Your way.">
+      
+      
+      
+        <link rel="canonical" href="https://personal-ai-bot.github.io/architecture/component-level-design/audit-service/readme/">
+      
+      
+        <link rel="prev" href="../../usage-service/readme/">
+      
+      
+        <link rel="next" href="../../../adr/2026/file-management-service/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Audit - Personal AI Assistant</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#audit-component" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Personal AI Assistant" class="md-header__button md-logo" aria-label="Personal AI Assistant" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Personal AI Assistant
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Audit
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1M8 13h8v-2H8zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 5-5 5 5 0 0 0-5-5"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5M7 15a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/personal-ai-bot/architecture" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    personal-ai-bot/architecture
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../requirements/overview/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Requirements
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../high-level-design/design-principles/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../adr/2026/file-management-service/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Decision Records
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../guidelines/api-guidelines/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guidelines
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../tools/mermaid/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Personal AI Assistant" class="md-nav__button md-logo" aria-label="Personal AI Assistant" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/></svg>
+
+    </a>
+    Personal AI Assistant
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/personal-ai-bot/architecture" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    personal-ai-bot/architecture
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functional Requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Functional Requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/accounts-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accounts and Access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/workspaces-and-assistants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workspaces and Assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/chat-experience/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat Experience
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/knowledge-and-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge and Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/ai-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/subscription-usage-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subscription, Usage and Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/safety-privacy-and-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Safety, Privacy and Audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Non-Functional Requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Non-Functional Requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/performance-and-scalability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and Scalability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/availability-and-reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Availability and Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/security-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security and Access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/observability-and-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability and Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/ai-quality-and-cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI Quality and Cost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/maintainability-and-extensibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainability and Extensibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/user-experience/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Experience
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/security-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/pending-product-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pending Product Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/status-and-traceability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status and Traceability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../high-level-design/design-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../high-level-design/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High Level Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Component Level Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Component Level Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general-guidelines/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Common Standards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../identity-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../notification-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../subscription-management-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subscription
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../assistant-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../conversation-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conversation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orchestration-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orchestration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functional Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#non-functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Functional Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#responsibility-and-boundary-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Responsibility and boundary definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technology-and-architecture-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technology and architecture decisions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Technology and architecture decisions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#technology-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technology Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#architecture-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#audit-component-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit Component Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detailed-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Detailed Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#database-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chosen-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chosen Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entity-relationship-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entity Relationship Diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Schema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database Schema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. ACTION
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-audit_details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. AUDIT_DETAILS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-processed_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. PROCESSED_EVENTS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#archival-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Archival (later)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API Specifications
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API Specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#health-check-endpoint-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health Check Endpoint API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search-audit-records-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search Audit Records API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topic-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topic Specifications
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Topic Specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#audit-details-topic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit Details Topic
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scheduled-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled Jobs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scheduled Jobs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#partition-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partition maintenance
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sequence-diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequence Diagrams
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sequence Diagrams">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ingest-audit-event-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ingest Audit Event Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search-audit-records-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search Audit Records Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#monitoring-and-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring and Observability
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#application-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application Components
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#infrastructure-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infrastructure Providers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision Records
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decision Records
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/2026/file-management-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/2026/frontend-application-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frontend Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/2026/knowledge-management-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guidelines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guidelines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/api-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/event-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/database-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/background-job-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Background Job
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/coding-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/mermaid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mermaid
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/dbdiagram/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    dbdiagram.io
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functional Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#non-functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Functional Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#responsibility-and-boundary-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Responsibility and boundary definition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technology-and-architecture-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technology and architecture decisions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Technology and architecture decisions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#technology-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technology Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#architecture-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#audit-component-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit Component Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detailed-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Detailed Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#database-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chosen-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chosen Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entity-relationship-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entity Relationship Diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Schema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database Schema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. ACTION
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-audit_details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. AUDIT_DETAILS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-processed_events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. PROCESSED_EVENTS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#archival-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Archival (later)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API Specifications
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API Specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#health-check-endpoint-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health Check Endpoint API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search-audit-records-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search Audit Records API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topic-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topic Specifications
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Topic Specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#audit-details-topic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit Details Topic
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scheduled-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled Jobs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scheduled Jobs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#partition-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partition maintenance
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sequence-diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequence Diagrams
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sequence Diagrams">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ingest-audit-event-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ingest Audit Event Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search-audit-records-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search Audit Records Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#monitoring-and-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring and Observability
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#application-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application Components
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#infrastructure-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infrastructure Providers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/personal-ai-bot/architecture/edit/main/docs/component-level-design/audit-service/readme.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/personal-ai-bot/architecture/raw/main/docs/component-level-design/audit-service/readme.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="audit-component">Audit Component<a class="headerlink" href="#audit-component" title="Permanent link">&para;</a></h1>
+<h2 id="introduction">Introduction<a class="headerlink" href="#introduction" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The Audit Component provides centralized audit logging for the platform. Every platform component publishes audit events to one common Kafka topic; the Audit Component consumes them and keeps an immutable, append-only record of security-sensitive and important user activities.</li>
+<li>It lets authorized administrators search and view audit records for security investigations, operational monitoring and compliance.</li>
+<li>Producer components own the business decision of <em>what</em> is audited. The Audit Component owns ingestion, validation, immutable persistence, authorized retrieval and, in a later iteration, archival to object storage.</li>
+</ul>
+<hr />
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<h3 id="functional-requirements">Functional Requirements<a class="headerlink" href="#functional-requirements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Consume audit events published by all platform components on the <a href="#audit-details-topic">Audit Details Topic</a></td>
+</tr>
+<tr>
+<td>02</td>
+<td>Validate the structure of every audit event; send invalid or unprocessable events to the DLQ</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Ignore duplicate deliveries of the same event (event ID based idempotency)</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Register unknown action names automatically; producers never register actions manually</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Store audit records append-only: no update or delete operations, through the API or in normal application workflows</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Record user activities and security-sensitive operations with actor, action, resource, timestamp and outcome</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Record integration configuration and tool execution activities (MCP configuration, agent, skill, tool and model executions)</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Provide authorized administrators with a search API over audit records (filters and cursor pagination)</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Enforce role-based access and access scope on every search; a user ID in the query is never proof of authorization</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Record administrative access to the Audit Component itself</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Follow the applicable audit retention policy; archival of historical records to low-cost object storage is planned for a later iteration</td>
+</tr>
+</tbody>
+</table>
+<h3 id="non-functional-requirements">Non-Functional Requirements<a class="headerlink" href="#non-functional-requirements" title="Permanent link">&para;</a></h3>
+<p>Common NFRs are defined in <a href="../../general-guidelines/readme/">General Guidelines</a>. List only component-specific NFRs here.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Write throughput</td>
+<td>The component is write heavy: prioritize insert throughput and keep only the indexes the search API needs, because every extra index raises write cost</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Immutability</td>
+<td>The application database role has only INSERT and SELECT; a separate administrative role owns the schema and partition management</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Durability</td>
+<td>No audit event is lost during a database outage: the Kafka offset is committed only after the database transaction commits</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Data minimization</td>
+<td>Audit records hold only the metadata needed for audit and investigation; never passwords, OTPs, tokens, API keys, secrets, prompts or model responses</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Search abuse</td>
+<td>Search APIs apply rate limits, a maximum page size and a maximum date range</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Transport</td>
+<td>TLS for API and Kafka communication; database and object storage encrypted at rest</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Observability</td>
+<td>Logs carry correlation and event IDs but never audit payload contents</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="responsibility-and-boundary-definition">Responsibility and boundary definition<a class="headerlink" href="#responsibility-and-boundary-definition" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Responsibility</th>
+<th>Audit Component</th>
+<th>Producer Components</th>
+<th>Identity Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decide which activities are audited and name the actions</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes (for its own activities)</td>
+</tr>
+<tr>
+<td>Publish audit events in the standard contract</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes (for its own activities)</td>
+</tr>
+<tr>
+<td>Keep passwords, OTPs, tokens, secrets and prompts out of audit events</td>
+<td>Partially (stores only contract fields)</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Consume, validate and deduplicate audit events</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Register action names</td>
+<td>Yes (automatic)</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Immutable audit record storage</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Authorized audit search and retrieval</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Authenticate users and issue role claims</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Archival to object storage, restoration, historical analytics</td>
+<td>No (later iteration)</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Define the audit retention policy</td>
+<td>No (follows the applicable policy)</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="technology-and-architecture-decisions">Technology and architecture decisions<a class="headerlink" href="#technology-and-architecture-decisions" title="Permanent link">&para;</a></h2>
+<h3 id="technology-decisions">Technology Decisions<a class="headerlink" href="#technology-decisions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Decision Area</th>
+<th>Decision Taken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend framework</td>
+<td>Java, Spring Boot</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>AWS RDS for PostgreSQL</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>Not used</td>
+</tr>
+<tr>
+<td>Secret Management</td>
+<td>AWS Secrets Manager</td>
+</tr>
+<tr>
+<td>Configuration Management</td>
+<td>AWS Parameter Store</td>
+</tr>
+<tr>
+<td>Messaging Provider</td>
+<td>Kafka</td>
+</tr>
+<tr>
+<td>Object Storage</td>
+<td>AWS S3 (archival, later iteration)</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Platform IAM (Identity Component)</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Role-based access control</td>
+</tr>
+</tbody>
+</table>
+<h3 id="architecture-decisions">Architecture Decisions<a class="headerlink" href="#architecture-decisions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Decision Area</th>
+<th>Decision Taken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Component architecture</td>
+<td>Microservices</td>
+</tr>
+<tr>
+<td>API communication</td>
+<td>REST APIs (Synchronous)</td>
+</tr>
+<tr>
+<td>Asynchronous communication</td>
+<td>Event-Driven Architecture over Kafka: consumes <code>paia.audit-details.&lt;env&gt;.topic</code>; produces no topics, so no outbox. Consumes idempotently (<code>PROCESSED_EVENTS</code>) with a DLQ and retry</td>
+</tr>
+<tr>
+<td>Event delivery</td>
+<td>At-least-once (producer outbox where the producer has one + idempotent consumer)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="audit-component-decisions">Audit Component Decisions<a class="headerlink" href="#audit-component-decisions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Decision Area</th>
+<th>Decision Taken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service ownership</td>
+<td>One centralized Audit Component for all platform components</td>
+</tr>
+<tr>
+<td>Action ownership</td>
+<td>Producer components define action names and their business meaning; the Audit Component only validates and stores them</td>
+</tr>
+<tr>
+<td>Topic ownership</td>
+<td>The Audit Component owns the schema of the shared <code>paia.audit-details.&lt;env&gt;.topic</code>, which every component publishes to (a shared inbox topic is owned by its consumer)</td>
+</tr>
+<tr>
+<td>Event format</td>
+<td>Standard event envelope; <code>eventType</code> is <code>AUDIT_ACTIVITY_RECORDED</code>, <code>timestamp</code> is the time the activity occurred, and <code>data.action</code> carries the action name</td>
+</tr>
+<tr>
+<td>Action registration</td>
+<td>Unknown action names are registered automatically with an atomic <code>INSERT … ON CONFLICT (NAME) DO NOTHING</code>, then read back; the unique <code>ACTION.NAME</code> prevents duplicates under concurrency</td>
+</tr>
+<tr>
+<td>Persistence</td>
+<td>Append-only. No update or delete API and no update or delete queries in normal workflows. The application role has INSERT and SELECT only; no UPDATE, DELETE, table ownership or partition management privileges</td>
+</tr>
+<tr>
+<td>Tamper protection</td>
+<td>A privileged database administrator can still change data. Independently protected backups, immutable archives and tamper-evident verification are later controls</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td><code>PROCESSED_EVENTS</code> keeps one row per event ID, inserted in the same transaction as the audit record. It gives global event ID uniqueness even though <code>AUDIT_DETAILS</code> is partitioned</td>
+</tr>
+<tr>
+<td>Partitioning</td>
+<td><code>AUDIT_DETAILS</code> is range-partitioned by <code>ACTION_TIME</code>, one partition per month, from the first release, plus a <code>DEFAULT</code> partition for out-of-range times. The <a href="#partition-maintenance">Partition maintenance</a> job creates future partitions</td>
+</tr>
+<tr>
+<td>Mandatory columns</td>
+<td><code>AUDIT_DETAILS</code> and <code>PROCESSED_EVENTS</code> have <code>CREATED_AT</code> but no <code>UPDATED_AT</code>: their rows are never updated. This is a deliberate exception to the <a href="../../../guidelines/database-guidelines/#mandatory-columns">database guideline</a></td>
+</tr>
+<tr>
+<td>Stored fields</td>
+<td>Only the contract fields are stored. Unknown optional fields are tolerated but not persisted, so stray data in an event is never kept</td>
+</tr>
+<tr>
+<td>Pagination</td>
+<td>Cursor-based, ordered by <code>ACTION_TIME DESC, ID DESC</code>. Deep offset pagination becomes expensive as the table grows</td>
+</tr>
+<tr>
+<td>Self audit</td>
+<td>Searches are audited. The Audit Component writes its own record directly to its database (<code>SOURCE = audit-service</code>), without a Kafka round trip</td>
+</tr>
+<tr>
+<td>Historical storage</td>
+<td>PostgreSQL stays the active search store; object storage becomes the long-term archive in a later iteration (see <a href="#archival-later">Archival (later)</a>)</td>
+</tr>
+<tr>
+<td>Retention</td>
+<td>Follows the applicable audit retention policy (not yet defined)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="detailed-design">Detailed Design<a class="headerlink" href="#detailed-design" title="Permanent link">&para;</a></h2>
+<h3 id="database-design">Database Design<a class="headerlink" href="#database-design" title="Permanent link">&para;</a></h3>
+<h4 id="chosen-database">Chosen Database<a class="headerlink" href="#chosen-database" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ACID</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>CAP</strong></td>
+<td>Consistency over Availability</td>
+</tr>
+<tr>
+<td><strong>Structured / Unstructured</strong></td>
+<td>Structured</td>
+</tr>
+<tr>
+<td><strong>Read Heavy / Write Heavy</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>High Availability</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Multi-AZ support</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Read Replicas</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Automated backups</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Point in time recovery</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Encryption at rest and in transit</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Multi-region disaster recovery</strong></td>
+<td>Required</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Audit ingestion is write heavy and must never lose or duplicate a record. A relational database gives reliable transactional inserts with ACID guarantees, time-based table partitioning, indexing for the search queries, and mature backup and recovery.</li>
+<li>We can go with Amazon RDS for PostgreSQL for the Audit Component database.</li>
+</ul>
+<h4 id="entity-relationship-diagram">Entity Relationship Diagram<a class="headerlink" href="#entity-relationship-diagram" title="Permanent link">&para;</a></h4>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Diagram</label><label for="__tabbed_1_2">DBML (er-diagram.txt)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<pre class="mermaid"><code>erDiagram
+    ACTION ||--o{ AUDIT_DETAILS : "classifies"
+    PROCESSED_EVENTS ||--|| AUDIT_DETAILS : "deduplicates (same EVENT_ID)"
+    ACTION {
+        UUID ID PK
+        VARCHAR NAME UK
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }
+    AUDIT_DETAILS {
+        UUID ID PK
+        TIMESTAMPTZ ACTION_TIME PK "partition key"
+        UUID EVENT_ID "producer event id, no FK"
+        UUID USER_ID "owned by Identity, no FK"
+        VARCHAR ACTOR_TYPE
+        UUID ACTION_ID FK
+        VARCHAR RESOURCE_TYPE
+        VARCHAR RESOURCE_ID "owned by producer, no FK"
+        VARCHAR OUTCOME
+        JSONB DEVICE
+        VARCHAR CORRELATION_ID "tracing id, no FK"
+        VARCHAR SOURCE
+        TIMESTAMPTZ CREATED_AT
+    }
+    PROCESSED_EVENTS {
+        UUID ID PK
+        UUID EVENT_ID UK
+        VARCHAR SOURCE
+        TIMESTAMPTZ CREATED_AT
+    }</code></pre>
+</div>
+<div class="tabbed-block">
+<p>Source for <a href="../../../tools/dbdiagram/">dbdiagram.io</a>, generated from the schema tables below: <a href="../docs/er-diagram.txt"><code>docs/er-diagram.txt</code></a>.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>// Generated from the Database Schema tables of the component page.
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>// Regenerate with tables_to_dbml.py; do not edit by hand.
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>// 1. ACTION
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Table ACTION {
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  ID uuid [primary key, note: 'Action identifier']
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  NAME varchar(100) [not null, unique, note: 'Action name']
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  UPDATED_AT timestamptz [not null, note: 'Last updated timestamp']
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>}
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>// 2. AUDIT_DETAILS
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>Table AUDIT_DETAILS {
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  ID uuid [not null, note: 'Audit record identifier (UUIDv7)']
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  EVENT_ID uuid [not null, note: 'Producer event identifier; unique through PROCESSED_EVENTS']
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  USER_ID uuid [note: 'Associated user (Identity-owned, no FK); null for system actions']
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  ACTOR_TYPE varchar(30) [not null, note: 'USER, ADMIN, SERVICE, SYSTEM']
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  ACTION_ID uuid [not null, note: 'Reference to ACTION']
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  RESOURCE_TYPE varchar(100) [note: 'Type of the affected resource']
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>  RESOURCE_ID varchar(255) [note: 'Identifier of the affected resource']
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>  OUTCOME varchar(30) [not null, note: 'SUCCESS, FAILURE, DENIED']
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>  ACTION_TIME timestamptz [not null, note: 'Time the activity occurred; partition key']
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>  DEVICE jsonb [note: 'Device and request metadata (deviceId, ipAddress, userAgent)']
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  CORRELATION_ID varchar(100) [note: 'Correlation identifier across components']
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>  SOURCE varchar(100) [not null, note: 'Producer component']
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>  CREATED_AT timestamptz [not null, note: 'Time persisted by the Audit Component']
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>  indexes {
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    (ID, ACTION_TIME) [pk]
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    (USER_ID, ACTION_TIME DESC, ID DESC) [name: 'IDX_AUDIT_DETAILS_USER_TIME']
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    (ACTION_ID, ACTION_TIME DESC, ID DESC) [name: 'IDX_AUDIT_DETAILS_ACTION_TIME']
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>  }
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>}
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>// 3. PROCESSED_EVENTS
+</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>Table PROCESSED_EVENTS {
+</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>  ID uuid [primary key, note: 'Record identifier']
+</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>  EVENT_ID uuid [not null, unique, note: 'Producer event identifier']
+</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>  SOURCE varchar(100) [not null, note: 'Producer component']
+</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>  CREATED_AT timestamptz [not null, note: 'Processing (record creation) timestamp']
+</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>}
+</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>
+</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>// Relationships
+</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>Ref: ACTION.ID &lt; AUDIT_DETAILS.ACTION_ID
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h4 id="database-schema">Database Schema<a class="headerlink" href="#database-schema" title="Permanent link">&para;</a></h4>
+<p>Note: <code>Size</code> is the maximum number of characters for <code>VARCHAR(n)</code>; <code>-</code> means a fixed-size or unbounded type (UUID, TIMESTAMPTZ, INTEGER, JSONB, TEXT).</p>
+<h5 id="1-action"><strong>1. ACTION</strong><a class="headerlink" href="#1-action" title="Permanent link">&para;</a></h5>
+<p>The unique action names received from producer components. The Audit Component does not own an action's business meaning or description; each producer decides which actions it publishes.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Data Type</th>
+<th>Size</th>
+<th>Constraint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>Action identifier</td>
+</tr>
+<tr>
+<td>NAME</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>UK, NOT NULL</td>
+<td>Action name</td>
+</tr>
+<tr>
+<td>CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Record creation timestamp</td>
+</tr>
+<tr>
+<td>UPDATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Last updated timestamp</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constraint Name</th>
+<th>Constraint Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK_ACTION</td>
+<td>PRIMARY KEY</td>
+<td><code>PRIMARY KEY (ID)</code></td>
+</tr>
+<tr>
+<td>UK_ACTION_NAME</td>
+<td>UNIQUE</td>
+<td><code>UNIQUE (NAME)</code></td>
+</tr>
+<tr>
+<td>CHK_ACTION_NAME</td>
+<td>CHECK</td>
+<td><code>CHECK (NAME ~ '^[A-Z][A-Z0-9_]{2,99}$')</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional Indexes</strong></p>
+<p>None. <code>UK_ACTION_NAME</code> serves the name lookup during registration.</p>
+<p>Example action names: <code>USER_REGISTERED</code>, <code>USER_LOGIN</code>, <code>USER_LOGOUT</code>, <code>USER_DELETED</code>, <code>SUBSCRIPTION_CHANGED</code>, <code>WORKSPACE_CREATED</code>, <code>MCP_CONFIGURATION_UPDATED</code>, <code>AGENT_EXECUTED</code>, <code>SKILL_EXECUTED</code>, <code>TOOL_EXECUTED</code>, <code>MODEL_EXECUTED</code>, <code>ACCESS_DENIED</code>.</p>
+<h5 id="2-audit_details"><strong>2. AUDIT_DETAILS</strong><a class="headerlink" href="#2-audit_details" title="Permanent link">&para;</a></h5>
+<p>The audit records. Append-only and range-partitioned by <code>ACTION_TIME</code> (monthly partitions <code>AUDIT_DETAILS_YYYY_MM</code> plus <code>AUDIT_DETAILS_DEFAULT</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Data Type</th>
+<th>Size</th>
+<th>Constraint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>Audit record identifier (UUIDv7)</td>
+</tr>
+<tr>
+<td>EVENT_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Producer event identifier; unique through <code>PROCESSED_EVENTS</code></td>
+</tr>
+<tr>
+<td>USER_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>NULL</td>
+<td>Associated user (Identity-owned, no FK); null for system actions</td>
+</tr>
+<tr>
+<td>ACTOR_TYPE</td>
+<td>VARCHAR</td>
+<td>30</td>
+<td>NOT NULL</td>
+<td>USER, ADMIN, SERVICE, SYSTEM</td>
+</tr>
+<tr>
+<td>ACTION_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>FK, NOT NULL</td>
+<td>Reference to <code>ACTION</code></td>
+</tr>
+<tr>
+<td>RESOURCE_TYPE</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NULL</td>
+<td>Type of the affected resource</td>
+</tr>
+<tr>
+<td>RESOURCE_ID</td>
+<td>VARCHAR</td>
+<td>255</td>
+<td>NULL</td>
+<td>Identifier of the affected resource</td>
+</tr>
+<tr>
+<td>OUTCOME</td>
+<td>VARCHAR</td>
+<td>30</td>
+<td>NOT NULL</td>
+<td>SUCCESS, FAILURE, DENIED</td>
+</tr>
+<tr>
+<td>ACTION_TIME</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>Time the activity occurred; partition key</td>
+</tr>
+<tr>
+<td>DEVICE</td>
+<td>JSONB</td>
+<td>-</td>
+<td>NULL</td>
+<td>Device and request metadata (deviceId, ipAddress, userAgent)</td>
+</tr>
+<tr>
+<td>CORRELATION_ID</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NULL</td>
+<td>Correlation identifier across components</td>
+</tr>
+<tr>
+<td>SOURCE</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NOT NULL</td>
+<td>Producer component</td>
+</tr>
+<tr>
+<td>CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Time persisted by the Audit Component</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constraint Name</th>
+<th>Constraint Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK_AUDIT_DETAILS</td>
+<td>PRIMARY KEY</td>
+<td><code>PRIMARY KEY (ID, ACTION_TIME)</code></td>
+</tr>
+<tr>
+<td>FK_AUDIT_DETAILS_ACTION</td>
+<td>FOREIGN KEY</td>
+<td><code>FOREIGN KEY (ACTION_ID) REFERENCES ACTION(ID)</code></td>
+</tr>
+<tr>
+<td>CHK_AUDIT_DETAILS_ACTOR_TYPE</td>
+<td>CHECK</td>
+<td><code>CHECK (ACTOR_TYPE IN ('USER', 'ADMIN', 'SERVICE', 'SYSTEM'))</code></td>
+</tr>
+<tr>
+<td>CHK_AUDIT_DETAILS_OUTCOME</td>
+<td>CHECK</td>
+<td><code>CHECK (OUTCOME IN ('SUCCESS', 'FAILURE', 'DENIED'))</code></td>
+</tr>
+<tr>
+<td>CHK_AUDIT_DETAILS_DEVICE</td>
+<td>CHECK</td>
+<td><code>CHECK (DEVICE IS NULL OR jsonb_typeof(DEVICE) = 'object')</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional Indexes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Index Name</th>
+<th>Definition</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDX_AUDIT_DETAILS_USER_TIME</td>
+<td><code>INDEX (USER_ID, ACTION_TIME DESC, ID DESC)</code></td>
+<td>Search a user's audit records</td>
+</tr>
+<tr>
+<td>IDX_AUDIT_DETAILS_ACTION_TIME</td>
+<td><code>INDEX (ACTION_ID, ACTION_TIME DESC, ID DESC)</code></td>
+<td>Filter by action and time</td>
+</tr>
+<tr>
+<td>IDX_AUDIT_DETAILS_TIME</td>
+<td><code>INDEX USING BRIN (ACTION_TIME)</code></td>
+<td>Time-range searches over large, ordered partitions</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Partitioning</p>
+<ul>
+<li>A partitioned table's unique constraints must include the partition key, so the primary key is <code>(ID, ACTION_TIME)</code> and global <code>EVENT_ID</code> uniqueness is kept in <code>PROCESSED_EVENTS</code>.</li>
+<li>Indexes are declared on the parent table and created on every partition.</li>
+<li>Monthly partitions give faster time-range queries, easier archival, cheap removal of archived partitions (<code>DETACH</code> + <code>DROP</code> by the administrative role) and less maintenance.</li>
+<li>Filters on <code>OUTCOME</code> and <code>RESOURCE_TYPE</code> run within the time range on these indexes; no extra index is added, to protect insert throughput.</li>
+</ul>
+</div>
+<h5 id="3-processed_events"><strong>3. PROCESSED_EVENTS</strong><a class="headerlink" href="#3-processed_events" title="Permanent link">&para;</a></h5>
+<p>One row per processed event ID, so that duplicate Kafka deliveries never create duplicate audit records. Inserted in the same transaction as the <code>AUDIT_DETAILS</code> row; if the transaction fails, neither is committed.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Data Type</th>
+<th>Size</th>
+<th>Constraint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>Record identifier</td>
+</tr>
+<tr>
+<td>EVENT_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>UK, NOT NULL</td>
+<td>Producer event identifier</td>
+</tr>
+<tr>
+<td>SOURCE</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NOT NULL</td>
+<td>Producer component</td>
+</tr>
+<tr>
+<td>CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Processing (record creation) timestamp</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constraint Name</th>
+<th>Constraint Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK_PROCESSED_EVENTS</td>
+<td>PRIMARY KEY</td>
+<td><code>PRIMARY KEY (ID)</code></td>
+</tr>
+<tr>
+<td>UK_PROCESSED_EVENTS_EVENT_ID</td>
+<td>UNIQUE</td>
+<td><code>UNIQUE (EVENT_ID)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional Indexes</strong></p>
+<p>None. <code>UK_PROCESSED_EVENTS_EVENT_ID</code> serves the duplicate check.</p>
+<p><strong>Views</strong></p>
+<p>View required: <strong>No</strong>. The search API reads <code>AUDIT_DETAILS</code> joined to <code>ACTION</code> for the action name; no business rule is shared by several APIs or jobs.</p>
+<h4 id="database-roles">Database Roles<a class="headerlink" href="#database-roles" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Privileges</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application role</td>
+<td><code>INSERT</code>, <code>SELECT</code> on all three tables. No <code>UPDATE</code>, <code>DELETE</code> or ownership</td>
+<td>Audit consumer and search API</td>
+</tr>
+<tr>
+<td>Administrative role</td>
+<td>Schema ownership, partition create / detach / drop</td>
+<td>Migrations and the <a href="#partition-maintenance">Partition maintenance</a> job</td>
+</tr>
+</tbody>
+</table>
+<p>Normal application operations therefore cannot modify or delete existing audit records.</p>
+<h4 id="archival-later">Archival (later)<a class="headerlink" href="#archival-later" title="Permanent link">&para;</a></h4>
+<p>Not part of the first release. Historical records move from PostgreSQL to low-cost object storage to reduce database storage cost; PostgreSQL remains the active search store.</p>
+<ol>
+<li>Identify records eligible for archival according to the retention policy.</li>
+<li>Export the eligible monthly partition to object storage in a structured format such as Parquet.</li>
+<li>Generate an archive manifest.</li>
+<li>Validate the archived record count and checksums.</li>
+<li>After successful verification, detach and drop the partition.</li>
+<li>Keep archive metadata for later retrieval.</li>
+</ol>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>audit/
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    year=2026/
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        month=01/
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>            audit-records.parquet
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>            manifest.json
+</span></code></pre></div>
+<ul>
+<li><strong>Protection:</strong> encryption at rest, object versioning, retention protection such as S3 Object Lock, manifests and checksums, restricted access. Database records are never deleted before archive verification succeeds.</li>
+<li><strong>Frequency:</strong> annual archival is the initial proposal; the final frequency depends on database size, event volume, search needs and the retention policy.</li>
+<li><strong>Historical retrieval:</strong> records may later be restored or queried from object storage. Retrieval and historical analytics are out of the first release.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Later job</th>
+<th>Purpose</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit archival</td>
+<td>Export eligible records to object storage</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Archive verification</td>
+<td>Validate record count and checksums</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Database cleanup</td>
+<td>Remove verified archived partitions</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Retention enforcement</td>
+<td>Apply the approved retention policy</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Archive retrieval</td>
+<td>Restore or query historical audit records</td>
+<td>Medium</td>
+</tr>
+</tbody>
+</table>
+<h3 id="api-specifications">API Specifications<a class="headerlink" href="#api-specifications" title="Permanent link">&para;</a></h3>
+<h4 id="health-check-endpoint-api">Health Check Endpoint API<a class="headerlink" href="#health-check-endpoint-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>GET</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/internal/audit/api/v1/health</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>Internal</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Request</label><label for="__tabbed_2_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None</p>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UP"</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h4 id="search-audit-records-api">Search Audit Records API<a class="headerlink" href="#search-audit-records-api" title="Permanent link">&para;</a></h4>
+<p>The only data API in the first release. There are no update or delete APIs.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>GET</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/audit/api/v1/audit-details?userId=&amp;action=&amp;outcome=&amp;resourceType=&amp;from=&amp;to=&amp;size=20&amp;cursor=</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes (Support Administrator or Security Administrator role, within access scope)</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>Yes (cursor)</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Read Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td>5 (estimate)</td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Request</label><label for="__tabbed_3_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None. Query parameters, all optional:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>userId</td>
+<td>Filter by user</td>
+</tr>
+<tr>
+<td>action</td>
+<td>Filter by action name</td>
+</tr>
+<tr>
+<td>outcome</td>
+<td>Filter by outcome (<code>SUCCESS</code>, <code>FAILURE</code>, <code>DENIED</code>)</td>
+</tr>
+<tr>
+<td>resourceType</td>
+<td>Filter by resource type</td>
+</tr>
+<tr>
+<td>from</td>
+<td>Start timestamp (UTC, inclusive); defaults to 30 days before <code>to</code></td>
+</tr>
+<tr>
+<td>to</td>
+<td>End timestamp (UTC, exclusive); defaults to now</td>
+</tr>
+<tr>
+<td>size</td>
+<td>Number of records; default 20, at most 100</td>
+</tr>
+<tr>
+<td>cursor</td>
+<td>Opaque cursor from the previous page's <code>nextCursor</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example: <code>GET /audit/api/v1/audit-details?userId=&lt;userId&gt;&amp;action=USER_LOGIN&amp;size=20</code></p>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;uuid&gt;"</span><span class="p">,</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">"userId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;uuid&gt;"</span><span class="p">,</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="nt">"actorType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USER"</span><span class="p">,</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">      </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USER_LOGIN"</span><span class="p">,</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">      </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"IDENTITY"</span><span class="p">,</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="nt">"resourceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;resource-id&gt;"</span><span class="p">,</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">      </span><span class="nt">"outcome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SUCCESS"</span><span class="p">,</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">      </span><span class="nt">"actionTime"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-19T10:30:00Z"</span><span class="p">,</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">      </span><span class="nt">"correlationId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;correlation-id&gt;"</span><span class="p">,</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">      </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"identity-service"</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span><span class="p">],</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span><span class="nt">"nextCursor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;cursor&gt;"</span><span class="p">,</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span><span class="nt">"hasMore"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<p><strong>Access scope</strong></p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regular User</td>
+<td>None in the first release (own records only, if self-service access is enabled later)</td>
+</tr>
+<tr>
+<td>Support Administrator</td>
+<td>Records of one user at a time: <code>userId</code> is required</td>
+</tr>
+<tr>
+<td>Security Administrator</td>
+<td>All audit records, with or without <code>userId</code></td>
+</tr>
+<tr>
+<td>Service Identity</td>
+<td>Event ingestion over Kafka only; no search access</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>Authorization is enforced by the Audit Component from the caller's role claims. A <code>userId</code> query parameter is a filter, never proof of authorization. A request outside the caller's scope returns <code>403</code>.</li>
+<li>Results are ordered by <code>ACTION_TIME DESC, ID DESC</code>. The cursor encodes the last <code>(actionTime, id)</code> and the filters; a cursor reused with different filters returns <code>400</code>.</li>
+<li>The date range is at most 366 days (estimate); a wider range returns <code>400</code>. Searches are rate limited per caller and return <code>429</code> when exceeded.</li>
+<li>Each search is itself audited (<code>AUDIT_RECORDS_SEARCHED</code>, actor = the administrator, filters in <code>RESOURCE_ID</code>).</li>
+</ul>
+</div>
+<h3 id="topic-specifications">Topic Specifications<a class="headerlink" href="#topic-specifications" title="Permanent link">&para;</a></h3>
+<h4 id="audit-details-topic">Audit Details Topic<a class="headerlink" href="#audit-details-topic" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Topic Name</strong></td>
+<td><code>paia.audit-details.&lt;env&gt;.topic</code></td>
+</tr>
+<tr>
+<td><strong>Owner</strong></td>
+<td>Audit Component (shared inbox topic; every component publishes to it)</td>
+</tr>
+<tr>
+<td><strong>Consumer Name</strong></td>
+<td><code>paia.audit.audit-details.&lt;env&gt;.consumer</code></td>
+</tr>
+<tr>
+<td><strong>DLQ Name</strong></td>
+<td><code>paia.audit.audit-details.&lt;env&gt;.dlq</code></td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>Batch Supported</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Key</strong></td>
+<td>User Id when available, else the resource ID or actor identifier (spreads load; never a constant key, which creates partition hotspots)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Topic prefix</p>
+<p><code>paia</code> is the project prefix (<code>&lt;project&gt;</code> in the <a href="../../../guidelines/event-guidelines/#2-event-naming-conventions">Event Guidelines</a>):
+<strong>P</strong>ersonal <strong>AI</strong> <strong>A</strong>ssistant. Always use the literal <code>&lt;env&gt;</code> placeholder for the environment.</p>
+</div>
+<p><strong>Event Ownership</strong></p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Event Name</strong></td>
+<td>AUDIT_ACTIVITY_RECORDED</td>
+</tr>
+<tr>
+<td><strong>Producer</strong></td>
+<td>Identity, Subscription, Assistant, Conversation, Orchestration, Usage, Notification and other components</td>
+</tr>
+<tr>
+<td><strong>Consumers</strong></td>
+<td>Audit Component</td>
+</tr>
+<tr>
+<td><strong>Trigger</strong></td>
+<td>An activity the producer has decided to audit (any API, job or event whose Audit attribute is Yes)</td>
+</tr>
+<tr>
+<td><strong>Payload Schema</strong></td>
+<td>See the Kafka Event tab below</td>
+</tr>
+<tr>
+<td><strong>Delivery Requirement</strong></td>
+<td>At-least-once (producer transactional outbox where it has one + idempotent consumer)</td>
+</tr>
+<tr>
+<td><strong>Ordering Requirement</strong></td>
+<td>No (each record is independent; searches order by action time)</td>
+</tr>
+<tr>
+<td><strong>Retry Policy</strong></td>
+<td>Transient failures: retry with exponential backoff without committing the offset. Invalid events: DLQ</td>
+</tr>
+<tr>
+<td><strong>Retention</strong></td>
+<td>7 days</td>
+</tr>
+<tr>
+<td><strong>Sensitivity</strong></td>
+<td>Confidential (user IDs, IP addresses, user agents)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Partition Configuration</strong></p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Number of Partitions</strong></td>
+<td>12 (estimate; every component publishes here)</td>
+</tr>
+<tr>
+<td><strong>Replication Factor</strong></td>
+<td>3</td>
+</tr>
+<tr>
+<td><strong>Minimum In-Sync Replicas</strong></td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>Producer Acknowledgment</strong></td>
+<td>acks=all</td>
+</tr>
+<tr>
+<td><strong>Partition Key</strong></td>
+<td>User Id, else resource ID or actor identifier</td>
+</tr>
+<tr>
+<td><strong>Retention Period</strong></td>
+<td>7 days</td>
+</tr>
+<tr>
+<td><strong>Cleanup Policy</strong></td>
+<td>delete</td>
+</tr>
+<tr>
+<td><strong>Maximum Message Size</strong></td>
+<td>1 MB</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Kafka Event</label><label for="__tabbed_4_2">Event Fields</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"headers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">"X-Correlation-Id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;CorrelationId&gt;"</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;user id&gt;"</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="nt">"eventId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;UUID&gt;"</span><span class="p">,</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="nt">"eventType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AUDIT_ACTIVITY_RECORDED"</span><span class="p">,</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"identity-service"</span><span class="p">,</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-19T10:30:00Z"</span><span class="p">,</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="nt">"expiryTimestamp"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span><span class="nt">"userId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;UUID&gt;"</span><span class="p">,</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">      </span><span class="nt">"actorType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USER"</span><span class="p">,</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">      </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USER_LOGIN"</span><span class="p">,</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">      </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"IDENTITY"</span><span class="p">,</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">      </span><span class="nt">"resourceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;resource-id&gt;"</span><span class="p">,</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">      </span><span class="nt">"outcome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SUCCESS"</span><span class="p">,</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">      </span><span class="nt">"device"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">        </span><span class="nt">"deviceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;device-id&gt;"</span><span class="p">,</span>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">        </span><span class="nt">"ipAddress"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;ip-address&gt;"</span><span class="p">,</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="w">        </span><span class="nt">"userAgent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;user-agent&gt;"</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Mandatory</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eventId</code></td>
+<td>Yes</td>
+<td>Unique event identifier generated by the producer; idempotency key</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Yes</td>
+<td>Producer component</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td>Yes</td>
+<td>UTC time the activity occurred (stored as <code>ACTION_TIME</code>)</td>
+</tr>
+<tr>
+<td><code>X-Correlation-Id</code> (header)</td>
+<td>No</td>
+<td>Correlation identifier across components</td>
+</tr>
+<tr>
+<td><code>data.userId</code></td>
+<td>No</td>
+<td>User associated with the activity; null for system activities</td>
+</tr>
+<tr>
+<td><code>data.actorType</code></td>
+<td>Yes</td>
+<td>USER, ADMIN, SERVICE, SYSTEM</td>
+</tr>
+<tr>
+<td><code>data.action</code></td>
+<td>Yes</td>
+<td>Action performed, <code>UPPER_SNAKE_CASE</code>, defined by the producer</td>
+</tr>
+<tr>
+<td><code>data.resourceType</code></td>
+<td>No</td>
+<td>Type of the affected resource</td>
+</tr>
+<tr>
+<td><code>data.resourceId</code></td>
+<td>No</td>
+<td>Identifier of the affected resource</td>
+</tr>
+<tr>
+<td><code>data.outcome</code></td>
+<td>Yes</td>
+<td>SUCCESS, FAILURE, DENIED</td>
+</tr>
+<tr>
+<td><code>data.device</code></td>
+<td>No</td>
+<td>Device and request metadata</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Sensitive data</p>
+<p>Audit events must never contain passwords, OTP values, access or refresh tokens, API keys or integration secrets, complete prompts and model responses, sensitive tool inputs or outputs, or other unnecessary personal or confidential information. Only the metadata needed for audit and investigation is captured.</p>
+</div>
+<p>There is no response or failure event: producers publish and move on, and the Audit Component never replies.</p>
+<h3 id="scheduled-jobs">Scheduled Jobs<a class="headerlink" href="#scheduled-jobs" title="Permanent link">&para;</a></h3>
+<h4 id="partition-maintenance">Partition maintenance<a class="headerlink" href="#partition-maintenance" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Job Name</strong></td>
+<td>audit-partition-maintenance</td>
+</tr>
+<tr>
+<td><strong>Purpose</strong></td>
+<td>Keep monthly <code>AUDIT_DETAILS</code> partitions ready ahead of time</td>
+</tr>
+<tr>
+<td><strong>Description</strong></td>
+<td>Create the partitions for the current month and the next <code>:partitionsAhead</code> (default 3) months if missing (<code>CREATE TABLE IF NOT EXISTS … PARTITION OF AUDIT_DETAILS FOR VALUES FROM … TO …</code>), using the administrative role. Alert if <code>AUDIT_DETAILS_DEFAULT</code> receives rows</td>
+</tr>
+<tr>
+<td><strong>Interval / Schedule</strong></td>
+<td>Daily at 01:00</td>
+</tr>
+<tr>
+<td><strong>Timezone</strong></td>
+<td>UTC</td>
+</tr>
+<tr>
+<td><strong>Leader election required</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Execution Mode</strong></td>
+<td>Single instance</td>
+</tr>
+<tr>
+<td><strong>Distributed Lock Required</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Execution Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Retry Policy</strong></td>
+<td>3 retries, 5 minutes apart</td>
+</tr>
+<tr>
+<td><strong>Failure Handling</strong></td>
+<td>Log and alert (the next run retries; three months of lead time absorb failures)</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Batch Size</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Concurrency</strong></td>
+<td>Sequential</td>
+</tr>
+<tr>
+<td><strong>Monitoring and Alerting</strong></td>
+<td>Success/failure, months of partitions ahead (alert below 2), row count in the default partition</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Archival, archive verification, database cleanup, retention enforcement and archive retrieval are later jobs, listed under <a href="#archival-later">Archival (later)</a>.</p>
+<h3 id="sequence-diagrams">Sequence Diagrams<a class="headerlink" href="#sequence-diagrams" title="Permanent link">&para;</a></h3>
+<h4 id="ingest-audit-event-flow">Ingest Audit Event Flow<a class="headerlink" href="#ingest-audit-event-flow" title="Permanent link">&para;</a></h4>
+<pre class="mermaid"><code>sequenceDiagram
+    autonumber
+    participant Producer as Producer Service
+    participant Kafka as Kafka
+    participant Audit as Audit Service
+    participant DB as PostgreSQL
+
+    Producer-&gt;&gt;Kafka: Publish AUDIT_ACTIVITY_RECORDED (key = userId)
+    Kafka--&gt;&gt;Audit: Deliver event
+    Audit-&gt;&gt;Audit: Validate envelope and data fields
+    alt Invalid event
+        Audit-&gt;&gt;Kafka: Publish to paia.audit.audit-details.&lt;env&gt;.dlq
+        Audit-&gt;&gt;Kafka: Commit offset
+    else Valid event
+        Audit-&gt;&gt;DB: BEGIN, insert PROCESSED_EVENTS ON CONFLICT DO NOTHING
+        alt Event ID already processed
+            DB--&gt;&gt;Audit: 0 rows inserted
+            Audit-&gt;&gt;DB: COMMIT (nothing written)
+            Audit-&gt;&gt;Kafka: Commit offset
+        else New event
+            DB--&gt;&gt;Audit: 1 row inserted
+            Audit-&gt;&gt;DB: Insert ACTION ON CONFLICT (NAME) DO NOTHING, select ACTION.ID
+            Audit-&gt;&gt;DB: Insert AUDIT_DETAILS, then COMMIT
+            DB--&gt;&gt;Audit: Committed
+            Audit-&gt;&gt;Kafka: Commit offset
+        end
+    end</code></pre>
+<ol>
+<li>A producer component publishes an <code>AUDIT_ACTIVITY_RECORDED</code> event when an activity it audits occurs.</li>
+<li>Kafka delivers the event to the Audit Component consumer group.</li>
+<li>Audit Component validates the envelope and the data fields (mandatory fields, <code>actorType</code> and <code>outcome</code> values, action name format).<ul>
+<li><strong>On invalid event:</strong> it publishes the event to the DLQ and commits the offset. Invalid events are not retried.</li>
+</ul>
+</li>
+<li>Audit Component starts a transaction and inserts the event ID into <code>PROCESSED_EVENTS</code> with <code>ON CONFLICT DO NOTHING</code>.<ul>
+<li><strong>On duplicate:</strong> no row is inserted. If another delivery of the same event is still in flight, the insert waits for it, so a duplicate is only acknowledged after the original transaction committed. The offset is committed and nothing else is written.</li>
+</ul>
+</li>
+<li>For a new event, in the same transaction:<ul>
+<li>Register the action with <code>INSERT … ON CONFLICT (NAME) DO NOTHING</code>, then read its ID.</li>
+<li>Insert the audit record into <code>AUDIT_DETAILS</code> (only contract fields).</li>
+<li>Commit.</li>
+</ul>
+</li>
+<li>Audit Component commits the Kafka offset only after the database commit.</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Important Considerations</p>
+<ul>
+<li>The action registration, the <code>PROCESSED_EVENTS</code> row and the <code>AUDIT_DETAILS</code> row are one transaction: if any step fails, everything rolls back.</li>
+<li><strong>Database failure:</strong> the offset is not committed. The consumer retries with exponential backoff and pauses the partition until persistence succeeds; events are never sent to the DLQ for a database outage.</li>
+<li>Event replay from the DLQ is a manual operation after the producer fixes the event.</li>
+</ul>
+</div>
+<h4 id="search-audit-records-flow">Search Audit Records Flow<a class="headerlink" href="#search-audit-records-flow" title="Permanent link">&para;</a></h4>
+<pre class="mermaid"><code>sequenceDiagram
+    autonumber
+    actor Admin as Administrator
+    participant Client as Web Application
+    participant Audit as Audit Service
+    participant DB as PostgreSQL
+
+    Admin-&gt;&gt;Client: Search audit records
+    Client-&gt;&gt;Audit: GET /audit/api/v1/audit-details
+    Audit-&gt;&gt;Audit: Validate token, role, access scope, filters and cursor
+    alt Not authorized or outside scope
+        Audit-&gt;&gt;DB: Insert AUDIT_RECORDS_SEARCHED (outcome DENIED)
+        Audit--&gt;&gt;Client: 403 Forbidden
+    else Authorized
+        Audit-&gt;&gt;DB: Select AUDIT_DETAILS join ACTION, ordered by ACTION_TIME DESC, ID DESC
+        DB--&gt;&gt;Audit: Up to size + 1 rows
+        Audit-&gt;&gt;DB: Insert AUDIT_RECORDS_SEARCHED (outcome SUCCESS)
+        Audit--&gt;&gt;Client: 200 OK (data, nextCursor, hasMore)
+    end
+    Client--&gt;&gt;Admin: Show audit records</code></pre>
+<ol>
+<li>An administrator searches audit records in the Web Application.</li>
+<li>Web Application calls the Search Audit Records API.</li>
+<li>Audit Component validates the access token, the role and access scope, the filters, the date range and the cursor.<ul>
+<li><strong>On failure:</strong> it records a <code>DENIED</code> search audit record and returns <code>403</code> (or <code>400</code> for invalid filters, <code>429</code> when rate limited).</li>
+</ul>
+</li>
+<li>Audit Component reads up to <code>size + 1</code> records in <code>ACTION_TIME DESC, ID DESC</code> order from the partitions in the date range; the extra row sets <code>hasMore</code>.</li>
+<li>Audit Component records the search itself (<code>AUDIT_RECORDS_SEARCHED</code>).</li>
+<li>Audit Component returns the page with <code>nextCursor</code>, and the Web Application shows it.</li>
+</ol>
+<h3 id="monitoring-and-observability">Monitoring and Observability<a class="headerlink" href="#monitoring-and-observability" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit events received</td>
+<td>Incoming event volume</td>
+</tr>
+<tr>
+<td>Audit events persisted</td>
+<td>Successfully stored records</td>
+</tr>
+<tr>
+<td>Audit event failures</td>
+<td>Failed event processing</td>
+</tr>
+<tr>
+<td>Kafka consumer lag</td>
+<td>Processing delay</td>
+</tr>
+<tr>
+<td>Duplicate events</td>
+<td>Duplicate delivery monitoring</td>
+</tr>
+<tr>
+<td>DLQ event count</td>
+<td>Unprocessable event monitoring</td>
+</tr>
+<tr>
+<td>Database insert latency</td>
+<td>Write performance</td>
+</tr>
+<tr>
+<td>Database storage size</td>
+<td>Storage growth</td>
+</tr>
+<tr>
+<td>Default partition row count</td>
+<td>Partitions missing for some action time</td>
+</tr>
+<tr>
+<td>API response latency</td>
+<td>Search performance</td>
+</tr>
+<tr>
+<td>API authorization failures</td>
+<td>Unauthorized access attempts</td>
+</tr>
+</tbody>
+</table>
+<p>Logs include correlation IDs and event IDs where possible, never audit payload contents.</p>
+<hr />
+<h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
+<h3 id="application-components">Application Components<a class="headerlink" href="#application-components" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Producer Components (Identity, Subscription, Assistant, Conversation, Orchestration, Usage, Notification)</td>
+<td>Publish <code>AUDIT_ACTIVITY_RECORDED</code> events to <code>paia.audit-details.&lt;env&gt;.topic</code> for every audited API, job and event</td>
+</tr>
+<tr>
+<td>Identity Component</td>
+<td>Issues the access tokens and role claims the Search Audit Records API authorizes against</td>
+</tr>
+</tbody>
+</table>
+<h3 id="infrastructure-providers">Infrastructure Providers<a class="headerlink" href="#infrastructure-providers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secret Provider</td>
+<td>For central secret management (database credentials)</td>
+</tr>
+<tr>
+<td>Configuration Provider</td>
+<td>For central configuration management (page size, date range, rate limits, partitions ahead)</td>
+</tr>
+<tr>
+<td>SQL Database</td>
+<td>For storing actions, audit records and processed event IDs</td>
+</tr>
+<tr>
+<td>Message Broker</td>
+<td>Kafka. Consumes <code>paia.audit-details.&lt;env&gt;.topic</code>; publishes invalid events to its DLQ</td>
+</tr>
+<tr>
+<td>Object Storage</td>
+<td>AWS S3 for the audit archive (later iteration)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>The complete list of mandatory audit activities across platform components</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Final sign-off of the common audit event contract (standard envelope with <code>AUDIT_ACTIVITY_RECORDED</code> assumed)</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Kafka topic partition count and broker retention (12 partitions and 7 days assumed)</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Audit retention policy, and how long <code>PROCESSED_EVENTS</code> rows are kept (they must outlive the Kafka retention; kept with their records until archival assumed)</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Whether users can view their own audit records (disabled in the first release)</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Administrator roles and access scopes: assumed Support Administrator = one user at a time, Security Administrator = all records; where role claims are defined</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Who is the actor when an administrator or service acts on another user's resource (only <code>USER_ID</code> + <code>ACTOR_TYPE</code> are stored; an <code>ACTOR_ID</code> column may be needed)</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Expected event volume and database sizing</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Archival, archive verification, partition cleanup after verification, historical retrieval and search</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Tamper-evident storage and archive integrity controls</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Estimates to confirm: 5 search requests per second, at most 100 records per page, 366-day maximum range, 3 partitions created ahead</td>
+</tr>
+</tbody>
+</table>
+<p>Derived rather than read from the draft: <code>CREATED_AT</code> / <code>UPDATED_AT</code> on <code>ACTION</code>; <code>TIMESTAMP</code> changed to <code>TIMESTAMPTZ</code>; the <code>AUDIT_DETAILS</code> primary key <code>(ID, ACTION_TIME)</code> required by partitioning; <code>PROCESSED_EVENTS.PROCESSED_AT</code> named <code>CREATED_AT</code>; the event moved into the standard envelope, where <code>timestamp</code> replaces <code>actionTime</code> and the producer's separate <code>createdAt</code> is not carried; the <code>CHK_ACTION_NAME</code> format; the access scopes per role; and the self-audit action name <code>AUDIT_RECORDS_SEARCHED</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../usage-service/readme/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Usage">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Usage
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../../adr/2026/file-management-service/" class="md-footer__link md-footer__link--next" aria-label="Next: File Management">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                File Management
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Suraj Jannu.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/jannusuraj" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.code.select", "content.footnote.tooltips", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

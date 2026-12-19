@@ -1,0 +1,46 @@
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Identity as Identity Service
+    participant DB as PostgreSQL
+    participant Broker as Message Broker
+    participant Services as Other Application Services
+    participant IAM as Identity and Access Management
+
+    User->>Client: Select Delete Account
+    Client->>Identity: DELETE /account
+    Identity->>Identity: Validate request and access token
+
+    Identity->>DB: Transaction: mark DELETION_PENDING and create deletion request and outbox event
+    DB-->>Identity: Commit successful
+    Identity-->>Client: 202 Accepted
+    Client-->>User: Deletion initiated
+
+    Note over Identity,DB: Internal Outbox Publisher polls pending events
+    Identity->>Broker: Publish ACCOUNT_DELETION_REQUESTED
+    Broker-->>Identity: Publish acknowledged
+
+    par Cleanup application data
+        Broker->>Services: Deliver account deletion event
+        Services->>Services: Delete or anonymize user data
+        Services->>Broker: Publish USER_DATA_DELETION_COMPLETED
+    and Revoke active sessions
+        Identity->>IAM: Revoke all user sessions
+        IAM-->>Identity: Sessions revoked
+    end
+
+    Broker->>Identity: Deliver cleanup completion events
+    Identity->>DB: Update service cleanup statuses
+
+    Note over Identity,DB: Retry failed or pending service cleanups
+
+    Identity->>DB: Check whether all required services completed cleanup
+    DB-->>Identity: All services completed
+
+    Identity->>IAM: Delete IAM user
+    IAM-->>Identity: User deleted
+
+    Identity->>DB: Delete or anonymize local user data and mark DELETED
+    DB-->>Identity: Deletion completed

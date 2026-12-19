@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    participant IS as Identity Service
+    participant K as Kafka Topic
+    participant NC as Notification Service
+    participant DB as Notification DB
+    participant SES as External Email Service
+
+    IS->>K: Publish email notification event
+    Note over K: paia.send-email-notification.<env>.topic
+
+    K->>NC: Consume event
+    NC->>NC: Validate event payload
+
+    alt Invalid event
+        NC->>K: Route to DLQ
+        NC->>IS: Publish notification failure event
+    else Valid event
+        NC->>DB: Persist event details (status = PROCESSING)
+        DB-->>NC: Persistence successful
+        NC->>K: Acknowledge message
+
+        NC->>NC: Derive recipient, template and email content
+        NC->>SES: Send email
+
+        alt Email sent successfully
+            SES-->>NC: Success response
+            NC->>DB: Update status = COMPLETED
+            NC->>IS: Publish notification success event
+        else Email delivery failed
+            SES-->>NC: Failure response
+            NC->>DB: Update status, attempt count and error details
+            NC->>IS: Publish notification failure event
+        end
+    end

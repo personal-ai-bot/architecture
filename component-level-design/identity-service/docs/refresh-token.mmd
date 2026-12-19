@@ -1,0 +1,26 @@
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Gateway as API Gateway
+    participant IAM as Identity and Access Management
+
+    Client->>Client: Detect access token expiry
+    Client->>Gateway: POST /token/refresh (refresh_token grant)
+    Gateway->>IAM: Forward token refresh request
+    IAM->>IAM: Validate refresh token
+
+    alt Refresh token is valid
+        IAM->>IAM: Generate new access token
+        IAM->>IAM: Rotate refresh token (if enabled)
+        IAM-->>Gateway: Return new access token and refresh token
+        Gateway-->>Client: Return new tokens
+        Client->>Client: Update stored tokens
+        Client-->>User: Continue application session
+    else Refresh token is invalid or expired
+        IAM-->>Gateway: Return authentication error
+        Gateway-->>Client: Return authentication error
+        Client->>Client: Clear stored tokens
+        Client-->>User: Redirect to login page
+    end

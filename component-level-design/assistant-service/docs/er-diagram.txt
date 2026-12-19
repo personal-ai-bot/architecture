@@ -1,0 +1,87 @@
+// Generated from the Database Schema tables of the component page.
+// Regenerate with tables_to_dbml.py; do not edit by hand.
+
+// 1. WORKSPACES
+Table WORKSPACES {
+  ID uuid [primary key, note: 'UUIDv7, unique identifier']
+  USER_ID uuid [not null, note: 'Owner identity reference; no cross-component database foreign key']
+  NAME varchar(100) [not null, note: 'Workspace name']
+  DESCRIPTION text [note: 'Purpose of the workspace']
+  IS_DEFAULT boolean [not null, default: false, note: 'TRUE for the user\'s default workspace ([Workspace Model decision](../../requirements/pending-product-decisions.md))']
+  ENABLED boolean [not null, default: true, note: 'FALSE once the workspace is deleted (disable-only delete)']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+
+  indexes {
+    (USER_ID, ENABLED) [name: 'IDX_WORKSPACES_USER_ID_ENABLED']
+    (USER_ID) [name: 'UK_WORKSPACES_USER_ID_IS_DEFAULT', unique, note: 'WHERE IS_DEFAULT = TRUE']
+  }
+}
+
+// 2. WORKSPACE_CONFIGURATIONS
+Table WORKSPACE_CONFIGURATIONS {
+  ID uuid [primary key, note: 'UUIDv7, unique identifier']
+  WORKSPACE_ID uuid [not null, unique, note: 'Owning workspace; at most one configuration per workspace']
+  DEFAULT_MODEL varchar(100) [note: 'Model ID from the model catalog (e.g. gpt-4.1); NULL means the platform default']
+  SYSTEM_PROMPT text [note: 'User-configured instructions, max 8,000 characters; layered after platform system and security instructions']
+  TEMPERATURE decimal(3,2) [note: 'Sampling temperature; NULL means the platform default']
+  ENABLE_MEMORY boolean [not null, default: false, note: 'Whether persistent memory is used in this workspace; off until the user enables it']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+}
+
+// 3. MCPS
+Table MCPS {
+  ID uuid [primary key, note: 'UUIDv7, unique identifier']
+  WORKSPACE_ID uuid [not null, note: 'Owning workspace']
+  NAME varchar [not null, note: 'MCP name']
+  DESCRIPTION text [note: 'Description']
+  URL varchar [not null, note: 'MCP server endpoint']
+  ENABLED boolean [not null, note: 'Enable/disable state']
+  CONFIGURATION jsonb [note: 'Non-secret MCP configuration']
+  SECRET_REFERENCE varchar [note: 'Reference to credentials in a secrets manager, if required']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+
+  indexes {
+    (WORKSPACE_ID, ENABLED) [name: 'IDX_MCPS_WORKSPACE_ID_ENABLED']
+  }
+}
+
+// 4. AGENTS
+Table AGENTS {
+  ID uuid [primary key, note: 'UUIDv7, unique identifier']
+  WORKSPACE_ID uuid [not null, note: 'Owning workspace']
+  NAME varchar [not null, note: 'Agent name']
+  DESCRIPTION text [note: 'Description']
+  CONFIGURATION jsonb [not null, note: 'Agent configuration']
+  ENABLED boolean [not null, note: 'Enable/disable state']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+
+  indexes {
+    (WORKSPACE_ID, ENABLED) [name: 'IDX_AGENTS_WORKSPACE_ID_ENABLED']
+  }
+}
+
+// 5. SKILLS
+Table SKILLS {
+  ID uuid [primary key, note: 'UUIDv7, unique identifier']
+  WORKSPACE_ID uuid [not null, note: 'Owning workspace']
+  NAME varchar [not null, note: 'Skill name']
+  DESCRIPTION text [note: 'Description']
+  OBJECT_KEY varchar [not null, note: 'Object storage reference']
+  ENABLED boolean [not null, note: 'Enable/disable state']
+  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+
+  indexes {
+    (WORKSPACE_ID, ENABLED) [name: 'IDX_SKILLS_WORKSPACE_ID_ENABLED']
+  }
+}
+
+// Relationships
+Ref: WORKSPACES.ID - WORKSPACE_CONFIGURATIONS.WORKSPACE_ID
+Ref: WORKSPACES.ID < MCPS.WORKSPACE_ID
+Ref: WORKSPACES.ID < AGENTS.WORKSPACE_ID
+Ref: WORKSPACES.ID < SKILLS.WORKSPACE_ID

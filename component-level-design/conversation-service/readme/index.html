@@ -1,0 +1,5727 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal AI Assistant - Your AI. Your way.">
+      
+      
+      
+        <link rel="canonical" href="https://personal-ai-bot.github.io/architecture/component-level-design/conversation-service/readme/">
+      
+      
+        <link rel="prev" href="../../assistant-service/readme/">
+      
+      
+        <link rel="next" href="../../orchestration-service/readme/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Conversation - Personal AI Assistant</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#conversation-component" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Personal AI Assistant" class="md-header__button md-logo" aria-label="Personal AI Assistant" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Personal AI Assistant
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Conversation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1M8 13h8v-2H8zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 5-5 5 5 0 0 0-5-5"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5M7 15a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/personal-ai-bot/architecture" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    personal-ai-bot/architecture
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../requirements/overview/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Requirements
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../high-level-design/design-principles/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../adr/2026/file-management-service/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Decision Records
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../guidelines/api-guidelines/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guidelines
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../tools/mermaid/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Personal AI Assistant" class="md-nav__button md-logo" aria-label="Personal AI Assistant" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/></svg>
+
+    </a>
+    Personal AI Assistant
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/personal-ai-bot/architecture" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    personal-ai-bot/architecture
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functional Requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Functional Requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/accounts-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accounts and Access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/workspaces-and-assistants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workspaces and Assistants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/chat-experience/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat Experience
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/knowledge-and-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge and Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/ai-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/subscription-usage-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subscription, Usage and Notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/functional/safety-privacy-and-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Safety, Privacy and Audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Non-Functional Requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Non-Functional Requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/performance-and-scalability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance and Scalability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/availability-and-reliability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Availability and Reliability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/security-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security and Access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/observability-and-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability and Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/ai-quality-and-cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI Quality and Cost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/maintainability-and-extensibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainability and Extensibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/non-functional/user-experience/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Experience
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/security-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/pending-product-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pending Product Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/status-and-traceability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status and Traceability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../high-level-design/design-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../high-level-design/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High Level Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Component Level Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Component Level Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../general-guidelines/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Common Standards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../identity-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../notification-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../subscription-management-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subscription
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../assistant-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conversation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conversation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functional Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#non-functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Functional Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#responsibility-and-boundary-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Responsibility and boundary definition
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Responsibility and boundary definition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conversation-component-responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation Component responsibilities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#boundary-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boundary definition
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technology-and-architecture-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technology and architecture decisions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Technology and architecture decisions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#technology-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technology Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#architecture-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conversation-component-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation Component Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detailed-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Detailed Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#database-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chosen-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chosen Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entity-relationship-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entity Relationship Diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Schema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database Schema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-conversation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. CONVERSATION
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. MESSAGE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. FEEDBACK
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. EXECUTION
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-execution_tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. EXECUTION_TOOL
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API Specifications
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API Specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#health-check-endpoint-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health Check Endpoint API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create-or-update-conversation-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create or Update Conversation API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-conversation-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Conversation API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rename-conversation-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rename Conversation API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-conversation-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete Conversation API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list-conversations-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        List Conversations API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrieve-conversation-messages-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieve Conversation Messages API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create-feedback-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create Feedback API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#update-feedback-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update Feedback API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrieve-feedback-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieve Feedback API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-feedback-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete Feedback API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topic-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topic Specifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scheduled-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled Jobs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sequence-diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequence Diagrams
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sequence Diagrams">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conversation-message-execution-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation Message Execution Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#application-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application Components
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#infrastructure-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infrastructure Providers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../orchestration-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orchestration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../audit-service/readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision Records
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decision Records
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/2026/file-management-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/2026/frontend-application-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frontend Application
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/2026/knowledge-management-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guidelines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guidelines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/api-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/event-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Event
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/database-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Database
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/background-job-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Background Job
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guidelines/coding-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/mermaid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mermaid
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/dbdiagram/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    dbdiagram.io
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functional Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#non-functional-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Functional Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#responsibility-and-boundary-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Responsibility and boundary definition
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Responsibility and boundary definition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conversation-component-responsibilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation Component responsibilities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#boundary-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boundary definition
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technology-and-architecture-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technology and architecture decisions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Technology and architecture decisions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#technology-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technology Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#architecture-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conversation-component-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation Component Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detailed-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Detailed Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#database-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chosen-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chosen Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entity-relationship-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entity Relationship Diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#database-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database Schema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Database Schema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-conversation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. CONVERSATION
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. MESSAGE
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-feedback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. FEEDBACK
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. EXECUTION
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-execution_tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. EXECUTION_TOOL
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API Specifications
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API Specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#health-check-endpoint-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health Check Endpoint API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create-or-update-conversation-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create or Update Conversation API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-conversation-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Conversation API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rename-conversation-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rename Conversation API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-conversation-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete Conversation API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list-conversations-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        List Conversations API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrieve-conversation-messages-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieve Conversation Messages API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create-feedback-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create Feedback API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#update-feedback-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Update Feedback API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrieve-feedback-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieve Feedback API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-feedback-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delete Feedback API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topic-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topic Specifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scheduled-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled Jobs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sequence-diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequence Diagrams
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sequence Diagrams">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conversation-message-execution-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conversation Message Execution Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#application-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Application Components
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#infrastructure-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infrastructure Providers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/personal-ai-bot/architecture/edit/main/docs/component-level-design/conversation-service/readme.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/personal-ai-bot/architecture/raw/main/docs/component-level-design/conversation-service/readme.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
+    </a>
+  
+
+
+<h1 id="conversation-component">Conversation Component<a class="headerlink" href="#conversation-component" title="Permanent link">&para;</a></h1>
+<h2 id="introduction">Introduction<a class="headerlink" href="#introduction" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The Conversation Component is the system of record for user conversations and their associated messages, feedback and AI execution history.</li>
+<li>Every conversation belongs to exactly one workspace (owned by the Assistant Component). The workspace is fixed when the conversation is created and decides which MCPs, Agents and Skills are used in it.</li>
+<li>It provides APIs for users to create, view, continue, rename and delete conversations. It also stores execution details supplied by the Orchestration Component so that downstream components can consume reliable completion events.</li>
+</ul>
+<hr />
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<h3 id="functional-requirements">Functional Requirements<a class="headerlink" href="#functional-requirements" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Create and update conversation metadata (including rename)</td>
+</tr>
+<tr>
+<td>02</td>
+<td>List a user's conversations within a workspace, with pagination</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Retrieve messages for a conversation with pagination and sorting</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Persist user and assistant messages, including execution status</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Store feedback on individual assistant responses</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Store AI execution metadata and ordered tool execution history</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Enforce conversation ownership and message-level authorization</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Delete conversations and apply configured data-retention and deletion policies</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Associate every conversation with exactly one workspace; a conversation can't move between workspaces (<a href="../../../requirements/functional/workspaces-and-assistants/#workspace-and-multi-tenancy-management">Workspace and Multi-Tenancy Management</a>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="non-functional-requirements">Non-Functional Requirements<a class="headerlink" href="#non-functional-requirements" title="Permanent link">&para;</a></h3>
+<p>Common NFRs are defined in <a href="../../general-guidelines/readme/">General Guidelines</a>. List only component-specific NFRs here.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Security</td>
+<td>Derive <code>USER_ID</code> from the authenticated access token/service identity; never trust a request-body user ID</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Security</td>
+<td>Every conversation, message, feedback and execution operation must verify ownership</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Security</td>
+<td>Reject access to deleted conversations</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Security</td>
+<td>Verify that feedback targets an assistant message in the specified conversation</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Data Protection</td>
+<td>Protect stored prompts, outputs and tool data as user content</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Data Protection</td>
+<td>Apply encryption at rest, access controls, audit logging and appropriate retention</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Data Protection</td>
+<td>Tool input/output: apply size limits, redaction, access controls and retention rules; avoid storing secrets or unrestricted raw payloads</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Security</td>
+<td>Use authenticated service-to-service communication for gRPC calls</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Reliability</td>
+<td>Write APIs must be idempotent to support retries</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Isolation</td>
+<td>Never return a conversation through a workspace it doesn't belong to (<a href="../../../requirements/security-requirements/">Tenant Isolation</a>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="responsibility-and-boundary-definition">Responsibility and boundary definition<a class="headerlink" href="#responsibility-and-boundary-definition" title="Permanent link">&para;</a></h2>
+<h3 id="conversation-component-responsibilities">Conversation Component responsibilities<a class="headerlink" href="#conversation-component-responsibilities" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Own conversation, message, feedback, execution and tool-execution records (system of record).</li>
+<li>Validate ownership and relationships for every conversation, message, feedback and execution operation.</li>
+<li>Persist execution details supplied by the Orchestration Component.</li>
+</ul>
+<h3 id="boundary-definition">Boundary definition<a class="headerlink" href="#boundary-definition" title="Permanent link">&para;</a></h3>
+<p>The following are out of scope for the Conversation Component:</p>
+<ul>
+<li>Executing AI models or streaming generated responses.</li>
+<li>Managing MCP, Agent or Skill configurations.</li>
+<li>Managing subscription plans, payments or entitlements.</li>
+<li>Calculating usage quotas or billing.</li>
+<li>Creating long-term memory.</li>
+<li>Sending notifications.</li>
+</ul>
+<hr />
+<h2 id="technology-and-architecture-decisions">Technology and architecture decisions<a class="headerlink" href="#technology-and-architecture-decisions" title="Permanent link">&para;</a></h2>
+<h3 id="technology-decisions">Technology Decisions<a class="headerlink" href="#technology-decisions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Decision Area</th>
+<th>Decision Taken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend framework</td>
+<td>Java, Spring Boot</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>AWS RDS (PostgreSQL)</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>Redis</td>
+</tr>
+<tr>
+<td>Secret Management</td>
+<td>AWS Secrets Manager</td>
+</tr>
+<tr>
+<td>Configuration Management</td>
+<td>AWS Parameter Store</td>
+</tr>
+<tr>
+<td>Identifier generation</td>
+<td>UUIDv7 for all generated identifiers</td>
+</tr>
+</tbody>
+</table>
+<h3 id="architecture-decisions">Architecture Decisions<a class="headerlink" href="#architecture-decisions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Decision Area</th>
+<th>Decision Taken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Component architecture</td>
+<td>Microservices</td>
+</tr>
+<tr>
+<td>API communication</td>
+<td>HTTP (REST) for public/client-facing APIs; gRPC for internal synchronous calls from the Orchestration Component</td>
+</tr>
+<tr>
+<td>Cross-component workflows</td>
+<td>Eventual consistency using events; no distributed transactions</td>
+</tr>
+<tr>
+<td>Asynchronous communication</td>
+<td>Not used: the component publishes and consumes no events. Execution results are published by the Orchestration Component after this component acknowledges the final save (<a href="../../orchestration-service/readme/#user-query-execution-result-topic">User Query Execution Result Topic</a>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="conversation-component-decisions">Conversation Component Decisions<a class="headerlink" href="#conversation-component-decisions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Decision Area</th>
+<th>Decision Taken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transactions</td>
+<td>PostgreSQL with local ACID transactions</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>Strong consistency for conversation/message writes and ownership checks</td>
+</tr>
+<tr>
+<td>Completion atomicity</td>
+<td>Persist the final assistant message, final execution status, token usage and tool history atomically where they form one completion operation</td>
+</tr>
+<tr>
+<td>Initial execution state</td>
+<td>The initial user message and <code>PROCESSING</code> execution state may be committed before model execution begins</td>
+</tr>
+<tr>
+<td>Identifiers</td>
+<td>UUIDv7 for conversation, message, feedback, execution and tool-execution records; the UI generates conversation and message IDs</td>
+</tr>
+<tr>
+<td>Conversation deletion</td>
+<td>Soft delete (MVP); deleted conversations must not appear in list, retrieval or message APIs</td>
+</tr>
+<tr>
+<td>Message representation</td>
+<td>Each user or assistant message is a separate record; user input and assistant output are never combined in one row</td>
+</tr>
+<tr>
+<td>Execution data</td>
+<td>Actual user input and assistant output remain in <code>MESSAGE</code> and are not duplicated in <code>EXECUTION</code></td>
+</tr>
+<tr>
+<td>Cross-component references</td>
+<td>No database foreign keys to Identity or Assistant component databases</td>
+</tr>
+<tr>
+<td>Failed/cancelled execution</td>
+<td>Persisted with its final status and any billable token usage the provider reported</td>
+</tr>
+<tr>
+<td>gRPC contract</td>
+<td>Internal gRPC service methods follow the equivalent resource operations of the HTTP endpoint paths</td>
+</tr>
+<tr>
+<td>Workspace association</td>
+<td><code>WORKSPACE_ID</code> is set when the conversation is created and is immutable. Orchestration Component validates the workspace with Assistant Component before creating the conversation; Conversation Component stores it as a reference (no cross-component FK)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>ACID and CAP are different concepts. Local ACID transactions remain useful even when the broader distributed platform uses eventual consistency.</p>
+</div>
+<hr />
+<h2 id="detailed-design">Detailed Design<a class="headerlink" href="#detailed-design" title="Permanent link">&para;</a></h2>
+<h3 id="database-design">Database Design<a class="headerlink" href="#database-design" title="Permanent link">&para;</a></h3>
+<h4 id="chosen-database">Chosen Database<a class="headerlink" href="#chosen-database" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ACID</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>CAP</strong></td>
+<td>Consistency over Availability</td>
+</tr>
+<tr>
+<td><strong>Structured / Unstructured</strong></td>
+<td>Structured</td>
+</tr>
+<tr>
+<td><strong>Read Heavy / Write Heavy</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>High Availability</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Multi-AZ support</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Read Replicas</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Automated backups</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Point in time recovery</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Encryption at rest and in transit</strong></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><strong>Multi-region disaster recovery</strong></td>
+<td>Required</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A relational database fits the component: conversation/message writes and ownership checks require strong consistency.</li>
+<li>Local ACID transactions let the final assistant message, execution status and tool history be committed together.</li>
+<li>Foreign keys are enforced within this component's database, and unique constraints support ID uniqueness and idempotency.</li>
+<li>We can go with Amazon RDS for PostgreSQL for the Conversation Component database.</li>
+</ul>
+<h4 id="entity-relationship-diagram">Entity Relationship Diagram<a class="headerlink" href="#entity-relationship-diagram" title="Permanent link">&para;</a></h4>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Diagram</label><label for="__tabbed_1_2">DBML (er-diagram.txt)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<pre class="mermaid"><code>erDiagram
+    CONVERSATION ||--o{ MESSAGE : "contains"
+    CONVERSATION ||--o{ EXECUTION : "has"
+    MESSAGE ||--o{ FEEDBACK : "receives"
+    MESSAGE ||--o{ EXECUTION : "is user message of"
+    MESSAGE |o--o| EXECUTION : "is assistant message of"
+    EXECUTION ||--o{ EXECUTION_TOOL : "invokes"
+    CONVERSATION {
+        UUID ID PK
+        UUID USER_ID "Identity-owned, no FK"
+        UUID WORKSPACE_ID "Assistant-owned, no FK"
+        VARCHAR NAME "max 255"
+        BOOLEAN DELETED
+        TIMESTAMPTZ CONVERSATION_CREATED_AT
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }
+    MESSAGE {
+        UUID ID PK
+        UUID CONVERSATION_ID FK
+        VARCHAR ROLE "max 20; USER, ASSISTANT"
+        TEXT CONTENT
+        VARCHAR STATUS "max 20; PENDING, COMPLETED, FAILED, CANCELLED"
+        VARCHAR MODEL "max 100"
+        VARCHAR PROVIDER "max 100"
+        TIMESTAMPTZ MESSAGE_CREATED_AT
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }
+    FEEDBACK {
+        UUID ID PK
+        UUID MESSAGE_ID FK
+        UUID USER_ID "Identity-owned, no FK"
+        VARCHAR FEEDBACK_TYPE "max 20; THUMBS_UP, THUMBS_DOWN"
+        TEXT COMMENTS
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }
+    EXECUTION {
+        UUID ID PK
+        UUID CONVERSATION_ID FK
+        UUID USER_MESSAGE_ID FK
+        UUID ASSISTANT_MESSAGE_ID FK, UK
+        VARCHAR MODEL "max 100"
+        VARCHAR PROVIDER "max 100"
+        VARCHAR STATUS "max 20; PROCESSING, COMPLETED, FAILED, CANCELLED"
+        INTEGER INPUT_TOKENS
+        INTEGER OUTPUT_TOKENS
+        TIMESTAMPTZ STARTED_AT
+        TIMESTAMPTZ COMPLETED_AT
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }
+    EXECUTION_TOOL {
+        UUID ID PK
+        UUID EXECUTION_ID FK
+        INTEGER SEQUENCE_NUMBER
+        VARCHAR TOOL_TYPE "max 20; MCP, AGENT, SKILL"
+        VARCHAR TOOL_ID "max 100"
+        VARCHAR TOOL_NAME "max 255"
+        JSONB INPUT
+        JSONB OUTPUT
+        VARCHAR STATUS "max 20; SUCCESS, FAILED"
+        TIMESTAMPTZ STARTED_AT
+        TIMESTAMPTZ COMPLETED_AT
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }</code></pre>
+</div>
+<div class="tabbed-block">
+<p>Source for <a href="../../../tools/dbdiagram/">dbdiagram.io</a>, generated from the schema tables below: <a href="../docs/er-diagram.txt"><code>docs/er-diagram.txt</code></a>.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>// Generated from the Database Schema tables of the component page.
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>// Regenerate with tables_to_dbml.py; do not edit by hand.
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>// 1. CONVERSATION
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Table CONVERSATION {
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  ID uuid [primary key, note: 'UUIDv7, generated by the UI']
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  USER_ID uuid [not null, note: 'Owner\'s identity reference; no cross-component database foreign key']
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  WORKSPACE_ID uuid [not null, note: 'Owning workspace (Assistant Component); no cross-component database foreign key; immutable after creation']
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  NAME varchar(255) [note: 'Conversation name']
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  DELETED boolean [not null, default: false, note: 'Soft-delete indicator']
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  CONVERSATION_CREATED_AT timestamptz [not null, note: 'Business creation timestamp']
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  indexes {
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    (USER_ID, WORKSPACE_ID, UPDATED_AT) [name: 'IDX_CONVERSATION_USER_ID_WORKSPACE_ID_UPDATED_AT']
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  }
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>}
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>// 2. MESSAGE
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>Table MESSAGE {
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>  ID uuid [primary key, note: 'UUIDv7, generated by the UI']
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>  CONVERSATION_ID uuid [not null, note: 'Parent conversation (CONVERSATION.ID)']
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  ROLE varchar(20) [not null, note: 'USER, ASSISTANT (additional roles only if required)']
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>  CONTENT text [note: 'Message content or structured content reference']
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>  STATUS varchar(20) [not null, note: 'PENDING, COMPLETED, FAILED, CANCELLED, as applicable']
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>  MODEL varchar(100) [note: 'Model used for assistant response, where applicable']
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>  PROVIDER varchar(100) [note: 'Provider used, where applicable']
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>  MESSAGE_CREATED_AT timestamptz [not null, note: 'Business message timestamp']
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>  indexes {
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    (CONVERSATION_ID, MESSAGE_CREATED_AT) [name: 'IDX_MESSAGE_CONVERSATION_ID_MESSAGE_CREATED_AT']
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>  }
+</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>}
+</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>
+</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>// 3. FEEDBACK
+</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>Table FEEDBACK {
+</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>  ID uuid [primary key, note: 'UUIDv7']
+</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>  MESSAGE_ID uuid [not null, note: 'Assistant message reference (MESSAGE.ID)']
+</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>  USER_ID uuid [not null, note: 'Authenticated user who gave the feedback']
+</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>  FEEDBACK_TYPE varchar(20) [not null, note: 'THUMBS_UP, THUMBS_DOWN']
+</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>  COMMENTS text [note: 'Optional written feedback']
+</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+</span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+</span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>
+</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>  indexes {
+</span><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>    (MESSAGE_ID) [name: 'IDX_FEEDBACK_MESSAGE_ID']
+</span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>  }
+</span><span id="__span-0-51"><a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>}
+</span><span id="__span-0-52"><a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>
+</span><span id="__span-0-53"><a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>// 4. EXECUTION
+</span><span id="__span-0-54"><a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>Table EXECUTION {
+</span><span id="__span-0-55"><a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>  ID uuid [primary key, note: 'UUIDv7, generated by the Orchestration Component (the quota reservation key)']
+</span><span id="__span-0-56"><a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>  CONVERSATION_ID uuid [not null, note: 'Conversation reference (CONVERSATION.ID)']
+</span><span id="__span-0-57"><a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>  USER_MESSAGE_ID uuid [not null, note: 'User message reference (MESSAGE.ID)']
+</span><span id="__span-0-58"><a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>  ASSISTANT_MESSAGE_ID uuid [unique, note: 'Assistant message reference (MESSAGE.ID)']
+</span><span id="__span-0-59"><a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>  MODEL varchar(100) [note: 'Selected model']
+</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>  PROVIDER varchar(100) [note: 'AI provider']
+</span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>  STATUS varchar(20) [not null, note: 'PROCESSING, COMPLETED, FAILED, CANCELLED']
+</span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>  INPUT_TOKENS integer [not null, default: 0, note: 'Input token count']
+</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>  OUTPUT_TOKENS integer [not null, default: 0, note: 'Output token count']
+</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>  STARTED_AT timestamptz [note: 'Execution start timestamp']
+</span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>  COMPLETED_AT timestamptz [note: 'Execution completion timestamp']
+</span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+</span><span id="__span-0-67"><a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+</span><span id="__span-0-68"><a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>
+</span><span id="__span-0-69"><a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>  indexes {
+</span><span id="__span-0-70"><a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a>    (CONVERSATION_ID) [name: 'IDX_EXECUTION_CONVERSATION_ID']
+</span><span id="__span-0-71"><a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a>  }
+</span><span id="__span-0-72"><a id="__codelineno-0-72" name="__codelineno-0-72" href="#__codelineno-0-72"></a>}
+</span><span id="__span-0-73"><a id="__codelineno-0-73" name="__codelineno-0-73" href="#__codelineno-0-73"></a>
+</span><span id="__span-0-74"><a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a>// 5. EXECUTION_TOOL
+</span><span id="__span-0-75"><a id="__codelineno-0-75" name="__codelineno-0-75" href="#__codelineno-0-75"></a>Table EXECUTION_TOOL {
+</span><span id="__span-0-76"><a id="__codelineno-0-76" name="__codelineno-0-76" href="#__codelineno-0-76"></a>  ID uuid [primary key, note: 'UUIDv7']
+</span><span id="__span-0-77"><a id="__codelineno-0-77" name="__codelineno-0-77" href="#__codelineno-0-77"></a>  EXECUTION_ID uuid [not null, note: 'Execution reference (EXECUTION.ID)']
+</span><span id="__span-0-78"><a id="__codelineno-0-78" name="__codelineno-0-78" href="#__codelineno-0-78"></a>  SEQUENCE_NUMBER integer [not null, note: 'Order in which the tool was executed']
+</span><span id="__span-0-79"><a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a>  TOOL_TYPE varchar(20) [not null, note: 'MCP, AGENT, SKILL']
+</span><span id="__span-0-80"><a id="__codelineno-0-80" name="__codelineno-0-80" href="#__codelineno-0-80"></a>  TOOL_ID varchar(100) [not null, note: 'Artifact reference']
+</span><span id="__span-0-81"><a id="__codelineno-0-81" name="__codelineno-0-81" href="#__codelineno-0-81"></a>  TOOL_NAME varchar(255) [not null, note: 'Executed tool name']
+</span><span id="__span-0-82"><a id="__codelineno-0-82" name="__codelineno-0-82" href="#__codelineno-0-82"></a>  INPUT jsonb [note: 'Tool input, subject to redaction and data-handling rules']
+</span><span id="__span-0-83"><a id="__codelineno-0-83" name="__codelineno-0-83" href="#__codelineno-0-83"></a>  OUTPUT jsonb [note: 'Tool output, subject to redaction and data-handling rules']
+</span><span id="__span-0-84"><a id="__codelineno-0-84" name="__codelineno-0-84" href="#__codelineno-0-84"></a>  STATUS varchar(20) [not null, note: 'SUCCESS, FAILED']
+</span><span id="__span-0-85"><a id="__codelineno-0-85" name="__codelineno-0-85" href="#__codelineno-0-85"></a>  STARTED_AT timestamptz [note: 'Tool execution start']
+</span><span id="__span-0-86"><a id="__codelineno-0-86" name="__codelineno-0-86" href="#__codelineno-0-86"></a>  COMPLETED_AT timestamptz [note: 'Tool execution completion']
+</span><span id="__span-0-87"><a id="__codelineno-0-87" name="__codelineno-0-87" href="#__codelineno-0-87"></a>  CREATED_AT timestamptz [not null, note: 'Record creation timestamp']
+</span><span id="__span-0-88"><a id="__codelineno-0-88" name="__codelineno-0-88" href="#__codelineno-0-88"></a>  UPDATED_AT timestamptz [not null, note: 'Last record update timestamp']
+</span><span id="__span-0-89"><a id="__codelineno-0-89" name="__codelineno-0-89" href="#__codelineno-0-89"></a>
+</span><span id="__span-0-90"><a id="__codelineno-0-90" name="__codelineno-0-90" href="#__codelineno-0-90"></a>  indexes {
+</span><span id="__span-0-91"><a id="__codelineno-0-91" name="__codelineno-0-91" href="#__codelineno-0-91"></a>    (EXECUTION_ID, SEQUENCE_NUMBER) [name: 'IDX_EXECUTION_TOOL_EXECUTION_ID_SEQUENCE_NUMBER']
+</span><span id="__span-0-92"><a id="__codelineno-0-92" name="__codelineno-0-92" href="#__codelineno-0-92"></a>  }
+</span><span id="__span-0-93"><a id="__codelineno-0-93" name="__codelineno-0-93" href="#__codelineno-0-93"></a>}
+</span><span id="__span-0-94"><a id="__codelineno-0-94" name="__codelineno-0-94" href="#__codelineno-0-94"></a>
+</span><span id="__span-0-95"><a id="__codelineno-0-95" name="__codelineno-0-95" href="#__codelineno-0-95"></a>// Relationships
+</span><span id="__span-0-96"><a id="__codelineno-0-96" name="__codelineno-0-96" href="#__codelineno-0-96"></a>Ref: CONVERSATION.ID &lt; MESSAGE.CONVERSATION_ID
+</span><span id="__span-0-97"><a id="__codelineno-0-97" name="__codelineno-0-97" href="#__codelineno-0-97"></a>Ref: MESSAGE.ID &lt; FEEDBACK.MESSAGE_ID
+</span><span id="__span-0-98"><a id="__codelineno-0-98" name="__codelineno-0-98" href="#__codelineno-0-98"></a>Ref: CONVERSATION.ID &lt; EXECUTION.CONVERSATION_ID
+</span><span id="__span-0-99"><a id="__codelineno-0-99" name="__codelineno-0-99" href="#__codelineno-0-99"></a>Ref: MESSAGE.ID &lt; EXECUTION.USER_MESSAGE_ID
+</span><span id="__span-0-100"><a id="__codelineno-0-100" name="__codelineno-0-100" href="#__codelineno-0-100"></a>Ref: MESSAGE.ID - EXECUTION.ASSISTANT_MESSAGE_ID
+</span><span id="__span-0-101"><a id="__codelineno-0-101" name="__codelineno-0-101" href="#__codelineno-0-101"></a>Ref: EXECUTION.ID &lt; EXECUTION_TOOL.EXECUTION_ID
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h4 id="database-schema">Database Schema<a class="headerlink" href="#database-schema" title="Permanent link">&para;</a></h4>
+<p>Note: <code>Size</code> is the maximum number of characters for <code>VARCHAR(n)</code>; <code>-</code> means a fixed-size or unbounded type (UUID, TIMESTAMPTZ, INTEGER, JSONB, TEXT).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The source notes define column names and descriptions only. Data types and sizes below are proposed and listed under <a href="#open-questions">Open Questions</a>. All <code>ID</code> values are UUIDv7.</p>
+</div>
+<h5 id="1-conversation"><strong>1. CONVERSATION</strong><a class="headerlink" href="#1-conversation" title="Permanent link">&para;</a></h5>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Data Type</th>
+<th>Size</th>
+<th>Constraint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>UUIDv7, generated by the UI</td>
+</tr>
+<tr>
+<td>USER_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Owner's identity reference; no cross-component database foreign key</td>
+</tr>
+<tr>
+<td>WORKSPACE_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Owning workspace (Assistant Component); no cross-component database foreign key; immutable after creation</td>
+</tr>
+<tr>
+<td>NAME</td>
+<td>VARCHAR</td>
+<td>255</td>
+<td>NULL</td>
+<td>Conversation name</td>
+</tr>
+<tr>
+<td>DELETED</td>
+<td>BOOLEAN</td>
+<td>-</td>
+<td>NOT NULL, DEFAULT FALSE</td>
+<td>Soft-delete indicator</td>
+</tr>
+<tr>
+<td>CONVERSATION_CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Business creation timestamp</td>
+</tr>
+<tr>
+<td>CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Record creation timestamp</td>
+</tr>
+<tr>
+<td>UPDATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Last record update timestamp</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constraint Name</th>
+<th>Constraint Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK_CONVERSATION</td>
+<td>PRIMARY KEY</td>
+<td><code>PRIMARY KEY (ID)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional Indexes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Index Name</th>
+<th>Definition</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDX_CONVERSATION_USER_ID_WORKSPACE_ID_UPDATED_AT</td>
+<td><code>INDEX (USER_ID, WORKSPACE_ID, UPDATED_AT)</code></td>
+<td>Paginated conversation listing within a workspace</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design notes:</strong></p>
+<ul>
+<li>One user can own many conversations.</li>
+<li>The PUT operation must never overwrite another user's conversation: an existing <code>ID</code> is updated only if <code>USER_ID</code> matches the authenticated user.</li>
+<li>One workspace can hold many conversations; a conversation belongs to exactly one workspace. A PUT for an existing conversation with a different <code>workspaceId</code> is rejected (422 UNPROCESSABLE_ENTITY), so a conversation can't be moved.</li>
+</ul>
+<h5 id="2-message"><strong>2. MESSAGE</strong><a class="headerlink" href="#2-message" title="Permanent link">&para;</a></h5>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Data Type</th>
+<th>Size</th>
+<th>Constraint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>UUIDv7, generated by the UI</td>
+</tr>
+<tr>
+<td>CONVERSATION_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>FK, NOT NULL</td>
+<td>Parent conversation (CONVERSATION.ID)</td>
+</tr>
+<tr>
+<td>ROLE</td>
+<td>VARCHAR</td>
+<td>20</td>
+<td>NOT NULL</td>
+<td>USER, ASSISTANT (additional roles only if required)</td>
+</tr>
+<tr>
+<td>CONTENT</td>
+<td>TEXT</td>
+<td>-</td>
+<td>NULL</td>
+<td>Message content or structured content reference</td>
+</tr>
+<tr>
+<td>STATUS</td>
+<td>VARCHAR</td>
+<td>20</td>
+<td>NOT NULL</td>
+<td>PENDING, COMPLETED, FAILED, CANCELLED, as applicable</td>
+</tr>
+<tr>
+<td>MODEL</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NULL</td>
+<td>Model used for assistant response, where applicable</td>
+</tr>
+<tr>
+<td>PROVIDER</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NULL</td>
+<td>Provider used, where applicable</td>
+</tr>
+<tr>
+<td>MESSAGE_CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Business message timestamp</td>
+</tr>
+<tr>
+<td>CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Record creation timestamp</td>
+</tr>
+<tr>
+<td>UPDATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Last record update timestamp</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constraint Name</th>
+<th>Constraint Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK_MESSAGE</td>
+<td>PRIMARY KEY</td>
+<td><code>PRIMARY KEY (ID)</code></td>
+</tr>
+<tr>
+<td>FK_MESSAGE_CONVERSATION</td>
+<td>FOREIGN KEY</td>
+<td><code>FOREIGN KEY (CONVERSATION_ID) REFERENCES CONVERSATION(ID) ON DELETE CASCADE</code></td>
+</tr>
+<tr>
+<td>CHK_MESSAGE_ROLE</td>
+<td>CHECK</td>
+<td><code>CHECK (ROLE IN ('USER', 'ASSISTANT'))</code></td>
+</tr>
+<tr>
+<td>CHK_MESSAGE_STATUS</td>
+<td>CHECK</td>
+<td><code>CHECK (STATUS IN ('PENDING', 'COMPLETED', 'FAILED', 'CANCELLED'))</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional Indexes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Index Name</th>
+<th>Definition</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDX_MESSAGE_CONVERSATION_ID_MESSAGE_CREATED_AT</td>
+<td><code>INDEX (CONVERSATION_ID, MESSAGE_CREATED_AT)</code></td>
+<td>Message history</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design notes:</strong></p>
+<ul>
+<li>One conversation can contain many messages. Each user or assistant message is a separate record.</li>
+<li>A message ID must not be reusable to overwrite a message in another conversation; a write for an existing <code>ID</code> with a different <code>CONVERSATION_ID</code> is rejected.</li>
+<li>For multimodal content, define a structured content representation or object-storage reference rather than assuming all content is plain text.</li>
+</ul>
+<h5 id="3-feedback"><strong>3. FEEDBACK</strong><a class="headerlink" href="#3-feedback" title="Permanent link">&para;</a></h5>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Data Type</th>
+<th>Size</th>
+<th>Constraint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>UUIDv7</td>
+</tr>
+<tr>
+<td>MESSAGE_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>FK, NOT NULL</td>
+<td>Assistant message reference (MESSAGE.ID)</td>
+</tr>
+<tr>
+<td>USER_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Authenticated user who gave the feedback</td>
+</tr>
+<tr>
+<td>FEEDBACK_TYPE</td>
+<td>VARCHAR</td>
+<td>20</td>
+<td>NOT NULL</td>
+<td>THUMBS_UP, THUMBS_DOWN</td>
+</tr>
+<tr>
+<td>COMMENTS</td>
+<td>TEXT</td>
+<td>-</td>
+<td>NULL</td>
+<td>Optional written feedback</td>
+</tr>
+<tr>
+<td>CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Record creation timestamp</td>
+</tr>
+<tr>
+<td>UPDATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Last record update timestamp</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constraint Name</th>
+<th>Constraint Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK_FEEDBACK</td>
+<td>PRIMARY KEY</td>
+<td><code>PRIMARY KEY (ID)</code></td>
+</tr>
+<tr>
+<td>FK_FEEDBACK_MESSAGE</td>
+<td>FOREIGN KEY</td>
+<td><code>FOREIGN KEY (MESSAGE_ID) REFERENCES MESSAGE(ID) ON DELETE CASCADE</code></td>
+</tr>
+<tr>
+<td>CHK_FEEDBACK_FEEDBACK_TYPE</td>
+<td>CHECK</td>
+<td><code>CHECK (FEEDBACK_TYPE IN ('THUMBS_UP', 'THUMBS_DOWN'))</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional Indexes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Index Name</th>
+<th>Definition</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDX_FEEDBACK_MESSAGE_ID</td>
+<td><code>INDEX (MESSAGE_ID)</code></td>
+<td>Retrieve feedback for a message</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design notes:</strong></p>
+<ul>
+<li>The source requires the authenticated user identity to be recorded or otherwise associated with feedback so ownership and duplicate-feedback rules can be enforced; it is modelled here as <code>USER_ID</code>.</li>
+<li>If the feedback cardinality rule is "one feedback per user per assistant message", enforce it with <code>UK_FEEDBACK_MESSAGE_ID_USER_ID UNIQUE (MESSAGE_ID, USER_ID)</code>, which also serves the "feedback by user identity" lookup. Pending decision (see <a href="#open-questions">Open Questions</a>).</li>
+</ul>
+<h5 id="4-execution"><strong>4. EXECUTION</strong><a class="headerlink" href="#4-execution" title="Permanent link">&para;</a></h5>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Data Type</th>
+<th>Size</th>
+<th>Constraint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>UUIDv7, generated by the Orchestration Component (the quota reservation key)</td>
+</tr>
+<tr>
+<td>CONVERSATION_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>FK, NOT NULL</td>
+<td>Conversation reference (CONVERSATION.ID)</td>
+</tr>
+<tr>
+<td>USER_MESSAGE_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>FK, NOT NULL</td>
+<td>User message reference (MESSAGE.ID)</td>
+</tr>
+<tr>
+<td>ASSISTANT_MESSAGE_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>FK, UK, NULL</td>
+<td>Assistant message reference (MESSAGE.ID)</td>
+</tr>
+<tr>
+<td>MODEL</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NULL</td>
+<td>Selected model</td>
+</tr>
+<tr>
+<td>PROVIDER</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NULL</td>
+<td>AI provider</td>
+</tr>
+<tr>
+<td>STATUS</td>
+<td>VARCHAR</td>
+<td>20</td>
+<td>NOT NULL</td>
+<td>PROCESSING, COMPLETED, FAILED, CANCELLED</td>
+</tr>
+<tr>
+<td>INPUT_TOKENS</td>
+<td>INTEGER</td>
+<td>-</td>
+<td>NOT NULL, DEFAULT 0</td>
+<td>Input token count</td>
+</tr>
+<tr>
+<td>OUTPUT_TOKENS</td>
+<td>INTEGER</td>
+<td>-</td>
+<td>NOT NULL, DEFAULT 0</td>
+<td>Output token count</td>
+</tr>
+<tr>
+<td>STARTED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NULL</td>
+<td>Execution start timestamp</td>
+</tr>
+<tr>
+<td>COMPLETED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NULL</td>
+<td>Execution completion timestamp</td>
+</tr>
+<tr>
+<td>CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Record creation timestamp</td>
+</tr>
+<tr>
+<td>UPDATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Last record update timestamp</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constraint Name</th>
+<th>Constraint Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK_EXECUTION</td>
+<td>PRIMARY KEY</td>
+<td><code>PRIMARY KEY (ID)</code></td>
+</tr>
+<tr>
+<td>FK_EXECUTION_CONVERSATION</td>
+<td>FOREIGN KEY</td>
+<td><code>FOREIGN KEY (CONVERSATION_ID) REFERENCES CONVERSATION(ID) ON DELETE CASCADE</code></td>
+</tr>
+<tr>
+<td>FK_EXECUTION_USER_MESSAGE</td>
+<td>FOREIGN KEY</td>
+<td><code>FOREIGN KEY (USER_MESSAGE_ID) REFERENCES MESSAGE(ID) ON DELETE CASCADE</code></td>
+</tr>
+<tr>
+<td>FK_EXECUTION_ASSISTANT_MESSAGE</td>
+<td>FOREIGN KEY</td>
+<td><code>FOREIGN KEY (ASSISTANT_MESSAGE_ID) REFERENCES MESSAGE(ID) ON DELETE CASCADE</code></td>
+</tr>
+<tr>
+<td>UK_EXECUTION_ASSISTANT_MESSAGE_ID</td>
+<td>UNIQUE</td>
+<td><code>UNIQUE (ASSISTANT_MESSAGE_ID)</code></td>
+</tr>
+<tr>
+<td>CHK_EXECUTION_STATUS</td>
+<td>CHECK</td>
+<td><code>CHECK (STATUS IN ('PROCESSING', 'COMPLETED', 'FAILED', 'CANCELLED'))</code></td>
+</tr>
+<tr>
+<td>CHK_EXECUTION_INPUT_TOKENS</td>
+<td>CHECK</td>
+<td><code>CHECK (INPUT_TOKENS &gt;= 0)</code></td>
+</tr>
+<tr>
+<td>CHK_EXECUTION_OUTPUT_TOKENS</td>
+<td>CHECK</td>
+<td><code>CHECK (OUTPUT_TOKENS &gt;= 0)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional Indexes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Index Name</th>
+<th>Definition</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDX_EXECUTION_CONVERSATION_ID</td>
+<td><code>INDEX (CONVERSATION_ID)</code></td>
+<td>Retrieve executions for a conversation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design notes:</strong></p>
+<ul>
+<li>Execution metadata is supplied by the Orchestration Component. One execution refers to its user message and assistant message.</li>
+<li>A user message can have several executions (the original response and each regeneration); an assistant message is produced by exactly one execution (<code>UK_EXECUTION_ASSISTANT_MESSAGE_ID</code>).</li>
+<li><code>ON DELETE CASCADE</code> on every foreign key: conversations are soft-deleted in the MVP, so cascades only run when a retention purge physically removes a conversation, and then remove its messages, feedback, executions and tool history with it.</li>
+<li><code>ASSISTANT_MESSAGE_ID</code> is nullable while it is undecided whether the assistant message is created as <code>PENDING</code> before execution (see <a href="#open-questions">Open Questions</a>).</li>
+<li>An additional index on the relevant status/time fields is required by the source; its exact columns depend on the query paths (see <a href="#open-questions">Open Questions</a>).</li>
+</ul>
+<h5 id="5-execution_tool"><strong>5. EXECUTION_TOOL</strong><a class="headerlink" href="#5-execution_tool" title="Permanent link">&para;</a></h5>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Data Type</th>
+<th>Size</th>
+<th>Constraint</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>PK, NOT NULL</td>
+<td>UUIDv7</td>
+</tr>
+<tr>
+<td>EXECUTION_ID</td>
+<td>UUID</td>
+<td>-</td>
+<td>FK, NOT NULL</td>
+<td>Execution reference (EXECUTION.ID)</td>
+</tr>
+<tr>
+<td>SEQUENCE_NUMBER</td>
+<td>INTEGER</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Order in which the tool was executed</td>
+</tr>
+<tr>
+<td>TOOL_TYPE</td>
+<td>VARCHAR</td>
+<td>20</td>
+<td>NOT NULL</td>
+<td>MCP, AGENT, SKILL</td>
+</tr>
+<tr>
+<td>TOOL_ID</td>
+<td>VARCHAR</td>
+<td>100</td>
+<td>NOT NULL</td>
+<td>Artifact reference</td>
+</tr>
+<tr>
+<td>TOOL_NAME</td>
+<td>VARCHAR</td>
+<td>255</td>
+<td>NOT NULL</td>
+<td>Executed tool name</td>
+</tr>
+<tr>
+<td>INPUT</td>
+<td>JSONB</td>
+<td>-</td>
+<td>NULL</td>
+<td>Tool input, subject to redaction and data-handling rules</td>
+</tr>
+<tr>
+<td>OUTPUT</td>
+<td>JSONB</td>
+<td>-</td>
+<td>NULL</td>
+<td>Tool output, subject to redaction and data-handling rules</td>
+</tr>
+<tr>
+<td>STATUS</td>
+<td>VARCHAR</td>
+<td>20</td>
+<td>NOT NULL</td>
+<td>SUCCESS, FAILED</td>
+</tr>
+<tr>
+<td>STARTED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NULL</td>
+<td>Tool execution start</td>
+</tr>
+<tr>
+<td>COMPLETED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NULL</td>
+<td>Tool execution completion</td>
+</tr>
+<tr>
+<td>CREATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Record creation timestamp</td>
+</tr>
+<tr>
+<td>UPDATED_AT</td>
+<td>TIMESTAMPTZ</td>
+<td>-</td>
+<td>NOT NULL</td>
+<td>Last record update timestamp</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints</strong></p>
+<table>
+<thead>
+<tr>
+<th>Constraint Name</th>
+<th>Constraint Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK_EXECUTION_TOOL</td>
+<td>PRIMARY KEY</td>
+<td><code>PRIMARY KEY (ID)</code></td>
+</tr>
+<tr>
+<td>FK_EXECUTION_TOOL_EXECUTION</td>
+<td>FOREIGN KEY</td>
+<td><code>FOREIGN KEY (EXECUTION_ID) REFERENCES EXECUTION(ID) ON DELETE CASCADE</code></td>
+</tr>
+<tr>
+<td>CHK_EXECUTION_TOOL_TOOL_TYPE</td>
+<td>CHECK</td>
+<td><code>CHECK (TOOL_TYPE IN ('MCP', 'AGENT', 'SKILL'))</code></td>
+</tr>
+<tr>
+<td>CHK_EXECUTION_TOOL_STATUS</td>
+<td>CHECK</td>
+<td><code>CHECK (STATUS IN ('SUCCESS', 'FAILED'))</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Additional Indexes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Index Name</th>
+<th>Definition</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDX_EXECUTION_TOOL_EXECUTION_ID_SEQUENCE_NUMBER</td>
+<td><code>INDEX (EXECUTION_ID, SEQUENCE_NUMBER)</code></td>
+<td>Ordered tool history per execution</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design notes:</strong></p>
+<ul>
+<li>Stores the tools invoked during an execution in their execution order. One execution can contain many ordered tool-execution records.</li>
+<li>Tool input/output can contain sensitive information. Apply size limits, redaction, access controls and retention rules. Avoid storing secrets or unrestricted raw payloads.</li>
+<li><code>CREATED_AT</code> / <code>UPDATED_AT</code> are added to match the mandatory-column convention; they are not in the source notes.</li>
+</ul>
+<p><strong>Views</strong></p>
+<p>View required: <strong>No</strong>. The documented access paths are single-table queries served by the indexes above.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Use deterministic ordering for pagination. Review query plans and add indexes based on measured workload.</p>
+</div>
+<h3 id="api-specifications">API Specifications<a class="headerlink" href="#api-specifications" title="Permanent link">&para;</a></h3>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>All user identity is derived from the validated access token. The client must not send <code>userId</code> as an authority for access control. Public/client-facing APIs use HTTP; internal synchronous calls from the Orchestration Component use gRPC, with service methods that follow the equivalent resource operations of the endpoints below.</p>
+</div>
+<h4 id="health-check-endpoint-api">Health Check Endpoint API<a class="headerlink" href="#health-check-endpoint-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>GET</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/internal/conversation/api/v1/health</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>Internal</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Request</label><label for="__tabbed_2_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None</p>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UP"</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h4 id="create-or-update-conversation-api">Create or Update Conversation API<a class="headerlink" href="#create-or-update-conversation-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>gRPC (internal, from Orchestration Component); resource contract below</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>PUT</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>Internal</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>201 CREATED (created) / 200 OK (updated)</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Request</label><label for="__tabbed_3_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"workspaceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;UUIDv7&gt;"</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Microservices architecture"</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>To be defined (see Open Questions).</p>
+</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The UI generates the conversation ID using UUIDv7. The Orchestration Component calls this API to ensure the conversation exists and to update its generated name when appropriate. The operation may create a conversation if it does not exist, or update permitted metadata if it exists and belongs to the authenticated user. It must never overwrite another user's conversation.</p>
+<p><code>workspaceId</code> is required when the conversation is created and must match the stored value on later calls. For an existing conversation Orchestration Component takes it from the Get Conversation API rather than from the client. Orchestration Component has already confirmed with Assistant Component that the workspace belongs to the user and is enabled.</p>
+</div>
+<h4 id="get-conversation-api">Get Conversation API<a class="headerlink" href="#get-conversation-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>gRPC (internal, from Orchestration Component); REST resource contract below</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>GET</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes (conversation owner)</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>Internal and External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Read Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Request</label><label for="__tabbed_4_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None</p>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;UUIDv7&gt;"</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"userId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;UUIDv7&gt;"</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">"workspaceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;UUIDv7&gt;"</span><span class="p">,</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Microservices architecture"</span><span class="p">,</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-18T10:00:00Z"</span><span class="p">,</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-18T10:30:00Z"</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Orchestration Component calls this first for every prompt, to check ownership and to take the conversation's <code>workspaceId</code> before it asks Assistant Component for the workspace configuration. Returns 404 NOT_FOUND if the conversation doesn't exist (the prompt then starts a new conversation), belongs to another user or is soft-deleted.</p>
+</div>
+<h4 id="rename-conversation-api">Rename Conversation API<a class="headerlink" href="#rename-conversation-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>PATCH</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Request</label><label for="__tabbed_5_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Distributed systems"</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>To be defined (see Open Questions).</p>
+</div>
+</div>
+</div>
+<h4 id="delete-conversation-api">Delete Conversation API<a class="headerlink" href="#delete-conversation-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>DELETE</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>204 NO_CONTENT</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="6:2"><input checked="checked" id="__tabbed_6_1" name="__tabbed_6" type="radio" /><input id="__tabbed_6_2" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="__tabbed_6_1">Request</label><label for="__tabbed_6_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None</p>
+</div>
+<div class="tabbed-block">
+<p>None</p>
+</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>MVP behavior: soft-delete the conversation (<code>DELETED = TRUE</code>). Deleted conversations must not appear in normal list, retrieval or message APIs.</p>
+</div>
+<h4 id="list-conversations-api">List Conversations API<a class="headerlink" href="#list-conversations-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>GET</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations?workspaceId={workspaceId}&amp;page=0&amp;size=20</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Read Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="7:2"><input checked="checked" id="__tabbed_7_1" name="__tabbed_7" type="radio" /><input id="__tabbed_7_2" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="__tabbed_7_1">Request</label><label for="__tabbed_7_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None</p>
+</div>
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"conversations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;UUIDv7&gt;"</span><span class="p">,</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">      </span><span class="nt">"workspaceId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;UUIDv7&gt;"</span><span class="p">,</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Microservices architecture"</span><span class="p">,</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="nt">"lastMessage"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Explain service boundaries"</span><span class="p">,</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">      </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-18T10:00:00Z"</span><span class="p">,</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">      </span><span class="nt">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-18T10:30:00Z"</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="p">],</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">  </span><span class="nt">"hasMore"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code>workspaceId</code> is required: only the caller's non-deleted conversations in that workspace are returned (filtered by <code>USER_ID</code> and <code>WORKSPACE_ID</code>, so another user's workspace ID returns an empty list).</p>
+<p>Return conversation metadata and a lightweight last-message preview only. Do not return the last 20 full messages for every conversation on the home page.</p>
+</div>
+<h4 id="retrieve-conversation-messages-api">Retrieve Conversation Messages API<a class="headerlink" href="#retrieve-conversation-messages-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>GET</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}/messages?page=0&amp;size=20&amp;sort=createdAt,desc</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Read Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="8:2"><input checked="checked" id="__tabbed_8_1" name="__tabbed_8" type="radio" /><input id="__tabbed_8_2" name="__tabbed_8" type="radio" /><div class="tabbed-labels"><label for="__tabbed_8_1">Request</label><label for="__tabbed_8_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None</p>
+</div>
+<div class="tabbed-block">
+<p>To be defined (see Open Questions).</p>
+</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Messages are retrieved only when the user opens a conversation. Support pagination and a deterministic secondary sort (for example, message ID) to avoid unstable ordering when timestamps match.</p>
+</div>
+<h4 id="create-feedback-api">Create Feedback API<a class="headerlink" href="#create-feedback-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>POST</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}/messages/{messageId}/feedback</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>201 CREATED</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="9:2"><input checked="checked" id="__tabbed_9_1" name="__tabbed_9" type="radio" /><input id="__tabbed_9_2" name="__tabbed_9" type="radio" /><div class="tabbed-labels"><label for="__tabbed_9_1">Request</label><label for="__tabbed_9_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-json highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">"feedbackType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"THUMBS_UP"</span><span class="p">,</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">"comments"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The explanation was helpful."</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">}</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>To be defined (see Open Questions).</p>
+</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Supported types: <code>THUMBS_UP</code> and <code>THUMBS_DOWN</code>. Written comments are optional. Feedback must refer to an assistant message, in the specified conversation, owned by the authenticated user. How idempotency is achieved depends on the feedback cardinality decision (see <a href="#open-questions">Open Questions</a>); if one feedback record per user per assistant message is allowed, enforce it with a database constraint.</p>
+</div>
+<h4 id="update-feedback-api">Update Feedback API<a class="headerlink" href="#update-feedback-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>PUT</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}/messages/{messageId}/feedback/{feedbackId}</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="10:2"><input checked="checked" id="__tabbed_10_1" name="__tabbed_10" type="radio" /><input id="__tabbed_10_2" name="__tabbed_10" type="radio" /><div class="tabbed-labels"><label for="__tabbed_10_1">Request</label><label for="__tabbed_10_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>To be defined (see Open Questions).</p>
+</div>
+<div class="tabbed-block">
+<p>To be defined (see Open Questions).</p>
+</div>
+</div>
+</div>
+<h4 id="retrieve-feedback-api">Retrieve Feedback API<a class="headerlink" href="#retrieve-feedback-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>GET</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}/messages/{messageId}/feedback/{feedbackId}</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Read Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>200 OK</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="11:2"><input checked="checked" id="__tabbed_11_1" name="__tabbed_11" type="radio" /><input id="__tabbed_11_2" name="__tabbed_11" type="radio" /><div class="tabbed-labels"><label for="__tabbed_11_1">Request</label><label for="__tabbed_11_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None</p>
+</div>
+<div class="tabbed-block">
+<p>To be defined (see Open Questions).</p>
+</div>
+</div>
+</div>
+<h4 id="delete-feedback-api">Delete Feedback API<a class="headerlink" href="#delete-feedback-api" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Protocol</strong></td>
+<td>REST</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td>DELETE</td>
+</tr>
+<tr>
+<td><strong>Endpoint</strong></td>
+<td><code>/conversation/api/v1/conversations/{conversationId}/messages/{messageId}/feedback/{feedbackId}</code></td>
+</tr>
+<tr>
+<td><strong>Timeout</strong></td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Authorization</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Caching</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Audit</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Synchronous/Asynchronous</strong></td>
+<td>Synchronous</td>
+</tr>
+<tr>
+<td><strong>Idempotency</strong></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Pagination</strong></td>
+<td>NA</td>
+</tr>
+<tr>
+<td><strong>Internal/External API</strong></td>
+<td>External</td>
+</tr>
+<tr>
+<td><strong>Read/Write Heavy Operation</strong></td>
+<td>Write Heavy</td>
+</tr>
+<tr>
+<td><strong>Number of request per second</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Success Http Status Code</strong></td>
+<td>204 NO_CONTENT</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="12:2"><input checked="checked" id="__tabbed_12_1" name="__tabbed_12" type="radio" /><input id="__tabbed_12_2" name="__tabbed_12" type="radio" /><div class="tabbed-labels"><label for="__tabbed_12_1">Request</label><label for="__tabbed_12_2">Response</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>None</p>
+</div>
+<div class="tabbed-block">
+<p>None</p>
+</div>
+</div>
+</div>
+<h3 id="topic-specifications">Topic Specifications<a class="headerlink" href="#topic-specifications" title="Permanent link">&para;</a></h3>
+<p>NA. The component neither publishes nor consumes topics. Execution results (completed, failed, cancelled, with token usage) are published by the Orchestration Component once this component acknowledges the final save; see the <a href="../../orchestration-service/readme/#user-query-execution-result-topic">User Query Execution Result Topic</a> for the payload.</p>
+<h3 id="scheduled-jobs">Scheduled Jobs<a class="headerlink" href="#scheduled-jobs" title="Permanent link">&para;</a></h3>
+<p>NA. No scheduler is required yet. Data retention and eventual deletion requirements should still be documented; a cleanup job can be introduced when retention rules and operational needs are defined (see <a href="#open-questions">Open Questions</a>).</p>
+<h3 id="sequence-diagrams">Sequence Diagrams<a class="headerlink" href="#sequence-diagrams" title="Permanent link">&para;</a></h3>
+<h4 id="conversation-message-execution-flow">Conversation Message Execution Flow<a class="headerlink" href="#conversation-message-execution-flow" title="Permanent link">&para;</a></h4>
+<pre class="mermaid"><code>sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Orch as Orchestration Service
+    participant Conv as Conversation Service
+    participant DB as PostgreSQL
+    participant Kafka as Message Broker
+    participant Usage as Usage Service
+    participant Mem as Memory Service
+
+    User-&gt;&gt;Client: Submit prompt
+    Client-&gt;&gt;Client: Generate UUIDv7 conversation and message IDs
+    Client-&gt;&gt;Orch: Submit prompt (workspaceId)
+    Orch-&gt;&gt;Conv: Create/ensure conversation in workspaceId, persist user message and initial execution with its executionId (gRPC)
+    Conv-&gt;&gt;Conv: New conversation: store WORKSPACE_ID. Existing: check it matches
+    Conv-&gt;&gt;DB: Commit conversation, user message, EXECUTION (STATUS = PROCESSING)
+    DB--&gt;&gt;Conv: Committed
+    Conv--&gt;&gt;Orch: Acknowledged
+    Orch-&gt;&gt;Orch: Execute request
+    Orch--&gt;&gt;Client: Stream response
+    Orch-&gt;&gt;Conv: Submit assistant message, final execution status, model/provider/tokens, ordered tool executions (gRPC)
+    Conv-&gt;&gt;Conv: Validate ownership and relationships
+    alt Execution completed
+        Conv-&gt;&gt;DB: Commit assistant message, EXECUTION (COMPLETED) with token usage, EXECUTION_TOOL rows (one transaction)
+    else Execution failed or cancelled
+        Conv-&gt;&gt;DB: Commit final records with STATUS = FAILED / CANCELLED (one transaction)
+    end
+    DB--&gt;&gt;Conv: Committed
+    Conv--&gt;&gt;Orch: Acknowledged
+    Orch-&gt;&gt;Kafka: Publish execution result (paia.user-query-execution-result.&lt;env&gt;.topic)
+    Kafka-&gt;&gt;Usage: Consume event
+    Kafka-&gt;&gt;Mem: Consume event</code></pre>
+<ol>
+<li>The UI (Web Application) generates UUIDv7 conversation and message IDs.</li>
+<li>The UI submits the prompt, with the selected <code>workspaceId</code>, to the Orchestration Component.</li>
+<li>The Orchestration Component (after validating the workspace with the Assistant Component) asks the Conversation Component to create/ensure the conversation in that workspace and persist the user message and initial execution state. The execution ID is generated by the Orchestration Component, which has already reserved quota with it in the Usage Component; a retried call with the same ID is idempotent.<ul>
+<li>A new conversation stores <code>WORKSPACE_ID</code>; for an existing conversation the stored value must match, otherwise the call is rejected.</li>
+<li>The initial user message and <code>PROCESSING</code> execution state may be committed before model execution begins.</li>
+</ul>
+</li>
+<li>The Orchestration Component executes the request and streams the response.</li>
+<li>The Orchestration Component submits the assistant message, final execution status, model/provider/token details and ordered tool-execution records.</li>
+<li>The Conversation Component validates ownership and relationships.</li>
+<li>The Conversation Component commits the relevant final records in one local transaction:<ul>
+<li>Final assistant message.</li>
+<li>Final execution status and token usage.</li>
+<li>Ordered tool history.</li>
+</ul>
+</li>
+<li>After the acknowledgement, the Orchestration Component publishes the execution result to the <a href="../../orchestration-service/readme/#user-query-execution-result-topic">User Query Execution Result Topic</a>.</li>
+<li>
+<p>The Usage Component and the Memory Component consume the event independently. The Usage Component reconciles the quota reservation made before execution.</p>
+</li>
+<li>
+<p><strong>On failure or cancellation:</strong> a failed or cancelled execution is also persisted with its final status, and the Orchestration Component publishes <code>USER_QUERY_EXECUTION_FAILED</code> or <code>USER_QUERY_EXECUTION_CANCELLED</code>.</p>
+</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Cross-component workflows use eventual consistency; distributed transactions are not introduced. Write operations are idempotent so that the Orchestration Component can retry safely.</p>
+</div>
+<hr />
+<h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
+<h3 id="application-components">Application Components<a class="headerlink" href="#application-components" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orchestration Component</td>
+<td>Caller over gRPC; ensures conversations exist (with their <code>workspaceId</code>) and supplies messages and execution details</td>
+</tr>
+<tr>
+<td>Assistant Component</td>
+<td>Owner of the workspaces that conversations reference by <code>WORKSPACE_ID</code> (reference only; no call)</td>
+</tr>
+<tr>
+<td>Audit Component</td>
+<td>Receives an <code>AUDIT_ACTIVITY_RECORDED</code> event on <a href="../../audit-service/readme/#audit-details-topic"><code>paia.audit-details.&lt;env&gt;.topic</code></a> for every API, job and topic marked Audit = Yes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="infrastructure-providers">Infrastructure Providers<a class="headerlink" href="#infrastructure-providers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secret Provider</td>
+<td>For central secret management</td>
+</tr>
+<tr>
+<td>Configuration Provider</td>
+<td>For central configuration management</td>
+</tr>
+<tr>
+<td>SQL Database</td>
+<td>For storing conversation, message, feedback and execution data</td>
+</tr>
+<tr>
+<td>Message Broker</td>
+<td>NA. The component publishes no events (execution results are published by the Orchestration Component)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Exact representation and storage of multimodal message content</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Whether assistant messages are created as <code>PENDING</code> before execution or created only when final output is available</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Whether partial streamed content is persisted incrementally</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Feedback cardinality: one current feedback per user/message or multiple feedback records (drives <code>UK_FEEDBACK_MESSAGE_ID_USER_ID</code> and Create Feedback idempotency)</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Retention and deletion policy for messages, feedback, execution history, tool inputs/outputs, backups and downstream copies</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Whether the Memory Component needs fields beyond the execution-result payload owned by the Orchestration Component</td>
+</tr>
+<tr>
+<td>07</td>
+<td>API contracts (endpoints/gRPC methods) for persisting the user message and initial execution, and for submitting the assistant message, final execution status and tool executions</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Response payloads for Create or Update Conversation, Rename Conversation, Retrieve Conversation Messages, Create/Update/Retrieve Feedback; request payload for Update Feedback</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Whether Create or Update Conversation should move under the <code>/internal/</code> prefix, given it is called only by the Orchestration Component</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Data types and sizes for all columns (proposed above), and the status/time index for <code>EXECUTION</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Whether a retention cleanup job is needed once retention rules are defined</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Whether the component uses Redis (baseline technology row kept; the source does not mention a cache)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Expected requests per second for each API</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Visibility of conversations in a disabled (deleted) workspace: assumed hidden in the UI with the workspace and retained here; confirm, and whether retention cleanup applies to them</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../assistant-service/readme/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Assistant">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Assistant
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../orchestration-service/readme/" class="md-footer__link md-footer__link--next" aria-label="Next: Orchestration">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Orchestration
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Suraj Jannu.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/jannusuraj" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.code.select", "content.footnote.tooltips", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

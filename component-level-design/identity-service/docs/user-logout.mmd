@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Identity as Identity Service
+    participant IAM as Identity and Access Management
+    participant DB as PostgreSQL
+
+    User->>Client: Click Logout
+    Client->>Identity: POST /logout
+
+    alt Logout from current session
+        Identity->>IAM: Revoke current session
+        IAM-->>Identity: Revocation successful
+        Identity->>DB: Delete current device record
+        DB-->>Identity: Deletion successful
+    else Logout from all sessions
+        Identity->>IAM: Revoke all user sessions
+        IAM-->>Identity: Revocation successful
+        Identity->>DB: Delete all device records for user
+        DB-->>Identity: Deletion successful
+    end
+
+    Identity-->>Client: Logout successful
+    Client->>Client: Clear locally stored tokens
+    Client-->>User: Redirect to login page

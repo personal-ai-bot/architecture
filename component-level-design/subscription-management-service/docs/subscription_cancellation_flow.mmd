@@ -1,0 +1,14 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Subs as Subscription Service
+    participant DB as PostgreSQL
+    participant Kafka as Message Broker
+
+    User->>Client: Cancel subscription
+    Client->>Subs: DELETE /user/subscription/{userSubscriptionId}
+    Subs->>DB: Validate ownership and eligibility
+    Subs->>DB: AUTO_RENEW = false, STATUS = CANCELLED, CANCELLED_AT = now, outbox events
+    Subs-->>Client: 200 OK
+    Subs->>Kafka: Publish SUBSCRIPTION_CANCELLED and email notification

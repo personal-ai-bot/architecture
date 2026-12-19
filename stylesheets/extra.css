@@ -1,0 +1,24 @@
+/* Tables: full width, compact, striped, coloured header.
+   Material's default (inline-block, roomy padding) suits small tables, not 15-row attribute tables. */
+.md-typeset__table { min-width: 100%; }
+.md-typeset table:not([class]) {
+  display: table;           /* fill the content width; the wrapper still scrolls wide tables */
+  font-size: .72rem;
+  border-radius: .2rem;
+  overflow: hidden;
+}
+.md-typeset table:not([class]) th {
+  background-color: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+  padding: .55em 1em;
+}
+.md-typeset table:not([class]) td {
+  padding: .45em 1em;
+  vertical-align: top;
+}
+.md-typeset table:not([class]) tbody tr:nth-child(even) {
+  background-color: var(--md-default-fg-color--lightest);
+}
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: var(--md-accent-fg-color--transparent);
+}

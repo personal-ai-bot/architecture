@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant Subs as Subscription Service
+    participant DB as PostgreSQL
+    participant PP as Payment Provider
+    participant Kafka as Message Broker
+
+    User->>Client: Select plan
+    Client->>Subs: POST /user/subscription {planId}
+    Subs->>DB: Validate plan and check existing paid subscription
+    Subs->>DB: Create USER_SUBSCRIPTION (CREATED) and PAYMENT (PENDING)
+    Subs->>PP: Initiate payment
+    PP-->>Subs: Checkout reference
+    Subs-->>Client: 202 Accepted
+    Client->>PP: User completes payment
+    PP->>Subs: POST /payments/webhook (signed)
+    Subs->>Subs: Verify signature
+    alt Payment successful
+        Subs->>DB: PAYMENT = SUCCESS, USER_SUBSCRIPTION = ACTIVE, outbox SUBSCRIPTION_ACTIVATED
+    else Payment failed
+        Subs->>DB: PAYMENT = FAILED, USER_SUBSCRIPTION = PAYMENT_FAILED, outbox SUBSCRIPTION_PAYMENT_FAILED + email
+    end
+    Subs-->>PP: 200 OK
+    Subs->>Kafka: Outbox publisher publishes pending events
