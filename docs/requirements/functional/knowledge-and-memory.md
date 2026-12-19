@@ -1,27 +1,6 @@
-# Conversations, Knowledge and Memory
+# Knowledge and Memory
 
-Functional requirements: FR-03, FR-05, FR-11.
-
-## FR-03: Conversation Management
-
-- Users should be able to create new conversations with an AI assistant.
-- Users should be able to rename existing conversations.
-- Users should be able to delete existing conversations.
-- Users should be able to search conversations using conversation titles and message content, subject to authorization.
-- Users should be able to view and continue previous conversations.
-- Users should be able to export conversation history for future reference.
-- Users should be able to provide feedback on individual assistant responses.
-- The platform should support thumbs-up and thumbs-down feedback.
-- Users should be able to provide optional written feedback.
-- Feedback should be associated with the relevant response, assistant and model information.
-- Feedback should be available for controlled evaluation and improvement of assistant quality.
-- The platform should support configurable conversation retention policies.
-- The platform should support conversation deletion and the applicable data-deletion lifecycle.
-- The platform should prevent unauthorized users from accessing another user's conversations.
-
----
-
-## FR-05: Knowledge Management and Retrieval
+## Knowledge Management and Retrieval
 
 - Individuals should be able to provide knowledge to their assistants.
 - The platform should support creating and managing knowledge bases.
@@ -43,7 +22,7 @@ Functional requirements: FR-03, FR-05, FR-11.
 
 ---
 
-## FR-11: AI Memory and Personalization
+## AI Memory and Personalization
 
 - The platform should support storing permitted user preferences and contextual information to personalize assistant responses.
 - The platform should distinguish between conversation context, persistent memory and knowledge-base content.

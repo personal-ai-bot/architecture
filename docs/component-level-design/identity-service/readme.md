@@ -65,10 +65,12 @@
 
 ### Architecture Decisions
 
-| Sl No | Decision Area          | Decision Taken                           |
-|-------|------------------------|------------------------------------------|
-| 01    | Component architecture | Microservices                            |
-| 02    | API communication      | REST APIs (Synchronous and Asynchronous) |
+| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                                        |
+|-------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01    | Component architecture     | Microservices                                                                                                                                                                                                                                         |
+| 02    | API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                              |
+| 03    | Asynchronous communication | Event-Driven Architecture over Kafka. Email notifications (registration and password OTPs) are published to `paia.send-email-notification.<env>.topic` through the Transactional Outbox; results arrive on `paia.sent-email-notification.<env>.topic` |
+| 04    | Event delivery             | At-least-once with the Transactional Outbox (`OUTBOX_EVENTS` + retry job); consumers are idempotent by `eventId`                                                                                                                                      |
 
 ### Identity Component Decisions
 

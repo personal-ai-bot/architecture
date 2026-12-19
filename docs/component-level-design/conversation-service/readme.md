@@ -3,6 +3,7 @@
 ## Introduction
 
 - The Conversation Component is the system of record for user conversations and their associated messages, feedback and AI execution history.
+- Every conversation belongs to exactly one workspace (owned by the Assistant Component). The workspace is fixed when the conversation is created and decides which MCPs, Agents and Skills are used in it.
 - It provides APIs for users to create, view, continue, rename and delete conversations. It also stores execution details supplied by the Orchestration Component so that downstream components can consume reliable completion events.
 
 ---
@@ -11,17 +12,18 @@
 
 ### Functional Requirements
 
-| ID | Description                                                                    |
-|----|--------------------------------------------------------------------------------|
-| 01 | Create and update conversation metadata (including rename)                     |
-| 02 | List a user's conversations with pagination                                    |
-| 03 | Retrieve messages for a conversation with pagination and sorting               |
-| 04 | Persist user and assistant messages, including execution status                |
-| 05 | Store feedback on individual assistant responses                               |
-| 06 | Store AI execution metadata and ordered tool execution history                 |
-| 07 | Enforce conversation ownership and message-level authorization                 |
-| 08 | Publish conversation/execution lifecycle events using Transactional Outbox     |
-| 09 | Delete conversations and apply configured data-retention and deletion policies |
+| ID | Description                                                                                                                                                                                                                                         |
+|----|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01 | Create and update conversation metadata (including rename)                                                                                                                                                                                          |
+| 02 | List a user's conversations within a workspace, with pagination                                                                                                                                                                                     |
+| 03 | Retrieve messages for a conversation with pagination and sorting                                                                                                                                                                                    |
+| 04 | Persist user and assistant messages, including execution status                                                                                                                                                                                     |
+| 05 | Store feedback on individual assistant responses                                                                                                                                                                                                    |
+| 06 | Store AI execution metadata and ordered tool execution history                                                                                                                                                                                      |
+| 07 | Enforce conversation ownership and message-level authorization                                                                                                                                                                                      |
+| 08 | Publish conversation/execution lifecycle events using Transactional Outbox                                                                                                                                                                          |
+| 09 | Delete conversations and apply configured data-retention and deletion policies                                                                                                                                                                      |
+| 10 | Associate every conversation with exactly one workspace; a conversation can't move between workspaces ([Workspace and Multi-Tenancy Management](../../requirements/functional/workspaces-and-assistants.md#workspace-and-multi-tenancy-management)) |
 
 ### Non-Functional Requirements
 
@@ -38,6 +40,7 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 | 07 | Data Protection | Tool input/output: apply size limits, redaction, access controls and retention rules; avoid storing secrets or unrestricted raw payloads |
 | 08 | Security        | Use authenticated service-to-service communication for gRPC calls                                                                        |
 | 09 | Reliability     | Write APIs must be idempotent to support retries                                                                                         |
+| 10 | Isolation       | Never return a conversation through a workspace it doesn't belong to ([Tenant Isolation](../../requirements/security-requirements.md))   |
 
 ---
 
@@ -79,28 +82,30 @@ The following are out of scope for the Conversation Component:
 
 ### Architecture Decisions
 
-| Sl No | Decision Area             | Decision Taken                                                                                                  |
-|-------|---------------------------|-----------------------------------------------------------------------------------------------------------------|
-| 01    | Component architecture    | Microservices                                                                                                   |
-| 02    | API communication         | HTTP (REST) for public/client-facing APIs; gRPC for internal synchronous calls from the Orchestration Component |
-| 03    | Cross-component workflows | Eventual consistency using events; no distributed transactions                                                  |
+| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                                        |
+|-------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01    | Component architecture     | Microservices                                                                                                                                                                                                                                         |
+| 02    | API communication          | HTTP (REST) for public/client-facing APIs; gRPC for internal synchronous calls from the Orchestration Component                                                                                                                                       |
+| 03    | Cross-component workflows  | Eventual consistency using events; no distributed transactions                                                                                                                                                                                        |
+| 04    | Asynchronous communication | Event-Driven Architecture over Kafka. Conversation and execution lifecycle events (completed, failed, cancelled) are published through the Transactional Outbox and consumed independently by Usage and Memory Components (topic names to be defined) |
 
 ### Conversation Component Decisions
 
-| Sl No | Decision Area              | Decision Taken                                                                                                                                 |
-|-------|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Event publication          | Transactional Outbox Pattern for conversation/execution lifecycle events                                                                       |
-| 02    | Transactions               | PostgreSQL with local ACID transactions                                                                                                        |
-| 03    | Consistency                | Strong consistency for conversation/message writes and ownership checks                                                                        |
-| 04    | Completion atomicity       | Persist the final assistant message, final execution status, tool history and outbox event atomically where they form one completion operation |
-| 05    | Initial execution state    | The initial user message and `PROCESSING` execution state may be committed before model execution begins                                       |
-| 06    | Identifiers                | UUIDv7 for conversation, message, feedback, execution and tool-execution records; the UI generates conversation and message IDs                |
-| 07    | Conversation deletion      | Soft delete (MVP); deleted conversations must not appear in list, retrieval or message APIs                                                    |
-| 08    | Message representation     | Each user or assistant message is a separate record; user input and assistant output are never combined in one row                             |
-| 09    | Execution data             | Actual user input and assistant output remain in `MESSAGE` and are not duplicated in `EXECUTION`                                               |
-| 10    | Cross-component references | No database foreign keys to Identity or Assistant component databases                                                                          |
-| 11    | Failed/cancelled execution | Persisted with its final status; a successful-completion event is never published for an execution that did not complete successfully          |
-| 12    | gRPC contract              | Internal gRPC service methods follow the equivalent resource operations of the HTTP endpoint paths                                             |
+| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                                              |
+|-------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01    | Event publication          | Transactional Outbox Pattern for conversation/execution lifecycle events                                                                                                                                                                                    |
+| 02    | Transactions               | PostgreSQL with local ACID transactions                                                                                                                                                                                                                     |
+| 03    | Consistency                | Strong consistency for conversation/message writes and ownership checks                                                                                                                                                                                     |
+| 04    | Completion atomicity       | Persist the final assistant message, final execution status, tool history and outbox event atomically where they form one completion operation                                                                                                              |
+| 05    | Initial execution state    | The initial user message and `PROCESSING` execution state may be committed before model execution begins                                                                                                                                                    |
+| 06    | Identifiers                | UUIDv7 for conversation, message, feedback, execution and tool-execution records; the UI generates conversation and message IDs                                                                                                                             |
+| 07    | Conversation deletion      | Soft delete (MVP); deleted conversations must not appear in list, retrieval or message APIs                                                                                                                                                                 |
+| 08    | Message representation     | Each user or assistant message is a separate record; user input and assistant output are never combined in one row                                                                                                                                          |
+| 09    | Execution data             | Actual user input and assistant output remain in `MESSAGE` and are not duplicated in `EXECUTION`                                                                                                                                                            |
+| 10    | Cross-component references | No database foreign keys to Identity or Assistant component databases                                                                                                                                                                                       |
+| 11    | Failed/cancelled execution | Persisted with its final status; a successful-completion event is never published for an execution that did not complete successfully                                                                                                                       |
+| 12    | gRPC contract              | Internal gRPC service methods follow the equivalent resource operations of the HTTP endpoint paths                                                                                                                                                          |
+| 13    | Workspace association      | `WORKSPACE_ID` is set when the conversation is created and is immutable. Orchestration Component validates the workspace with Assistant Component before creating the conversation; Conversation Component stores it as a reference (no cross-component FK) |
 
 !!! note
 
@@ -140,45 +145,79 @@ erDiagram
     CONVERSATION ||--o{ MESSAGE : "contains"
     CONVERSATION ||--o{ EXECUTION : "has"
     MESSAGE ||--o{ FEEDBACK : "receives"
-    MESSAGE ||--o| EXECUTION : "user message of"
-    MESSAGE |o--o| EXECUTION : "assistant message of"
+    MESSAGE ||--o{ EXECUTION : "is user message of"
+    MESSAGE |o--o| EXECUTION : "is assistant message of"
     EXECUTION ||--o{ EXECUTION_TOOL : "invokes"
     CONVERSATION {
         UUID ID PK
-        UUID USER_ID
-        VARCHAR NAME
+        UUID USER_ID "Identity-owned, no FK"
+        UUID WORKSPACE_ID "Assistant-owned, no FK"
+        VARCHAR NAME "max 255"
         BOOLEAN DELETED
+        TIMESTAMPTZ CONVERSATION_CREATED_AT
+        TIMESTAMPTZ CREATED_AT
         TIMESTAMPTZ UPDATED_AT
     }
     MESSAGE {
         UUID ID PK
         UUID CONVERSATION_ID FK
-        VARCHAR ROLE
-        VARCHAR STATUS
+        VARCHAR ROLE "max 20; USER, ASSISTANT"
+        TEXT CONTENT
+        VARCHAR STATUS "max 20; PENDING, COMPLETED, FAILED, CANCELLED"
+        VARCHAR MODEL "max 100"
+        VARCHAR PROVIDER "max 100"
+        TIMESTAMPTZ MESSAGE_CREATED_AT
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
     }
     FEEDBACK {
         UUID ID PK
         UUID MESSAGE_ID FK
-        UUID USER_ID
-        VARCHAR FEEDBACK_TYPE
+        UUID USER_ID "Identity-owned, no FK"
+        VARCHAR FEEDBACK_TYPE "max 20; THUMBS_UP, THUMBS_DOWN"
+        TEXT COMMENTS
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
     }
     EXECUTION {
         UUID ID PK
         UUID CONVERSATION_ID FK
         UUID USER_MESSAGE_ID FK
-        UUID ASSISTANT_MESSAGE_ID FK
-        VARCHAR STATUS
+        UUID ASSISTANT_MESSAGE_ID FK, UK
+        VARCHAR MODEL "max 100"
+        VARCHAR PROVIDER "max 100"
+        VARCHAR STATUS "max 20; PROCESSING, COMPLETED, FAILED, CANCELLED"
+        INTEGER INPUT_TOKENS
+        INTEGER OUTPUT_TOKENS
+        TIMESTAMPTZ STARTED_AT
+        TIMESTAMPTZ COMPLETED_AT
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
     }
     EXECUTION_TOOL {
         UUID ID PK
         UUID EXECUTION_ID FK
         INTEGER SEQUENCE_NUMBER
-        VARCHAR TOOL_TYPE
+        VARCHAR TOOL_TYPE "max 20; MCP, AGENT, SKILL"
+        VARCHAR TOOL_ID "max 100"
+        VARCHAR TOOL_NAME "max 255"
+        JSONB INPUT
+        JSONB OUTPUT
+        VARCHAR STATUS "max 20; SUCCESS, FAILED"
+        TIMESTAMPTZ STARTED_AT
+        TIMESTAMPTZ COMPLETED_AT
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
     }
     OUTBOX_EVENTS {
         UUID ID PK
-        VARCHAR EVENT_TYPE
-        VARCHAR STATUS
+        VARCHAR EVENT_TYPE "max 100"
+        JSONB PAYLOAD
+        INTEGER RETRY_COUNT
+        VARCHAR STATUS "max 20; PENDING, SKIPPED, PUBLISHED, FAILED"
+        TIMESTAMPTZ PUBLISHED_AT
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
     }
 ```
 
@@ -192,15 +231,16 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 ##### **1. CONVERSATION**
 
-| Column                  | Data Type   | Size | Constraint              | Description                                                         |
-|-------------------------|-------------|------|-------------------------|---------------------------------------------------------------------|
-| ID                      | UUID        | -    | PK, NOT NULL            | UUIDv7, generated by the UI                                         |
-| USER_ID                 | UUID        | -    | NOT NULL                | Owner's identity reference; no cross-component database foreign key |
-| NAME                    | VARCHAR     | 255  | NULL                    | Conversation name                                                   |
-| DELETED                 | BOOLEAN     | -    | NOT NULL, DEFAULT FALSE | Soft-delete indicator                                               |
-| CONVERSATION_CREATED_AT | TIMESTAMPTZ | -    | NOT NULL                | Business creation timestamp                                         |
-| CREATED_AT              | TIMESTAMPTZ | -    | NOT NULL                | Record creation timestamp                                           |
-| UPDATED_AT              | TIMESTAMPTZ | -    | NOT NULL                | Last record update timestamp                                        |
+| Column                  | Data Type   | Size | Constraint              | Description                                                                                               |
+|-------------------------|-------------|------|-------------------------|-----------------------------------------------------------------------------------------------------------|
+| ID                      | UUID        | -    | PK, NOT NULL            | UUIDv7, generated by the UI                                                                               |
+| USER_ID                 | UUID        | -    | NOT NULL                | Owner's identity reference; no cross-component database foreign key                                       |
+| WORKSPACE_ID            | UUID        | -    | NOT NULL                | Owning workspace (Assistant Component); no cross-component database foreign key; immutable after creation |
+| NAME                    | VARCHAR     | 255  | NULL                    | Conversation name                                                                                         |
+| DELETED                 | BOOLEAN     | -    | NOT NULL, DEFAULT FALSE | Soft-delete indicator                                                                                     |
+| CONVERSATION_CREATED_AT | TIMESTAMPTZ | -    | NOT NULL                | Business creation timestamp                                                                               |
+| CREATED_AT              | TIMESTAMPTZ | -    | NOT NULL                | Record creation timestamp                                                                                 |
+| UPDATED_AT              | TIMESTAMPTZ | -    | NOT NULL                | Last record update timestamp                                                                              |
 
 **Constraints**
 
@@ -210,14 +250,15 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 **Additional Indexes**
 
-| Index Name                          | Definition                    | Purpose                        |
-|-------------------------------------|-------------------------------|--------------------------------|
-| IDX_CONVERSATION_USER_ID_UPDATED_AT | `INDEX (USER_ID, UPDATED_AT)` | Paginated conversation listing |
+| Index Name                                       | Definition                                  | Purpose                                           |
+|--------------------------------------------------|---------------------------------------------|---------------------------------------------------|
+| IDX_CONVERSATION_USER_ID_WORKSPACE_ID_UPDATED_AT | `INDEX (USER_ID, WORKSPACE_ID, UPDATED_AT)` | Paginated conversation listing within a workspace |
 
 **Design notes:**
 
 - One user can own many conversations.
 - The PUT operation must never overwrite another user's conversation: an existing `ID` is updated only if `USER_ID` matches the authenticated user.
+- One workspace can hold many conversations; a conversation belongs to exactly one workspace. A PUT for an existing conversation with a different `workspaceId` is rejected (422 UNPROCESSABLE_ENTITY), so a conversation can't be moved.
 
 ##### **2. MESSAGE**
 
@@ -236,12 +277,12 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 **Constraints**
 
-| Constraint Name         | Constraint Type | Definition                                                          |
-|-------------------------|-----------------|---------------------------------------------------------------------|
-| PK_MESSAGE              | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                  |
-| FK_MESSAGE_CONVERSATION | FOREIGN KEY     | `FOREIGN KEY (CONVERSATION_ID) REFERENCES CONVERSATION(ID)`         |
-| CHK_MESSAGE_ROLE        | CHECK           | `CHECK (ROLE IN ('USER', 'ASSISTANT'))`                             |
-| CHK_MESSAGE_STATUS      | CHECK           | `CHECK (STATUS IN ('PENDING', 'COMPLETED', 'FAILED', 'CANCELLED'))` |
+| Constraint Name         | Constraint Type | Definition                                                                    |
+|-------------------------|-----------------|-------------------------------------------------------------------------------|
+| PK_MESSAGE              | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                            |
+| FK_MESSAGE_CONVERSATION | FOREIGN KEY     | `FOREIGN KEY (CONVERSATION_ID) REFERENCES CONVERSATION(ID) ON DELETE CASCADE` |
+| CHK_MESSAGE_ROLE        | CHECK           | `CHECK (ROLE IN ('USER', 'ASSISTANT'))`                                       |
+| CHK_MESSAGE_STATUS      | CHECK           | `CHECK (STATUS IN ('PENDING', 'COMPLETED', 'FAILED', 'CANCELLED'))`           |
 
 **Additional Indexes**
 
@@ -269,11 +310,11 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 **Constraints**
 
-| Constraint Name            | Constraint Type | Definition                                              |
-|----------------------------|-----------------|---------------------------------------------------------|
-| PK_FEEDBACK                | PRIMARY KEY     | `PRIMARY KEY (ID)`                                      |
-| FK_FEEDBACK_MESSAGE        | FOREIGN KEY     | `FOREIGN KEY (MESSAGE_ID) REFERENCES MESSAGE(ID)`       |
-| CHK_FEEDBACK_FEEDBACK_TYPE | CHECK           | `CHECK (FEEDBACK_TYPE IN ('THUMBS_UP', 'THUMBS_DOWN'))` |
+| Constraint Name            | Constraint Type | Definition                                                          |
+|----------------------------|-----------------|---------------------------------------------------------------------|
+| PK_FEEDBACK                | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                  |
+| FK_FEEDBACK_MESSAGE        | FOREIGN KEY     | `FOREIGN KEY (MESSAGE_ID) REFERENCES MESSAGE(ID) ON DELETE CASCADE` |
+| CHK_FEEDBACK_FEEDBACK_TYPE | CHECK           | `CHECK (FEEDBACK_TYPE IN ('THUMBS_UP', 'THUMBS_DOWN'))`             |
 
 **Additional Indexes**
 
@@ -293,7 +334,7 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 | ID                   | UUID        | -    | PK, NOT NULL        | UUIDv7                                   |
 | CONVERSATION_ID      | UUID        | -    | FK, NOT NULL        | Conversation reference (CONVERSATION.ID) |
 | USER_MESSAGE_ID      | UUID        | -    | FK, NOT NULL        | User message reference (MESSAGE.ID)      |
-| ASSISTANT_MESSAGE_ID | UUID        | -    | FK, NULL            | Assistant message reference (MESSAGE.ID) |
+| ASSISTANT_MESSAGE_ID | UUID        | -    | FK, UK, NULL        | Assistant message reference (MESSAGE.ID) |
 | MODEL                | VARCHAR     | 100  | NULL                | Selected model                           |
 | PROVIDER             | VARCHAR     | 100  | NULL                | AI provider                              |
 | STATUS               | VARCHAR     | 20   | NOT NULL            | PROCESSING, COMPLETED, FAILED, CANCELLED |
@@ -306,15 +347,16 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 **Constraints**
 
-| Constraint Name                | Constraint Type | Definition                                                             |
-|--------------------------------|-----------------|------------------------------------------------------------------------|
-| PK_EXECUTION                   | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                     |
-| FK_EXECUTION_CONVERSATION      | FOREIGN KEY     | `FOREIGN KEY (CONVERSATION_ID) REFERENCES CONVERSATION(ID)`            |
-| FK_EXECUTION_USER_MESSAGE      | FOREIGN KEY     | `FOREIGN KEY (USER_MESSAGE_ID) REFERENCES MESSAGE(ID)`                 |
-| FK_EXECUTION_ASSISTANT_MESSAGE | FOREIGN KEY     | `FOREIGN KEY (ASSISTANT_MESSAGE_ID) REFERENCES MESSAGE(ID)`            |
-| CHK_EXECUTION_STATUS           | CHECK           | `CHECK (STATUS IN ('PROCESSING', 'COMPLETED', 'FAILED', 'CANCELLED'))` |
-| CHK_EXECUTION_INPUT_TOKENS     | CHECK           | `CHECK (INPUT_TOKENS >= 0)`                                            |
-| CHK_EXECUTION_OUTPUT_TOKENS    | CHECK           | `CHECK (OUTPUT_TOKENS >= 0)`                                           |
+| Constraint Name                   | Constraint Type | Definition                                                                    |
+|-----------------------------------|-----------------|-------------------------------------------------------------------------------|
+| PK_EXECUTION                      | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                            |
+| FK_EXECUTION_CONVERSATION         | FOREIGN KEY     | `FOREIGN KEY (CONVERSATION_ID) REFERENCES CONVERSATION(ID) ON DELETE CASCADE` |
+| FK_EXECUTION_USER_MESSAGE         | FOREIGN KEY     | `FOREIGN KEY (USER_MESSAGE_ID) REFERENCES MESSAGE(ID) ON DELETE CASCADE`      |
+| FK_EXECUTION_ASSISTANT_MESSAGE    | FOREIGN KEY     | `FOREIGN KEY (ASSISTANT_MESSAGE_ID) REFERENCES MESSAGE(ID) ON DELETE CASCADE` |
+| UK_EXECUTION_ASSISTANT_MESSAGE_ID | UNIQUE          | `UNIQUE (ASSISTANT_MESSAGE_ID)`                                               |
+| CHK_EXECUTION_STATUS              | CHECK           | `CHECK (STATUS IN ('PROCESSING', 'COMPLETED', 'FAILED', 'CANCELLED'))`        |
+| CHK_EXECUTION_INPUT_TOKENS        | CHECK           | `CHECK (INPUT_TOKENS >= 0)`                                                   |
+| CHK_EXECUTION_OUTPUT_TOKENS       | CHECK           | `CHECK (OUTPUT_TOKENS >= 0)`                                                  |
 
 **Additional Indexes**
 
@@ -325,6 +367,8 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 **Design notes:**
 
 - Execution metadata is supplied by the Orchestration Component. One execution refers to its user message and assistant message.
+- A user message can have several executions (the original response and each regeneration); an assistant message is produced by exactly one execution (`UK_EXECUTION_ASSISTANT_MESSAGE_ID`).
+- `ON DELETE CASCADE` on every foreign key: conversations are soft-deleted in the MVP, so cascades only run when a retention purge physically removes a conversation, and then remove its messages, feedback, executions and tool history with it.
 - `ASSISTANT_MESSAGE_ID` is nullable while it is undecided whether the assistant message is created as `PENDING` before execution (see [Open Questions](#open-questions)).
 - An additional index on the relevant status/time fields is required by the source; its exact columns depend on the query paths (see [Open Questions](#open-questions)).
 
@@ -348,12 +392,12 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 **Constraints**
 
-| Constraint Name              | Constraint Type | Definition                                            |
-|------------------------------|-----------------|-------------------------------------------------------|
-| PK_EXECUTION_TOOL            | PRIMARY KEY     | `PRIMARY KEY (ID)`                                    |
-| FK_EXECUTION_TOOL_EXECUTION  | FOREIGN KEY     | `FOREIGN KEY (EXECUTION_ID) REFERENCES EXECUTION(ID)` |
-| CHK_EXECUTION_TOOL_TOOL_TYPE | CHECK           | `CHECK (TOOL_TYPE IN ('MCP', 'AGENT', 'SKILL'))`      |
-| CHK_EXECUTION_TOOL_STATUS    | CHECK           | `CHECK (STATUS IN ('SUCCESS', 'FAILED'))`             |
+| Constraint Name              | Constraint Type | Definition                                                              |
+|------------------------------|-----------------|-------------------------------------------------------------------------|
+| PK_EXECUTION_TOOL            | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                      |
+| FK_EXECUTION_TOOL_EXECUTION  | FOREIGN KEY     | `FOREIGN KEY (EXECUTION_ID) REFERENCES EXECUTION(ID) ON DELETE CASCADE` |
+| CHK_EXECUTION_TOOL_TOOL_TYPE | CHECK           | `CHECK (TOOL_TYPE IN ('MCP', 'AGENT', 'SKILL'))`                        |
+| CHK_EXECUTION_TOOL_STATUS    | CHECK           | `CHECK (STATUS IN ('SUCCESS', 'FAILED'))`                               |
 
 **Additional Indexes**
 
@@ -427,11 +471,11 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                     |
 | **Audit**                        | No                                     |
 | **Synchronous/Asynchronous**     | Synchronous                            |
-| **Number of request per second** | 1                                      |
 | **Idempotency**                  | Yes                                    |
 | **Pagination**                   | No                                     |
-| **Internal/External**            | Internal                               |
-| **Read/Write Heavy**             | NA                                     |
+| **Internal/External API**        | Internal                               |
+| **Read/Write Heavy Operation**   | NA                                     |
+| **Number of request per second** | 1                                      |
 | **Success Http Status Code**     | 200 OK                                 |
 
 === "Request"
@@ -459,17 +503,18 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                                                     |
 | **Audit**                        | Yes                                                                    |
 | **Synchronous/Asynchronous**     | Synchronous                                                            |
-| **Number of request per second** |                                                                        |
 | **Idempotency**                  | Yes                                                                    |
 | **Pagination**                   | NA                                                                     |
-| **Internal/External**            | Internal                                                               |
-| **Read/Write Heavy**             | Write Heavy                                                            |
+| **Internal/External API**        | Internal                                                               |
+| **Read/Write Heavy Operation**   | Write Heavy                                                            |
+| **Number of request per second** |                                                                        |
 | **Success Http Status Code**     | 201 CREATED (created) / 200 OK (updated)                               |
 
 === "Request"
 
     ```json
     {
+      "workspaceId": "<UUIDv7>",
       "name": "Microservices architecture"
     }
     ```
@@ -481,6 +526,49 @@ View required: **No**. The documented access paths are single-table queries serv
 !!! note
 
     The UI generates the conversation ID using UUIDv7. The Orchestration Component calls this API to ensure the conversation exists and to update its generated name when appropriate. The operation may create a conversation if it does not exist, or update permitted metadata if it exists and belongs to the authenticated user. It must never overwrite another user's conversation.
+
+    `workspaceId` is required when the conversation is created and must match the stored value on later calls. For an existing conversation Orchestration Component takes it from the Get Conversation API rather than from the client. Orchestration Component has already confirmed with Assistant Component that the workspace belongs to the user and is enabled.
+
+#### Get Conversation API
+
+| Attribute                        | Value                                                                       |
+|----------------------------------|-----------------------------------------------------------------------------|
+| **Protocol**                     | gRPC (internal, from Orchestration Component); REST resource contract below |
+| **Method**                       | GET                                                                         |
+| **Endpoint**                     | `/conversation/api/v1/conversations/{conversationId}`                       |
+| **Timeout**                      | 60 seconds                                                                  |
+| **Authentication**               | Yes                                                                         |
+| **Authorization**                | Yes (conversation owner)                                                    |
+| **Caching**                      | No                                                                          |
+| **Audit**                        | No                                                                          |
+| **Synchronous/Asynchronous**     | Synchronous                                                                 |
+| **Idempotency**                  | Yes                                                                         |
+| **Pagination**                   | NA                                                                          |
+| **Internal/External API**        | Internal and External                                                       |
+| **Read/Write Heavy Operation**   | Read Heavy                                                                  |
+| **Number of request per second** |                                                                             |
+| **Success Http Status Code**     | 200 OK                                                                      |
+
+=== "Request"
+
+    None
+
+=== "Response"
+
+    ```json
+    {
+      "id": "<UUIDv7>",
+      "userId": "<UUIDv7>",
+      "workspaceId": "<UUIDv7>",
+      "name": "Microservices architecture",
+      "createdAt": "2026-12-18T10:00:00Z",
+      "updatedAt": "2026-12-18T10:30:00Z"
+    }
+    ```
+
+!!! note
+
+    Orchestration Component calls this first for every prompt, to check ownership and to take the conversation's `workspaceId` before it asks Assistant Component for the workspace configuration. Returns 404 NOT_FOUND if the conversation doesn't exist (the prompt then starts a new conversation), belongs to another user or is soft-deleted.
 
 #### Rename Conversation API
 
@@ -495,11 +583,11 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                                    |
 | **Audit**                        | Yes                                                   |
 | **Synchronous/Asynchronous**     | Synchronous                                           |
-| **Number of request per second** |                                                       |
 | **Idempotency**                  | Yes                                                   |
 | **Pagination**                   | NA                                                    |
-| **Internal/External**            | External                                              |
-| **Read/Write Heavy**             | Write Heavy                                           |
+| **Internal/External API**        | External                                              |
+| **Read/Write Heavy Operation**   | Write Heavy                                           |
+| **Number of request per second** |                                                       |
 | **Success Http Status Code**     | 200 OK                                                |
 
 === "Request"
@@ -527,11 +615,11 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                                    |
 | **Audit**                        | Yes                                                   |
 | **Synchronous/Asynchronous**     | Synchronous                                           |
-| **Number of request per second** |                                                       |
 | **Idempotency**                  | Yes                                                   |
 | **Pagination**                   | NA                                                    |
-| **Internal/External**            | External                                              |
-| **Read/Write Heavy**             | Write Heavy                                           |
+| **Internal/External API**        | External                                              |
+| **Read/Write Heavy Operation**   | Write Heavy                                           |
+| **Number of request per second** |                                                       |
 | **Success Http Status Code**     | 204 NO_CONTENT                                        |
 
 === "Request"
@@ -548,23 +636,23 @@ View required: **No**. The documented access paths are single-table queries serv
 
 #### List Conversations API
 
-| Attribute                        | Value                                               |
-|----------------------------------|-----------------------------------------------------|
-| **Protocol**                     | REST                                                |
-| **Method**                       | GET                                                 |
-| **Endpoint**                     | `/conversation/api/v1/conversations?page=0&size=20` |
-| **Timeout**                      | 60 seconds                                          |
-| **Authentication**               | Yes                                                 |
-| **Authorization**                | Yes                                                 |
-| **Caching**                      | No                                                  |
-| **Audit**                        | No                                                  |
-| **Synchronous/Asynchronous**     | Synchronous                                         |
-| **Number of request per second** |                                                     |
-| **Idempotency**                  | Yes                                                 |
-| **Pagination**                   | Yes                                                 |
-| **Internal/External**            | External                                            |
-| **Read/Write Heavy**             | Read Heavy                                          |
-| **Success Http Status Code**     | 200 OK                                              |
+| Attribute                        | Value                                                                         |
+|----------------------------------|-------------------------------------------------------------------------------|
+| **Protocol**                     | REST                                                                          |
+| **Method**                       | GET                                                                           |
+| **Endpoint**                     | `/conversation/api/v1/conversations?workspaceId={workspaceId}&page=0&size=20` |
+| **Timeout**                      | 60 seconds                                                                    |
+| **Authentication**               | Yes                                                                           |
+| **Authorization**                | Yes                                                                           |
+| **Caching**                      | No                                                                            |
+| **Audit**                        | No                                                                            |
+| **Synchronous/Asynchronous**     | Synchronous                                                                   |
+| **Idempotency**                  | Yes                                                                           |
+| **Pagination**                   | Yes                                                                           |
+| **Internal/External API**        | External                                                                      |
+| **Read/Write Heavy Operation**   | Read Heavy                                                                    |
+| **Number of request per second** |                                                                               |
+| **Success Http Status Code**     | 200 OK                                                                        |
 
 === "Request"
 
@@ -577,6 +665,7 @@ View required: **No**. The documented access paths are single-table queries serv
       "conversations": [
         {
           "id": "<UUIDv7>",
+          "workspaceId": "<UUIDv7>",
           "name": "Microservices architecture",
           "lastMessage": "Explain service boundaries",
           "createdAt": "2026-12-18T10:00:00Z",
@@ -590,6 +679,8 @@ View required: **No**. The documented access paths are single-table queries serv
     ```
 
 !!! note
+
+    `workspaceId` is required: only the caller's non-deleted conversations in that workspace are returned (filtered by `USER_ID` and `WORKSPACE_ID`, so another user's workspace ID returns an empty list).
 
     Return conversation metadata and a lightweight last-message preview only. Do not return the last 20 full messages for every conversation on the home page.
 
@@ -606,11 +697,11 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                                                                                |
 | **Audit**                        | No                                                                                                |
 | **Synchronous/Asynchronous**     | Synchronous                                                                                       |
-| **Number of request per second** |                                                                                                   |
 | **Idempotency**                  | Yes                                                                                               |
 | **Pagination**                   | Yes                                                                                               |
-| **Internal/External**            | External                                                                                          |
-| **Read/Write Heavy**             | Read Heavy                                                                                        |
+| **Internal/External API**        | External                                                                                          |
+| **Read/Write Heavy Operation**   | Read Heavy                                                                                        |
+| **Number of request per second** |                                                                                                   |
 | **Success Http Status Code**     | 200 OK                                                                                            |
 
 === "Request"
@@ -638,18 +729,18 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                                                                  |
 | **Audit**                        | Yes                                                                                 |
 | **Synchronous/Asynchronous**     | Synchronous                                                                         |
-| **Number of request per second** |                                                                                     |
 | **Idempotency**                  | Yes                                                                                 |
 | **Pagination**                   | NA                                                                                  |
-| **Internal/External**            | External                                                                            |
-| **Read/Write Heavy**             | Write Heavy                                                                         |
+| **Internal/External API**        | External                                                                            |
+| **Read/Write Heavy Operation**   | Write Heavy                                                                         |
+| **Number of request per second** |                                                                                     |
 | **Success Http Status Code**     | 201 CREATED                                                                         |
 
 === "Request"
 
     ```json
     {
-      "type": "THUMBS_UP",
+      "feedbackType": "THUMBS_UP",
       "comments": "The explanation was helpful."
     }
     ```
@@ -675,11 +766,11 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                                                                               |
 | **Audit**                        | Yes                                                                                              |
 | **Synchronous/Asynchronous**     | Synchronous                                                                                      |
-| **Number of request per second** |                                                                                                  |
 | **Idempotency**                  | Yes                                                                                              |
 | **Pagination**                   | NA                                                                                               |
-| **Internal/External**            | External                                                                                         |
-| **Read/Write Heavy**             | Write Heavy                                                                                      |
+| **Internal/External API**        | External                                                                                         |
+| **Read/Write Heavy Operation**   | Write Heavy                                                                                      |
+| **Number of request per second** |                                                                                                  |
 | **Success Http Status Code**     | 200 OK                                                                                           |
 
 === "Request"
@@ -703,11 +794,11 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                                                                               |
 | **Audit**                        | No                                                                                               |
 | **Synchronous/Asynchronous**     | Synchronous                                                                                      |
-| **Number of request per second** |                                                                                                  |
 | **Idempotency**                  | Yes                                                                                              |
 | **Pagination**                   | NA                                                                                               |
-| **Internal/External**            | External                                                                                         |
-| **Read/Write Heavy**             | Read Heavy                                                                                       |
+| **Internal/External API**        | External                                                                                         |
+| **Read/Write Heavy Operation**   | Read Heavy                                                                                       |
+| **Number of request per second** |                                                                                                  |
 | **Success Http Status Code**     | 200 OK                                                                                           |
 
 === "Request"
@@ -731,11 +822,11 @@ View required: **No**. The documented access paths are single-table queries serv
 | **Caching**                      | No                                                                                               |
 | **Audit**                        | Yes                                                                                              |
 | **Synchronous/Asynchronous**     | Synchronous                                                                                      |
-| **Number of request per second** |                                                                                                  |
 | **Idempotency**                  | Yes                                                                                              |
 | **Pagination**                   | NA                                                                                               |
-| **Internal/External**            | External                                                                                         |
-| **Read/Write Heavy**             | Write Heavy                                                                                      |
+| **Internal/External API**        | External                                                                                         |
+| **Read/Write Heavy Operation**   | Write Heavy                                                                                      |
+| **Number of request per second** |                                                                                                  |
 | **Success Http Status Code**     | 204 NO_CONTENT                                                                                   |
 
 === "Request"
@@ -748,7 +839,7 @@ View required: **No**. The documented access paths are single-table queries serv
 
 ### Topic Specifications
 
-NA. The component publishes conversation/execution lifecycle events through `OUTBOX_EVENTS`, consumed independently by the Usage Component and the Memory Component, but the topic names, event types (completed, failed, cancelled) and payloads are not yet defined (see [Open Questions](#open-questions)).
+NA. The component publishes conversation/execution lifecycle events through `OUTBOX_EVENTS`, consumed independently by the Usage Component and the Memory Component, but the topic names, event types (completed, failed, cancelled) and payloads are not yet defined (see [Open Questions](#open-questions)). Whatever the payload, it must carry `workspaceId` alongside `userId` and `conversationId`, because usage and cost are tracked per workspace ([Cost requirement](../../requirements/non-functional/ai-quality-and-cost.md)).
 
 ### Scheduled Jobs
 
@@ -799,8 +890,9 @@ sequenceDiagram
 
     User->>Client: Submit prompt
     Client->>Client: Generate UUIDv7 conversation and message IDs
-    Client->>Orch: Submit prompt
-    Orch->>Conv: Create/ensure conversation, persist user message and initial execution (gRPC)
+    Client->>Orch: Submit prompt (workspaceId)
+    Orch->>Conv: Create/ensure conversation in workspaceId, persist user message and initial execution (gRPC)
+    Conv->>Conv: New conversation: store WORKSPACE_ID. Existing: check it matches
     Conv->>DB: Commit conversation, user message, EXECUTION (STATUS = PROCESSING)
     DB-->>Conv: Committed
     Conv-->>Orch: Acknowledged
@@ -821,8 +913,9 @@ sequenceDiagram
 ```
 
 1. The UI (Web Application) generates UUIDv7 conversation and message IDs.
-2. The UI submits the prompt to the Orchestration Component.
-3. The Orchestration Component asks the Conversation Component to create/ensure the conversation and persist the user message and initial execution state.
+2. The UI submits the prompt, with the selected `workspaceId`, to the Orchestration Component.
+3. The Orchestration Component (after validating the workspace with the Assistant Component) asks the Conversation Component to create/ensure the conversation in that workspace and persist the user message and initial execution state.
+    - A new conversation stores `WORKSPACE_ID`; for an existing conversation the stored value must match, otherwise the call is rejected.
     - The initial user message and `PROCESSING` execution state may be committed before model execution begins.
 4. The Orchestration Component executes the request and streams the response.
 5. The Orchestration Component submits the assistant message, final execution status, model/provider/token details and ordered tool-execution records.
@@ -847,11 +940,12 @@ sequenceDiagram
 
 ### Application Components
 
-| Attribute               | Description                                                                               |
-|-------------------------|-------------------------------------------------------------------------------------------|
-| Orchestration Component | Caller over gRPC; ensures conversations exist and supplies messages and execution details |
-| Usage Component         | Consumes conversation/execution lifecycle events                                          |
-| Memory Component        | Consumes conversation/execution lifecycle events                                          |
+| Attribute               | Description                                                                                                          |
+|-------------------------|----------------------------------------------------------------------------------------------------------------------|
+| Orchestration Component | Caller over gRPC; ensures conversations exist (with their `workspaceId`) and supplies messages and execution details |
+| Assistant Component     | Owner of the workspaces that conversations reference by `WORKSPACE_ID` (reference only; no call)                     |
+| Usage Component         | Consumes conversation/execution lifecycle events                                                                     |
+| Memory Component        | Consumes conversation/execution lifecycle events                                                                     |
 
 ### Infrastructure Providers
 
@@ -866,18 +960,19 @@ sequenceDiagram
 
 ## Open Questions
 
-| ID | Question                                                                                                                                                                           |
-|----|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01 | Exact representation and storage of multimodal message content                                                                                                                     |
-| 02 | Whether assistant messages are created as `PENDING` before execution or created only when final output is available                                                                |
-| 03 | Whether partial streamed content is persisted incrementally                                                                                                                        |
-| 04 | Feedback cardinality: one current feedback per user/message or multiple feedback records (drives `UK_FEEDBACK_MESSAGE_ID_USER_ID` and Create Feedback idempotency)                 |
-| 05 | Retention and deletion policy for messages, feedback, execution history, tool inputs/outputs, backups and downstream copies                                                        |
-| 06 | Exact event types for completed, failed and cancelled executions, plus topic names, owner, key and payloads for the Topic Specifications                                           |
-| 07 | API contracts (endpoints/gRPC methods) for persisting the user message and initial execution, and for submitting the assistant message, final execution status and tool executions |
-| 08 | Response payloads for Create or Update Conversation, Rename Conversation, Retrieve Conversation Messages, Create/Update/Retrieve Feedback; request payload for Update Feedback     |
-| 09 | Whether Create or Update Conversation should move under the `/internal/` prefix, given it is called only by the Orchestration Component                                            |
-| 10 | Data types and sizes for all columns (proposed above), and the status/time index for `EXECUTION`                                                                                   |
-| 11 | Interval and batch size for CONV-BG-01 Outbox event publisher, and whether an outbox cleanup job is needed                                                                         |
-| 12 | Whether the component uses Redis (baseline technology row kept; the source does not mention a cache)                                                                               |
-| 13 | Expected requests per second for each API                                                                                                                                          |
+| ID | Question                                                                                                                                                                             |
+|----|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01 | Exact representation and storage of multimodal message content                                                                                                                       |
+| 02 | Whether assistant messages are created as `PENDING` before execution or created only when final output is available                                                                  |
+| 03 | Whether partial streamed content is persisted incrementally                                                                                                                          |
+| 04 | Feedback cardinality: one current feedback per user/message or multiple feedback records (drives `UK_FEEDBACK_MESSAGE_ID_USER_ID` and Create Feedback idempotency)                   |
+| 05 | Retention and deletion policy for messages, feedback, execution history, tool inputs/outputs, backups and downstream copies                                                          |
+| 06 | Exact event types for completed, failed and cancelled executions, plus topic names, owner, key and payloads for the Topic Specifications                                             |
+| 07 | API contracts (endpoints/gRPC methods) for persisting the user message and initial execution, and for submitting the assistant message, final execution status and tool executions   |
+| 08 | Response payloads for Create or Update Conversation, Rename Conversation, Retrieve Conversation Messages, Create/Update/Retrieve Feedback; request payload for Update Feedback       |
+| 09 | Whether Create or Update Conversation should move under the `/internal/` prefix, given it is called only by the Orchestration Component                                              |
+| 10 | Data types and sizes for all columns (proposed above), and the status/time index for `EXECUTION`                                                                                     |
+| 11 | Interval and batch size for CONV-BG-01 Outbox event publisher, and whether an outbox cleanup job is needed                                                                           |
+| 12 | Whether the component uses Redis (baseline technology row kept; the source does not mention a cache)                                                                                 |
+| 13 | Expected requests per second for each API                                                                                                                                            |
+| 14 | Visibility of conversations in a disabled (deleted) workspace: assumed hidden in the UI with the workspace and retained here; confirm, and whether retention cleanup applies to them |

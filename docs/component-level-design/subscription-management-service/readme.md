@@ -100,10 +100,12 @@ Out of scope for the Subscription Component:
 
 ### Architecture Decisions
 
-| Sl No | Decision Area          | Decision Taken                           |
-|-------|------------------------|------------------------------------------|
-| 01    | Component architecture | Microservices                            |
-| 02    | API communication      | REST APIs (Synchronous and Asynchronous) |
+| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                     |
+|-------|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01    | Component architecture     | Microservices                                                                                                                                                                                                                      |
+| 02    | API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                           |
+| 03    | Asynchronous communication | Event-Driven Architecture over Kafka. Publishes subscription lifecycle events to `paia.subscription-lifecycle.<env>.topic` and email requests to `paia.send-email-notification.<env>.topic`, both through the Transactional Outbox |
+| 04    | Event delivery             | At-least-once with the Transactional Outbox; payment-provider callbacks are processed idempotently before any event is published                                                                                                   |
 
 ### Subscription Component Decisions
 

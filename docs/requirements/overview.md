@@ -1,6 +1,6 @@
 # Product Overview
 
-Part of the *Personal AI Assistant – Product Requirements Document* (MVP, 2026).
+Part of the *Personal AI Assistant – Product Requirements Document*. The requirements are a living set: there is no fixed release scope. Each new requirement is added, developed and delivered, and the design documentation is updated once it is delivered (see [Status and Traceability](status-and-traceability.md)).
 
 | Attribute        | Description                        |
 |------------------|------------------------------------|

@@ -1,8 +1,18 @@
-# Usage, Notifications and Audit
+# Subscription, Usage and Notifications
 
-Functional requirements: FR-12, FR-14, FR-15.
+## Subscription and Entitlement Management
 
-## FR-12: Usage, Quota and Cost Management
+- The platform should support different subscription plans, such as Free, Go, Plus and Pro, or equivalent product-defined tiers.
+- The platform should control feature access based on the applicable subscription plan.
+- Subscription entitlements should define available features, usage limits, model access, storage limits and other restrictions.
+- The platform should support individual subscriptions.
+- The platform should track usage against the applicable subscription and quota.
+- Users should be able to view their subscription and usage information.
+- The platform should support subscription upgrades, downgrades, renewal and cancellation where applicable.
+
+---
+
+## Usage, Quota and Cost Management
 
 - The platform should track usage by user, workspace and AI model.
 - The platform should track relevant usage metrics such as token consumption, model requests, media generation, storage and tool execution.
@@ -16,22 +26,10 @@ Functional requirements: FR-12, FR-14, FR-15.
 
 ---
 
-## FR-14: Notifications
+## Notifications
 
 - The platform should notify users about important account activities.
 - The platform should notify users about relevant asynchronous operations, such as password changes, export details.
 - The platform should support email notifications.
 - The platform should allow users to configure notification preferences where applicable.
 - The platform should avoid exposing sensitive information in notification content.
-
----
-
-## FR-15: Audit and Activity Management
-
-- The platform should maintain audit records for security-sensitive activities.
-- Audit records should include relevant information such as actor, action, resource, timestamp and outcome.
-- The platform should record important user activities.
-- The platform should record sensitive integration and tool execution activities.
-- Authorized administrators should be able to search and view relevant audit records.
-- Audit records should be protected against unauthorized modification and deletion.
-- Audit retention should follow the applicable retention policy.

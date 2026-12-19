@@ -110,30 +110,37 @@ copyright: Copyright &copy; 2026 Suraj Jannu.
 nav:
   - Home: index.md
   - Requirements:
-      - Product Overview: requirement/2026/mvp/overview.md
+      - Product Overview: requirements/overview.md
       - Functional Requirements:
-        - Accounts and Access: requirement/2026/mvp/functional/accounts-and-access.md
-        - Assistant Experience: requirement/2026/mvp/functional/assistant-experience.md
-        - Conversations, Knowledge and Memory: requirement/2026/mvp/functional/conversations-knowledge-and-memory.md
-        - Models and Integrations: requirement/2026/mvp/functional/models-and-integrations.md
-        - Usage, Notifications and Audit: requirement/2026/mvp/functional/usage-notifications-and-audit.md
-        - Safety and Privacy: requirement/2026/mvp/functional/safety-and-privacy.md
-      - Non-Functional Requirements: requirement/2026/mvp/non-functional-requirements.md
-      - Security Requirements: requirement/2026/mvp/security-requirements.md
-      - MVP Scope: requirement/2026/mvp/mvp-scope.md
-      - Pending Product Decisions: requirement/2026/mvp/pending-product-decisions.md
-      - Design Principles: requirement/2026/mvp/design-principles.md
-      - Status and Traceability: requirement/2026/mvp/status-and-traceability.md
+        - Accounts and Access: requirements/functional/accounts-and-access.md
+        - Workspaces and Assistants: requirements/functional/workspaces-and-assistants.md
+        - Chat Experience: requirements/functional/chat-experience.md
+        - Knowledge and Memory: requirements/functional/knowledge-and-memory.md
+        - AI Models: requirements/functional/ai-models.md
+        - Subscription, Usage and Notifications: requirements/functional/subscription-usage-and-notifications.md
+        - Safety, Privacy and Audit: requirements/functional/safety-privacy-and-audit.md
+      - Non-Functional Requirements:
+        - Performance and Scalability: requirements/non-functional/performance-and-scalability.md
+        - Availability and Reliability: requirements/non-functional/availability-and-reliability.md
+        - Security and Access: requirements/non-functional/security-and-access.md
+        - Observability and Operations: requirements/non-functional/observability-and-operations.md
+        - AI Quality and Cost: requirements/non-functional/ai-quality-and-cost.md
+        - Maintainability and Extensibility: requirements/non-functional/maintainability-and-extensibility.md
+        - User Experience: requirements/non-functional/user-experience.md
+      - Security Requirements: requirements/security-requirements.md
+      - Pending Product Decisions: requirements/pending-product-decisions.md
+      - Status and Traceability: requirements/status-and-traceability.md
   - Architecture:
+      - Design Principles: high-level-design/design-principles.md
       - High Level Design: high-level-design/readme.md
       - Component Level Design:
           - Common Standards: component-level-design/general-guidelines/readme.md
-          - Assistant: component-level-design/assistant-service/readme.md
-          - Conversation: component-level-design/conversation-service/readme.md
           - Identity: component-level-design/identity-service/readme.md
           - Notification: component-level-design/notification-service/readme.md
-          - Orchestration: component-level-design/orchestration-service/readme.md
           - Subscription: component-level-design/subscription-management-service/readme.md
+          - Assistant: component-level-design/assistant-service/readme.md
+          - Conversation: component-level-design/conversation-service/readme.md
+          - Orchestration: component-level-design/orchestration-service/readme.md
   - Decision Records:
       - File Management: adr/2026/file-management-service.md
       - Frontend Application: adr/2026/frontend-application-design.md

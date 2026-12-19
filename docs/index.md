@@ -9,9 +9,9 @@ This site holds its requirements, architecture, decisions and per-component desi
 
     ---
 
-    What the MVP must do: product scope, features and constraints.
+    What the product must do: features, constraints and how each requirement is delivered.
 
-    [:octicons-arrow-right-24: Product Overview](requirement/2026/mvp/overview.md)
+    [:octicons-arrow-right-24: Product Overview](requirements/overview.md)
 
 -   :material-sitemap-outline:{ .lg .middle } **Architecture**
 

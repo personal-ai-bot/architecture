@@ -1,21 +1,6 @@
-# Models and Integrations
+# AI Models
 
-Functional requirements: FR-06, FR-07.
-
-## FR-06: MCP, Agent and Skill Integration
-
-- Users should be able to register and configure custom MCP servers, agents and skills, subject to their permissions and subscription entitlements.
-- The platform should support discovering available tools from registered MCP servers.
-- The platform should support enabling and disabling integrations.
-- The platform should securely store integration credentials.
-- The platform should support updating and revoking integration credentials.
-- The platform should validate integration configurations before enabling them.
-- Sensitive or irreversible actions should require user confirmation where applicable.
-- The platform should prevent an integration from accessing resources beyond its explicitly granted permissions.
-
----
-
-## FR-07: AI Model Management
+## AI Model Management
 
 - The platform should support multiple AI model providers.
 - The platform should maintain a catalog of available AI models.

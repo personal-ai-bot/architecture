@@ -1,8 +1,6 @@
-# Safety and Privacy
+# Safety, Privacy and Audit
 
-Functional requirements: FR-13, FR-16.
-
-## FR-13: AI Safety and Content Governance
+## AI Safety and Content Governance
 
 - The platform should apply safety checks to user inputs and AI-generated responses.
 - The platform should support configurable content moderation policies.
@@ -15,7 +13,7 @@ Functional requirements: FR-13, FR-16.
 
 ---
 
-## FR-16: Data Privacy and Lifecycle Management
+## Data Privacy and Lifecycle Management
 
 - Users should be able to request export of their personal data.
 - Users should be able to request deletion of their accounts and associated personal data.
@@ -24,3 +22,15 @@ Functional requirements: FR-13, FR-16.
 - The platform should define how deleted data is handled in indexes, caches, backups and external integrations.
 - The platform should provide appropriate data-deletion status where deletion is asynchronous.
 - The platform should support applicable privacy and regulatory requirements based on deployment geography and customer obligations.
+
+---
+
+## Audit and Activity Management
+
+- The platform should maintain audit records for security-sensitive activities.
+- Audit records should include relevant information such as actor, action, resource, timestamp and outcome.
+- The platform should record important user activities.
+- The platform should record sensitive integration and tool execution activities.
+- Authorized administrators should be able to search and view relevant audit records.
+- Audit records should be protected against unauthorized modification and deletion.
+- Audit retention should follow the applicable retention policy.

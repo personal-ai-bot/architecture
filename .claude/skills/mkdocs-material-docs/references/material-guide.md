@@ -369,7 +369,7 @@ A layout that worked well for architecture docs. Use it as a starting proposal, 
 
 ```
 Home                         docs/index.md (6 cards)
-Requirements                 docs/requirement/2026/mvp/  (overview, functional/ x6 groups, NFR, security, scope, decisions, principles, traceability)
+Requirements                 docs/requirements/  (overview, MVP scope, functional/ x7 groups, NFR, security, principles, decisions, traceability)
 Architecture
 ├── High Level Design        docs/high-level-design/readme.md
 └── Component Level Design   docs/component-level-design/  (Common Standards + one page per component)

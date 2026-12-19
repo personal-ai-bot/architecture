@@ -60,10 +60,12 @@ It provides a unified interface for sending notifications and ensures that messa
 
 ### Architecture Decisions
 
-| Sl No | Decision Area          | Decision Taken                           |
-|-------|------------------------|------------------------------------------|
-| 01    | Component architecture | Microservices                            |
-| 02    | API communication      | REST APIs (Synchronous and Asynchronous) |
+| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                                                                     |
+|-------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01    | Component architecture     | Microservices                                                                                                                                                                                                                                                      |
+| 02    | API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                                                           |
+| 03    | Asynchronous communication | Event-Driven Architecture over Kafka. Consumes email requests from `paia.send-email-notification.<env>.topic` (shared inbox topic owned by this component) and publishes the result to `paia.sent-email-notification.<env>.topic` through the Transactional Outbox |
+| 04    | Event delivery             | At-least-once; idempotent consumer via the `EVENT` table, DLQ `paia.notification.send-email-notification.<env>.dlq` and a failed-event retry job                                                                                                                   |
 
 ### Notification Component Decisions
 

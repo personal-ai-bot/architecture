@@ -133,7 +133,7 @@ Each table has an **Additional Indexes** table. Primary and unique keys are alre
 - Error columns hold sanitized text only, with no stack traces or personal data. The design notes say so.
 
 **Reference:** [Identity: OTP](../component-level-design/identity-service/readme.md#3-otp) ·
-[Assistant: MCPS](../component-level-design/assistant-service/readme.md#1-mcps) ·
+[Assistant: MCPS](../component-level-design/assistant-service/readme.md#3-mcps) ·
 [Notification: EVENT](../component-level-design/notification-service/readme.md#1-event-table)
 
 ---

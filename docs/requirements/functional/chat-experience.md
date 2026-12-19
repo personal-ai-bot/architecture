@@ -1,8 +1,6 @@
-# Assistant Experience
+# Chat Experience
 
-Functional requirements: FR-02, FR-04, FR-08.
-
-## FR-02: AI Assistant Interaction
+## AI Assistant Interaction
 
 - Users should be able to interact with an AI assistant using supported input modalities.
 - The assistant should generate responses using supported output modalities.
@@ -59,7 +57,7 @@ Functional requirements: FR-02, FR-04, FR-08.
 
 ---
 
-## FR-04: Multimodal Processing and Response Rendering
+## Multimodal Processing and Response Rendering
 
 - The platform should support multimodal interaction and response generation.
 - The platform should support text, audio, image and video processing where compatible models and components are available.
@@ -69,21 +67,23 @@ Functional requirements: FR-02, FR-04, FR-08.
 - The platform should handle failures during media generation and processing.
 - The platform should enforce media-specific usage limits and access permissions.
 
-*Note: This requirement complements FR-02. Detailed user interaction and media management behavior is defined in FR-02.*
+*Note: This requirement complements [AI Assistant Interaction](#ai-assistant-interaction). Detailed user interaction and media management behavior is defined there.*
 
 ---
 
-## FR-08: AI Assistant Customization
+## Conversation Management
 
-- Users should be able to create and customize AI assistants.
-- Users should be able to configure the assistant name and description.
-- Users should be able to configure personality and communication style.
-- Users should be able to define system instructions and behavioral guidelines.
-- Users should be able to configure the preferred language.
-- Users should be able to configure response style, length and format.
-- Users should be able to select the default AI model.
-- Users should be able to associate knowledge bases with an assistant.
-- Users should be able to associate approved MCP integrations, agents and skills with an assistant.
-- Users should be able to configure conversation starters.
-- Users should be able to preview and test assistant configurations before publishing them.
-- Users should be able to copy assistant responses to the clipboard.
+- Users should be able to create new conversations with an AI assistant.
+- Users should be able to rename existing conversations.
+- Users should be able to delete existing conversations.
+- Users should be able to search conversations using conversation titles and message content, subject to authorization.
+- Users should be able to view and continue previous conversations.
+- Users should be able to export conversation history for future reference.
+- Users should be able to provide feedback on individual assistant responses.
+- The platform should support thumbs-up and thumbs-down feedback.
+- Users should be able to provide optional written feedback.
+- Feedback should be associated with the relevant response, assistant and model information.
+- Feedback should be available for controlled evaluation and improvement of assistant quality.
+- The platform should support configurable conversation retention policies.
+- The platform should support conversation deletion and the applicable data-deletion lifecycle.
+- The platform should prevent unauthorized users from accessing another user's conversations.

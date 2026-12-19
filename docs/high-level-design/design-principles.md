@@ -1,6 +1,6 @@
-# Requirement Design Principles
+# Design Principles
 
-The following principles should guide future requirement changes and architecture decisions:
+The following principles guide architecture decisions and future requirement changes. Every component design is expected to follow them.
 
 1. **Security by design:** Security and authorization must be part of every feature, not added after implementation.
 2. **User isolation:** Every resource must have clearly defined ownership and access boundaries.

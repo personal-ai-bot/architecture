@@ -2,8 +2,9 @@
 
 ## Introduction
 
-- The Assistant Component manages user-configured assistant artifacts: MCP server registrations, Agents and Skills.
-- It provides validated, authorized and enabled artifact configurations to Orchestration Component during AI execution.
+- The Assistant Component manages **workspaces** and the user-configured assistant artifacts inside them: MCP server registrations, Agents and Skills.
+- A user can create several workspaces, each with its own set of MCPs, Agents and Skills for a different purpose. A workspace is a complete assistant definition: its **configuration** (default model, system prompt, temperature) plus its **artifacts** (MCPs, Agents, Skills). Every user has a default workspace ([Workspace Model decision](../../requirements/pending-product-decisions.md)). Every artifact and every conversation belongs to exactly one workspace.
+- It provides the validated, authorized and enabled artifact configurations of a given workspace to Orchestration Component during AI execution.
 
 !!! warning
 
@@ -15,20 +16,25 @@
 
 ### Functional Requirements
 
-| ID | Description                                                                                     |
-|----|-------------------------------------------------------------------------------------------------|
-| 01 | Create, retrieve, update, enable, disable and delete MCP configurations                         |
-| 02 | Create, retrieve, update, enable, disable and delete Agent configurations                       |
-| 03 | Upload, retrieve, update, enable, disable and delete Skill files and metadata                   |
-| 04 | Validate MCP and Agent connectivity/configuration before creation or update                     |
-| 05 | Discover tools exposed by registered MCP servers                                                |
-| 06 | Provide a consolidated API to retrieve a user's enabled artifacts (for Orchestration Component) |
-| 07 | Enforce artifact ownership and access permissions                                               |
-| 08 | Enforce applicable subscription restrictions when users create or enable artifacts              |
-| 09 | Store references to integration secrets securely                                                |
-| 10 | Support individual users and user-owned artifacts (MVP)                                         |
-| 11 | Initially allow only public/curated MCP servers and Agents (MVP)                                |
-| 12 | Support Skill file upload to object storage (MVP)                                               |
+| ID | Description                                                                                                                                                                                                   |
+|----|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01 | Create, retrieve, update, enable, disable and delete MCP configurations                                                                                                                                       |
+| 02 | Create, retrieve, update, enable, disable and delete Agent configurations                                                                                                                                     |
+| 03 | Upload, retrieve, update, enable, disable and delete Skill files and metadata                                                                                                                                 |
+| 04 | Validate MCP and Agent connectivity/configuration before creation or update                                                                                                                                   |
+| 05 | Discover tools exposed by registered MCP servers                                                                                                                                                              |
+| 06 | Provide a consolidated API to retrieve a workspace's enabled artifacts (for Orchestration Component)                                                                                                          |
+| 07 | Enforce artifact ownership and access permissions                                                                                                                                                             |
+| 08 | Enforce applicable subscription restrictions when users create or enable artifacts                                                                                                                            |
+| 09 | Store references to integration secrets securely                                                                                                                                                              |
+| 10 | Support individual users and user-owned workspaces; workspace sharing is not supported ([Workspace Model decision](../../requirements/pending-product-decisions.md))                                          |
+| 11 | Initially allow only public/curated MCP servers and Agents (MVP)                                                                                                                                              |
+| 12 | Support Skill file upload to object storage (MVP)                                                                                                                                                             |
+| 13 | Create, retrieve, list, update and delete (disable) workspaces ([Workspace and Multi-Tenancy Management](../../requirements/functional/workspaces-and-assistants.md#workspace-and-multi-tenancy-management))  |
+| 14 | Provide every user with a default workspace ([Workspace Model decision](../../requirements/pending-product-decisions.md))                                                                                     |
+| 15 | Associate every MCP, Agent and Skill with exactly one workspace ([Workspace and Multi-Tenancy Management](../../requirements/functional/workspaces-and-assistants.md#workspace-and-multi-tenancy-management)) |
+| 16 | Create, retrieve, replace and remove a workspace's execution configuration: default model, system prompt and temperature (see [AI Assistant Customization](../../requirements/functional/workspaces-and-assistants.md#ai-assistant-customization))                                                 |
+| 17 | Return the workspace configuration together with the enabled artifacts in one retrieval operation for Orchestration Component                                                                                 |
 
 !!! note
 
@@ -38,23 +44,26 @@
 
 Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md). List only component-specific NFRs here.
 
-| ID | Category      | Description                                                                                                                                                                   |
-|----|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01 | Security      | Allowlist approved public MCP/Agent sources for the MVP                                                                                                                       |
-| 02 | Security      | Prevent server-side request forgery (SSRF), including access to loopback, private, link-local and cloud metadata addresses                                                    |
-| 03 | Security      | Revalidate DNS resolution and destination addresses to reduce DNS-rebinding risk                                                                                              |
-| 04 | Security      | Restrict outbound network access to approved destinations and ports                                                                                                           |
-| 05 | Security      | Never execute untrusted code inside the main application process                                                                                                              |
-| 06 | Resilience    | Apply connection, response-size and execution time limits                                                                                                                     |
-| 07 | Security      | Store credentials in a secrets manager; encrypt and restrict access                                                                                                           |
-| 08 | Security      | Never return secret values from artifact APIs                                                                                                                                 |
-| 09 | Security      | Enforce least-privilege access to discovered tools and resources                                                                                                              |
-| 10 | Auditability  | Record audit information for create, update, enable, disable and delete operations                                                                                            |
-| 11 | Authorization | Derive user identity from the validated access token; never trust a request-body `userId`                                                                                     |
-| 12 | Authorization | Verify ownership for every read, update, enable, disable and delete operation                                                                                                 |
-| 13 | Authorization | Return only artifacts the caller is authorized to use; Orchestration Component must receive only enabled artifacts that are authorized for the current user                   |
-| 14 | Authorization | Check subscription restrictions server-side before creating or enabling artifacts where plan limits apply; do not rely solely on the UI to enforce artifact or feature access |
-| 15 | Security      | Apply file-size limits, content-type validation, malware scanning when available, and object access controls for Skill files                                                  |
+| ID | Category      | Description                                                                                                                                                                                              |
+|----|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01 | Security      | Allowlist approved public MCP/Agent sources for the MVP                                                                                                                                                  |
+| 02 | Security      | Prevent server-side request forgery (SSRF), including access to loopback, private, link-local and cloud metadata addresses                                                                               |
+| 03 | Security      | Revalidate DNS resolution and destination addresses to reduce DNS-rebinding risk                                                                                                                         |
+| 04 | Security      | Restrict outbound network access to approved destinations and ports                                                                                                                                      |
+| 05 | Security      | Never execute untrusted code inside the main application process                                                                                                                                         |
+| 06 | Resilience    | Apply connection, response-size and execution time limits                                                                                                                                                |
+| 07 | Security      | Store credentials in a secrets manager; encrypt and restrict access                                                                                                                                      |
+| 08 | Security      | Never return secret values from artifact APIs                                                                                                                                                            |
+| 09 | Security      | Enforce least-privilege access to discovered tools and resources                                                                                                                                         |
+| 10 | Auditability  | Record audit information for create, update, enable, disable and delete operations                                                                                                                       |
+| 11 | Authorization | Derive user identity from the validated access token; never trust a request-body `userId`                                                                                                                |
+| 12 | Authorization | Verify workspace ownership for every read, update, enable, disable and delete operation, on the workspace and on the artifact                                                                            |
+| 13 | Authorization | Return only artifacts the caller is authorized to use; Orchestration Component must receive only enabled artifacts that are authorized for the current user                                              |
+| 14 | Authorization | Check subscription restrictions server-side before creating or enabling artifacts where plan limits apply; do not rely solely on the UI to enforce artifact or feature access                            |
+| 15 | Security      | Apply file-size limits, content-type validation, malware scanning when available, and object access controls for Skill files                                                                             |
+| 16 | Isolation     | Enforce strict isolation between workspaces ([Tenant Isolation](../../requirements/security-requirements.md)): artifacts of one workspace are never returned for, or modified through, another workspace |
+| 17 | Validation    | `DEFAULT_MODEL` must be a supported model the user can access; `TEMPERATURE` must be within the platform's supported range (0 to 2); `SYSTEM_PROMPT` is limited to 8,000 characters (estimate)           |
+| 18 | Security      | The workspace system prompt is user-configured instructions. It is layered after, and never replaces, the platform-level system and security instructions                                                |
 
 ---
 
@@ -62,7 +71,9 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 
 ### Assistant Component responsibilities
 
-- Manage the lifecycle (create, retrieve, update, enable, disable, delete) of MCP, Agent and Skill artifacts.
+- Manage the lifecycle of workspaces (create, retrieve, list, update, delete as disable), including the user's default workspace.
+- Manage the lifecycle (create, retrieve, update, enable, disable, delete) of MCP, Agent and Skill artifacts within a workspace.
+- Manage the workspace's execution configuration (default model, system prompt, temperature) and validate it against the model catalog.
 - Validate MCP and Agent configuration and connectivity, and discover MCP tools.
 - Validate Skill files and upload them to object storage.
 - Persist artifact metadata, non-secret configuration and secret references.
@@ -72,7 +83,7 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 ### Boundary definition
 
 - Orchestration Component uses the artifacts within the permitted execution boundary. The Assistant Component does not execute AI conversations or model inference.
-- Conversation messages and feedback are persisted by Conversation Component, not here.
+- Conversation messages and feedback are persisted by Conversation Component, not here. Conversation Component stores the owning `WORKSPACE_ID` as a reference; the Assistant Component remains the owner of the workspace itself.
 - Subscription plans and payments are managed by Subscription Component.
 - Notifications are sent by Notification Component.
 - Credentials live in the Secret Provider. The Assistant Component stores references only and is not a general-purpose secrets manager.
@@ -100,26 +111,35 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 
 ### Architecture Decisions
 
-| Sl No | Decision Area                                    | Decision Taken                            |
-|-------|--------------------------------------------------|-------------------------------------------|
-| 01    | Component architecture                           | Microservices                             |
-| 02    | API communication                                | REST APIs (Synchronous and Asynchronous)  |
-| 03    | Public/client-facing APIs                        | HTTP (REST)                               |
-| 04    | Internal synchronous component-to-component APIs | gRPC (calls from Orchestration Component) |
+| Sl No | Decision Area                                    | Decision Taken                                                                                                                                                                                                    |
+|-------|--------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01    | Component architecture                           | Microservices                                                                                                                                                                                                     |
+| 02    | API communication                                | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                          |
+| 03    | Public/client-facing APIs                        | HTTP (REST)                                                                                                                                                                                                       |
+| 04    | Internal synchronous component-to-component APIs | gRPC (calls from Orchestration Component)                                                                                                                                                                         |
+| 05    | Asynchronous communication                       | Not used yet. The component owns and consumes no Kafka topics; all interactions are synchronous (REST for clients, gRPC for Orchestration). Revisit if downstream caches need artifact or workspace change events |
 
 ### Assistant Component Decisions
 
-| Sl No | Decision Area           | Decision Taken                                                                                                                                   |
-|-------|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01    | Resource naming         | Use consistent plural resource names (`mcps`, `agents`, `skills`)                                                                                |
-| 02    | State changes           | Use PATCH (`{"enabled": true}`) to enable or disable an artifact                                                                                 |
-| 03    | Identifiers             | UUIDv7 for all generated identifiers                                                                                                             |
-| 04    | Skill content           | Skill file in object storage; PostgreSQL stores metadata and object key, not file bytes                                                          |
-| 05    | MCP content             | The initial design does not retain raw MCP BLOB content. Security-analysis snapshots and historical versions can be introduced later if required |
-| 06    | Secrets                 | Store secret references only; never store secret values in Agent/MCP configuration or PostgreSQL BLOB columns                                    |
-| 07    | MVP artifact sources    | Curated/allowlisted catalog of public MCP servers and Agents                                                                                     |
-| 08    | Connectivity validation | Performed before create/update with strict timeouts and safe network restrictions; not a security certification                                  |
-| 09    | Future enhancement      | Artifact versioning and security revalidation are considered as a later enhancement                                                              |
+| Sl No | Decision Area            | Decision Taken                                                                                                                                            |
+|-------|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01    | Resource naming          | Use consistent plural resource names (`mcps`, `agents`, `skills`) and `workspaces`                                                                        |
+| 02    | State changes            | Use PATCH (`{"enabled": true}`) to enable or disable an artifact                                                                                          |
+| 03    | Identifiers              | UUIDv7 for all generated identifiers                                                                                                                      |
+| 04    | Skill content            | Skill file in object storage; PostgreSQL stores metadata and object key, not file bytes                                                                   |
+| 05    | MCP content              | The initial design does not retain raw MCP BLOB content. Security-analysis snapshots and historical versions can be introduced later if required          |
+| 06    | Secrets                  | Store secret references only; never store secret values in Agent/MCP configuration or PostgreSQL BLOB columns                                             |
+| 07    | MVP artifact sources     | Curated/allowlisted catalog of public MCP servers and Agents                                                                                              |
+| 08    | Connectivity validation  | Performed before create/update with strict timeouts and safe network restrictions; not a security certification                                           |
+| 09    | Future enhancement       | Artifact versioning and security revalidation are considered as a later enhancement                                                                       |
+| 10    | Workspace scoping        | Every MCP, Agent and Skill belongs to one workspace; artifact APIs are nested under `/workspaces/{workspaceId}/` so ownership is checked on the path      |
+| 11    | Default workspace        | Created lazily by the List Workspaces API when the user has none (`IS_DEFAULT = TRUE`); exactly one per user; it cannot be deleted                        |
+| 12    | Workspace deletion       | Disable only (MVP): DELETE sets `ENABLED = FALSE`. The workspace, its artifacts and its conversations are retained; no new prompts can be submitted in it |
+| 13    | Workspace sharing        | Not supported ([Workspace Model decision](../../requirements/pending-product-decisions.md)); the creator is the only owner                                |
+| 14    | Workspace configuration  | One-to-one with the workspace (`UNIQUE (WORKSPACE_ID)`); the configuration is identified by the workspace, so its APIs have no `{configurationId}`        |
+| 15    | Missing configuration    | Optional. When none exists, Retrieve Enabled Artifacts returns `"configuration": null` and Orchestration Component applies platform defaults              |
+| 16    | Single retrieval         | Configuration and enabled artifacts are returned by one operation, so Orchestration Component makes one call per prompt                                   |
+| 17    | Configuration versioning | Not in the MVP. Can be added later to reproduce the behavior of earlier conversations                                                                     |
 
 ---
 
@@ -153,9 +173,32 @@ Common NFRs are defined in [General Guidelines](../general-guidelines/readme.md)
 
 ```mermaid
 erDiagram
+    WORKSPACES ||--o| WORKSPACE_CONFIGURATIONS : "configured by"
+    WORKSPACES ||--o{ MCPS : "contains"
+    WORKSPACES ||--o{ AGENTS : "contains"
+    WORKSPACES ||--o{ SKILLS : "contains"
+    WORKSPACES {
+        UUID ID PK
+        UUID USER_ID "Identity-owned, no FK"
+        VARCHAR NAME
+        TEXT DESCRIPTION
+        BOOLEAN IS_DEFAULT
+        BOOLEAN ENABLED
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }
+    WORKSPACE_CONFIGURATIONS {
+        UUID ID PK
+        UUID WORKSPACE_ID FK, UK
+        VARCHAR DEFAULT_MODEL
+        TEXT SYSTEM_PROMPT
+        DECIMAL TEMPERATURE "DECIMAL(3,2)"
+        TIMESTAMPTZ CREATED_AT
+        TIMESTAMPTZ UPDATED_AT
+    }
     MCPS {
         UUID ID PK
-        UUID USER_ID
+        UUID WORKSPACE_ID FK
         VARCHAR NAME
         VARCHAR URL
         BOOLEAN ENABLED
@@ -166,7 +209,7 @@ erDiagram
     }
     AGENTS {
         UUID ID PK
-        UUID USER_ID
+        UUID WORKSPACE_ID FK
         VARCHAR NAME
         JSONB CONFIGURATION
         BOOLEAN ENABLED
@@ -175,7 +218,7 @@ erDiagram
     }
     SKILLS {
         UUID ID PK
-        UUID USER_ID
+        UUID WORKSPACE_ID FK
         VARCHAR NAME
         VARCHAR OBJECT_KEY
         BOOLEAN ENABLED
@@ -186,18 +229,83 @@ erDiagram
 
 !!! note
 
-    The three tables have no foreign keys between them. `USER_ID` references the owner identity managed by Identity Component (no cross-component FK). Agent references to MCPs and Skills are held inside the Agent `CONFIGURATION` and validated by the component.
+    `WORKSPACES` is the parent of `WORKSPACE_CONFIGURATIONS` (zero or one), `MCPS`, `AGENTS` and `SKILLS` (same database, real foreign keys). `WORKSPACES.USER_ID` references the owner identity managed by Identity Component (no cross-component FK); artifact ownership is derived through the workspace. Agent references to MCPs and Skills are held inside the Agent `CONFIGURATION` and validated by the component.
 
 #### Database Schema
 
 Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a fixed-size or unbounded type (UUID, TIMESTAMPTZ, INTEGER, JSONB, TEXT). Blank sizes are not decided yet (see [Open Questions](#open-questions)).
 
-##### **1. MCPS**
+##### **1. WORKSPACES**
+
+| Column      | Data Type   | Size | Constraint              | Description                                                                                                           |
+|-------------|-------------|------|-------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| ID          | UUID        | -    | PK, NOT NULL            | UUIDv7, unique identifier                                                                                             |
+| USER_ID     | UUID        | -    | NOT NULL                | Owner identity reference; no cross-component database foreign key                                                     |
+| NAME        | VARCHAR     | 100  | NOT NULL                | Workspace name                                                                                                        |
+| DESCRIPTION | TEXT        | -    | NULL                    | Purpose of the workspace                                                                                              |
+| IS_DEFAULT  | BOOLEAN     | -    | NOT NULL, DEFAULT FALSE | `TRUE` for the user's default workspace ([Workspace Model decision](../../requirements/pending-product-decisions.md)) |
+| ENABLED     | BOOLEAN     | -    | NOT NULL, DEFAULT TRUE  | `FALSE` once the workspace is deleted (disable-only delete)                                                           |
+| CREATED_AT  | TIMESTAMPTZ | -    | NOT NULL                | Record creation timestamp                                                                                             |
+| UPDATED_AT  | TIMESTAMPTZ | -    | NOT NULL                | Last record update timestamp                                                                                          |
+
+**Constraints**
+
+| Constraint Name | Constraint Type | Definition         |
+|-----------------|-----------------|--------------------|
+| PK_WORKSPACES   | PRIMARY KEY     | `PRIMARY KEY (ID)` |
+
+**Additional Indexes**
+
+| Index Name                       | Definition                                       | Purpose                                                                |
+|----------------------------------|--------------------------------------------------|------------------------------------------------------------------------|
+| IDX_WORKSPACES_USER_ID_ENABLED   | `INDEX (USER_ID, ENABLED)`                       | List Workspaces API and ownership checks                               |
+| UK_WORKSPACES_USER_ID_IS_DEFAULT | `UNIQUE INDEX (USER_ID) WHERE IS_DEFAULT = TRUE` | At most one default workspace per user (guards the lazy-creation race) |
+
+**Design notes:**
+
+- Delete is disable-only for the MVP: `ENABLED = FALSE`. Disabled workspaces are excluded from the List Workspaces API, their artifacts are not returned to Orchestration Component, and new prompts in them are rejected.
+- The default workspace (`IS_DEFAULT = TRUE`) cannot be deleted or disabled.
+- `IS_DEFAULT` is not in the source table; it is derived from [Workspace Model decision](../../requirements/pending-product-decisions.md) so the default workspace can be found and protected (see [Open Questions](#open-questions)).
+
+##### **2. WORKSPACE_CONFIGURATIONS**
+
+| Column        | Data Type    | Size | Constraint       | Description                                                                                                 |
+|---------------|--------------|------|------------------|-------------------------------------------------------------------------------------------------------------|
+| ID            | UUID         | -    | PK, NOT NULL     | UUIDv7, unique identifier                                                                                   |
+| WORKSPACE_ID  | UUID         | -    | FK, UK, NOT NULL | Owning workspace; at most one configuration per workspace                                                   |
+| DEFAULT_MODEL | VARCHAR      | 100  | NULL             | Model ID from the model catalog (e.g. `gpt-4.1`); `NULL` means the platform default                         |
+| SYSTEM_PROMPT | TEXT         | -    | NULL             | User-configured instructions, max 8,000 characters; layered after platform system and security instructions |
+| TEMPERATURE   | DECIMAL(3,2) | -    | NULL             | Sampling temperature; `NULL` means the platform default                                                     |
+| CREATED_AT    | TIMESTAMPTZ  | -    | NOT NULL         | Record creation timestamp                                                                                   |
+| UPDATED_AT    | TIMESTAMPTZ  | -    | NOT NULL         | Last record update timestamp                                                                                |
+
+**Constraints**
+
+| Constraint Name                            | Constraint Type | Definition                                                                |
+|--------------------------------------------|-----------------|---------------------------------------------------------------------------|
+| PK_WORKSPACE_CONFIGURATIONS                | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                        |
+| FK_WORKSPACE_CONFIGURATIONS_WORKSPACES     | FOREIGN KEY     | `FOREIGN KEY (WORKSPACE_ID) REFERENCES WORKSPACES(ID) ON DELETE RESTRICT` |
+| UK_WORKSPACE_CONFIGURATIONS_WORKSPACE_ID   | UNIQUE          | `UNIQUE (WORKSPACE_ID)`                                                   |
+| CHK_WORKSPACE_CONFIGURATIONS_TEMPERATURE   | CHECK           | `CHECK (TEMPERATURE IS NULL OR TEMPERATURE BETWEEN 0 AND 2)`              |
+| CHK_WORKSPACE_CONFIGURATIONS_SYSTEM_PROMPT | CHECK           | `CHECK (SYSTEM_PROMPT IS NULL OR CHAR_LENGTH(SYSTEM_PROMPT) <= 8000)`     |
+
+**Additional Indexes**
+
+NA. `UK_WORKSPACE_CONFIGURATIONS_WORKSPACE_ID` already serves the only lookup (by workspace).
+
+**Design notes:**
+
+- One-to-one with `WORKSPACES`. The unique constraint prevents a second configuration for the same workspace; history or versions would need a different design.
+- The CHECK constraints are outer safety bounds. The component validates the real rules before writing: the model is in the list of models available to the user, and the temperature is within the platform range.
+- `SYSTEM_PROMPT` is user content: protect it like conversation content and never log it in full.
+- Disabling the workspace keeps its configuration (disable-only delete).
+
+##### **3. MCPS**
 
 | Column           | Data Type   | Size | Constraint   | Description                                                |
 |------------------|-------------|------|--------------|------------------------------------------------------------|
 | ID               | UUID        | -    | PK, NOT NULL | UUIDv7, unique identifier                                  |
-| USER_ID          | UUID        | -    | NOT NULL     | Owner identity reference                                   |
+| WORKSPACE_ID     | UUID        | -    | FK, NOT NULL | Owning workspace                                           |
 | NAME             | VARCHAR     |      | NOT NULL     | MCP name                                                   |
 | DESCRIPTION      | TEXT        | -    | NULL         | Description                                                |
 | URL              | VARCHAR     |      | NOT NULL     | MCP server endpoint                                        |
@@ -209,27 +317,28 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 **Constraints**
 
-| Constraint Name | Constraint Type | Definition         |
-|-----------------|-----------------|--------------------|
-| PK_MCPS         | PRIMARY KEY     | `PRIMARY KEY (ID)` |
+| Constraint Name    | Constraint Type | Definition                                                                |
+|--------------------|-----------------|---------------------------------------------------------------------------|
+| PK_MCPS            | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                        |
+| FK_MCPS_WORKSPACES | FOREIGN KEY     | `FOREIGN KEY (WORKSPACE_ID) REFERENCES WORKSPACES(ID) ON DELETE RESTRICT` |
 
 **Additional Indexes**
 
-| Index Name               | Definition                 | Purpose                                          |
-|--------------------------|----------------------------|--------------------------------------------------|
-| IDX_MCPS_USER_ID_ENABLED | `INDEX (USER_ID, ENABLED)` | Ownership lookups and enabled-artifact retrieval |
+| Index Name                    | Definition                      | Purpose                                          |
+|-------------------------------|---------------------------------|--------------------------------------------------|
+| IDX_MCPS_WORKSPACE_ID_ENABLED | `INDEX (WORKSPACE_ID, ENABLED)` | Workspace lookups and enabled-artifact retrieval |
 
 **Design notes:**
 
 - The initial design does not retain raw MCP BLOB content. Security-analysis snapshots and historical versions can be introduced later if required.
 - Secret values are never stored; only `SECRET_REFERENCE`.
 
-##### **2. AGENTS**
+##### **4. AGENTS**
 
 | Column        | Data Type   | Size | Constraint   | Description                  |
 |---------------|-------------|------|--------------|------------------------------|
 | ID            | UUID        | -    | PK, NOT NULL | UUIDv7, unique identifier    |
-| USER_ID       | UUID        | -    | NOT NULL     | Owner identity reference     |
+| WORKSPACE_ID  | UUID        | -    | FK, NOT NULL | Owning workspace             |
 | NAME          | VARCHAR     |      | NOT NULL     | Agent name                   |
 | DESCRIPTION   | TEXT        | -    | NULL         | Description                  |
 | CONFIGURATION | JSONB       | -    | NOT NULL     | Agent configuration          |
@@ -239,44 +348,46 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 **Constraints**
 
-| Constraint Name | Constraint Type | Definition         |
-|-----------------|-----------------|--------------------|
-| PK_AGENTS       | PRIMARY KEY     | `PRIMARY KEY (ID)` |
+| Constraint Name      | Constraint Type | Definition                                                                |
+|----------------------|-----------------|---------------------------------------------------------------------------|
+| PK_AGENTS            | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                        |
+| FK_AGENTS_WORKSPACES | FOREIGN KEY     | `FOREIGN KEY (WORKSPACE_ID) REFERENCES WORKSPACES(ID) ON DELETE RESTRICT` |
 
 **Additional Indexes**
 
-| Index Name                 | Definition                 | Purpose                                          |
-|----------------------------|----------------------------|--------------------------------------------------|
-| IDX_AGENTS_USER_ID_ENABLED | `INDEX (USER_ID, ENABLED)` | Ownership lookups and enabled-artifact retrieval |
+| Index Name                      | Definition                      | Purpose                                          |
+|---------------------------------|---------------------------------|--------------------------------------------------|
+| IDX_AGENTS_WORKSPACE_ID_ENABLED | `INDEX (WORKSPACE_ID, ENABLED)` | Workspace lookups and enabled-artifact retrieval |
 
 **Design notes:**
 
 - Do not store secret values directly in the Agent configuration.
 
-##### **3. SKILLS**
+##### **5. SKILLS**
 
-| Column      | Data Type   | Size | Constraint   | Description                  |
-|-------------|-------------|------|--------------|------------------------------|
-| ID          | UUID        | -    | PK, NOT NULL | UUIDv7, unique identifier    |
-| USER_ID     | UUID        | -    | NOT NULL     | Owner identity reference     |
-| NAME        | VARCHAR     |      | NOT NULL     | Skill name                   |
-| DESCRIPTION | TEXT        | -    | NULL         | Description                  |
-| OBJECT_KEY  | VARCHAR     |      | NOT NULL     | Object storage reference     |
-| ENABLED     | BOOLEAN     | -    | NOT NULL     | Enable/disable state         |
-| CREATED_AT  | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp    |
-| UPDATED_AT  | TIMESTAMPTZ | -    | NOT NULL     | Last record update timestamp |
+| Column       | Data Type   | Size | Constraint   | Description                  |
+|--------------|-------------|------|--------------|------------------------------|
+| ID           | UUID        | -    | PK, NOT NULL | UUIDv7, unique identifier    |
+| WORKSPACE_ID | UUID        | -    | FK, NOT NULL | Owning workspace             |
+| NAME         | VARCHAR     |      | NOT NULL     | Skill name                   |
+| DESCRIPTION  | TEXT        | -    | NULL         | Description                  |
+| OBJECT_KEY   | VARCHAR     |      | NOT NULL     | Object storage reference     |
+| ENABLED      | BOOLEAN     | -    | NOT NULL     | Enable/disable state         |
+| CREATED_AT   | TIMESTAMPTZ | -    | NOT NULL     | Record creation timestamp    |
+| UPDATED_AT   | TIMESTAMPTZ | -    | NOT NULL     | Last record update timestamp |
 
 **Constraints**
 
-| Constraint Name | Constraint Type | Definition         |
-|-----------------|-----------------|--------------------|
-| PK_SKILLS       | PRIMARY KEY     | `PRIMARY KEY (ID)` |
+| Constraint Name      | Constraint Type | Definition                                                                |
+|----------------------|-----------------|---------------------------------------------------------------------------|
+| PK_SKILLS            | PRIMARY KEY     | `PRIMARY KEY (ID)`                                                        |
+| FK_SKILLS_WORKSPACES | FOREIGN KEY     | `FOREIGN KEY (WORKSPACE_ID) REFERENCES WORKSPACES(ID) ON DELETE RESTRICT` |
 
 **Additional Indexes**
 
-| Index Name                 | Definition                 | Purpose                                          |
-|----------------------------|----------------------------|--------------------------------------------------|
-| IDX_SKILLS_USER_ID_ENABLED | `INDEX (USER_ID, ENABLED)` | Ownership lookups and enabled-artifact retrieval |
+| Index Name                      | Definition                      | Purpose                                          |
+|---------------------------------|---------------------------------|--------------------------------------------------|
+| IDX_SKILLS_WORKSPACE_ID_ENABLED | `INDEX (WORKSPACE_ID, ENABLED)` | Workspace lookups and enabled-artifact retrieval |
 
 **Design notes:**
 
@@ -284,7 +395,7 @@ Note: `Size` is the maximum number of characters for `VARCHAR(n)`; `-` means a f
 
 **Views**
 
-View required: **No**. Each API reads a single artifact table filtered by owner; the consolidated artifacts response is assembled from three simple per-table queries.
+View required: **No**. Each API reads one workspace row plus a single configuration or artifact table filtered by `WORKSPACE_ID`; the consolidated artifacts response is assembled from three simple per-table queries.
 
 ### API Specifications
 
@@ -301,11 +412,11 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 | **Caching**                      | No                                  |
 | **Audit**                        | No                                  |
 | **Synchronous/Asynchronous**     | Synchronous                         |
-| **Number of request per second** | 1                                   |
 | **Idempotency**                  | Yes                                 |
 | **Pagination**                   | No                                  |
-| **Internal/External**            | Internal                            |
-| **Read/Write Heavy**             | NA                                  |
+| **Internal/External API**        | Internal                            |
+| **Read/Write Heavy Operation**   | NA                                  |
+| **Number of request per second** | 1                                   |
 | **Success Http Status Code**     | 200 OK                              |
 
 === "Request"
@@ -321,25 +432,419 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
     ```
 
 
+#### Create Workspace API
+
+| Attribute                        | Value                          |
+|----------------------------------|--------------------------------|
+| **Protocol**                     | REST                           |
+| **Method**                       | POST                           |
+| **Endpoint**                     | `/assistant/api/v1/workspaces` |
+| **Timeout**                      | 60 seconds                     |
+| **Authentication**               | Yes                            |
+| **Authorization**                | Yes                            |
+| **Caching**                      | No                             |
+| **Audit**                        | Yes                            |
+| **Synchronous/Asynchronous**     | Synchronous                    |
+| **Idempotency**                  | Yes (see note)                 |
+| **Pagination**                   | NA                             |
+| **Internal/External API**        | External                       |
+| **Read/Write Heavy Operation**   | Write Heavy                    |
+| **Number of request per second** |                                |
+| **Success Http Status Code**     | 201 CREATED                    |
+
+=== "Request"
+
+    ```json
+    {
+      "name": "Research",
+      "description": "MCPs and agents for literature research"
+    }
+    ```
+
+=== "Response"
+
+    ```json
+    {
+      "id": "<UUIDv7>",
+      "name": "Research",
+      "description": "MCPs and agents for literature research",
+      "isDefault": false,
+      "enabled": true,
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:00:00Z"
+    }
+    ```
+
+!!! note
+
+    The owner is the authenticated user (from the access token). Idempotency: the client may send an `Idempotency-Key` header; a retried request with the same key returns the original workspace instead of creating a second one.
+
+#### Update Workspace API
+
+| Attribute                        | Value                                        |
+|----------------------------------|----------------------------------------------|
+| **Protocol**                     | REST                                         |
+| **Method**                       | PUT                                          |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}` |
+| **Timeout**                      | 60 seconds                                   |
+| **Authentication**               | Yes                                          |
+| **Authorization**                | Yes (workspace owner)                        |
+| **Caching**                      | No                                           |
+| **Audit**                        | Yes                                          |
+| **Synchronous/Asynchronous**     | Synchronous                                  |
+| **Idempotency**                  | Yes                                          |
+| **Pagination**                   | NA                                           |
+| **Internal/External API**        | External                                     |
+| **Read/Write Heavy Operation**   | Write Heavy                                  |
+| **Number of request per second** |                                              |
+| **Success Http Status Code**     | 200 OK                                       |
+
+=== "Request"
+
+    ```json
+    {
+      "name": "Research",
+      "description": "Updated purpose"
+    }
+    ```
+
+=== "Response"
+
+    ```json
+    {
+      "id": "<UUIDv7>",
+      "name": "Research",
+      "description": "MCPs and agents for literature research",
+      "isDefault": false,
+      "enabled": true,
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:00:00Z"
+    }
+    ```
+
+!!! note
+
+    Only `name` and `description` can be changed. `isDefault` and `enabled` are not writable through this API. Returns 404 if the workspace does not exist or belongs to another user, and 422 if it is disabled.
+
+#### Delete Workspace API
+
+| Attribute                        | Value                                        |
+|----------------------------------|----------------------------------------------|
+| **Protocol**                     | REST                                         |
+| **Method**                       | DELETE                                       |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}` |
+| **Timeout**                      | 60 seconds                                   |
+| **Authentication**               | Yes                                          |
+| **Authorization**                | Yes (workspace owner)                        |
+| **Caching**                      | No                                           |
+| **Audit**                        | Yes                                          |
+| **Synchronous/Asynchronous**     | Synchronous                                  |
+| **Idempotency**                  | Yes                                          |
+| **Pagination**                   | NA                                           |
+| **Internal/External API**        | External                                     |
+| **Read/Write Heavy Operation**   | Write Heavy                                  |
+| **Number of request per second** |                                              |
+| **Success Http Status Code**     | 204 NO_CONTENT                               |
+
+=== "Request"
+
+    None
+
+=== "Response"
+
+    None
+
+!!! note
+
+    MVP behavior is **disable only**: the component sets `ENABLED = FALSE`. The workspace, its MCPs, Agents and Skills, and its conversations are retained; the workspace disappears from the List Workspaces API and Orchestration Component can no longer submit prompts in it.
+    
+    The default workspace cannot be deleted: the API returns 422 UNPROCESSABLE_ENTITY. Deleting an already-disabled workspace returns 204 (idempotent).
+
+#### Get Workspace API
+
+| Attribute                        | Value                                        |
+|----------------------------------|----------------------------------------------|
+| **Protocol**                     | REST                                         |
+| **Method**                       | GET                                          |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}` |
+| **Timeout**                      | 60 seconds                                   |
+| **Authentication**               | Yes                                          |
+| **Authorization**                | Yes (workspace owner)                        |
+| **Caching**                      | No                                           |
+| **Audit**                        | No                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                  |
+| **Idempotency**                  | Yes                                          |
+| **Pagination**                   | NA                                           |
+| **Internal/External API**        | External                                     |
+| **Read/Write Heavy Operation**   | Read Heavy                                   |
+| **Number of request per second** |                                              |
+| **Success Http Status Code**     | 200 OK                                       |
+
+=== "Request"
+
+    None
+
+=== "Response"
+
+    ```json
+    {
+      "id": "<UUIDv7>",
+      "name": "Research",
+      "description": "MCPs and agents for literature research",
+      "isDefault": false,
+      "enabled": true,
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:00:00Z"
+    }
+    ```
+
+!!! note
+
+    Returns 404 if the workspace does not exist or belongs to another user, so the existence of other users' workspaces is not revealed.
+
+#### List Workspaces API
+
+| Attribute                        | Value                                         |
+|----------------------------------|-----------------------------------------------|
+| **Protocol**                     | REST                                          |
+| **Method**                       | GET                                           |
+| **Endpoint**                     | `/assistant/api/v1/workspaces?page=0&size=20` |
+| **Timeout**                      | 60 seconds                                    |
+| **Authentication**               | Yes                                           |
+| **Authorization**                | Yes                                           |
+| **Caching**                      | No                                            |
+| **Audit**                        | No                                            |
+| **Synchronous/Asynchronous**     | Synchronous                                   |
+| **Idempotency**                  | Yes                                           |
+| **Pagination**                   | Yes                                           |
+| **Internal/External API**        | External                                      |
+| **Read/Write Heavy Operation**   | Read Heavy                                    |
+| **Number of request per second** |                                               |
+| **Success Http Status Code**     | 200 OK                                        |
+
+=== "Request"
+
+    None
+
+=== "Response"
+
+    ```json
+    {
+      "workspaces": [
+        {
+          "id": "<UUIDv7>",
+          "name": "Default",
+          "description": null,
+          "isDefault": true,
+          "enabled": true,
+          "createdAt": "2026-12-19T10:00:00Z",
+          "updatedAt": "2026-12-19T10:00:00Z"
+        }
+      ],
+      "page": 0,
+      "size": 20,
+      "hasMore": false
+    }
+    ```
+
+!!! note
+
+    Returns only the caller's enabled workspaces, default first. If the caller has no workspace yet, the component creates the default workspace (`name = "Default"`, `IS_DEFAULT = TRUE`) in the same request; the partial unique index `UK_WORKSPACES_USER_ID_IS_DEFAULT` makes concurrent first calls safe (the loser re-reads the existing row).
+
+#### Create Workspace Configuration API
+
+| Attribute                        | Value                                                      |
+|----------------------------------|------------------------------------------------------------|
+| **Protocol**                     | REST                                                       |
+| **Method**                       | POST                                                       |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/configuration` |
+| **Timeout**                      | 60 seconds                                                 |
+| **Authentication**               | Yes                                                        |
+| **Authorization**                | Yes (workspace owner)                                      |
+| **Caching**                      | No                                                         |
+| **Audit**                        | Yes                                                        |
+| **Synchronous/Asynchronous**     | Synchronous                                                |
+| **Idempotency**                  | Yes (one configuration per workspace)                      |
+| **Pagination**                   | NA                                                         |
+| **Internal/External API**        | External                                                   |
+| **Read/Write Heavy Operation**   | Write Heavy                                                |
+| **Number of request per second** |                                                            |
+| **Success Http Status Code**     | 201 CREATED                                                |
+
+=== "Request"
+
+    ```json
+    {
+      "defaultModel": "gpt-4.1",
+      "systemPrompt": "You are a software architect. Answer with trade-offs.",
+      "temperature": 0.7
+    }
+    ```
+
+=== "Response"
+
+    ```json
+    {
+      "workspaceId": "<UUIDv7>",
+      "defaultModel": "gpt-4.1",
+      "systemPrompt": "You are a software architect. Answer with trade-offs.",
+      "temperature": 0.7,
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:00:00Z"
+    }
+    ```
+
+!!! note
+
+    Returns 422 UNPROCESSABLE_ENTITY if the workspace already has a configuration (use PUT to change it). A retried POST with an identical body after a successful create returns the existing configuration with 200 OK.
+
+    Validation (all configuration writes): `defaultModel` must exist in the model catalog and be accessible to the user; `temperature` must be within the platform's supported range (0 to 2); `systemPrompt` is at most 8,000 characters. A failed rule returns 422 UNPROCESSABLE_ENTITY; a malformed body returns 400 BAD_REQUEST. Any field may be omitted or `null` to use the platform default. The owner is taken from the access token; a `userId` in the body is ignored.
+
+#### Update Workspace Configuration API
+
+| Attribute                        | Value                                                      |
+|----------------------------------|------------------------------------------------------------|
+| **Protocol**                     | REST                                                       |
+| **Method**                       | PUT                                                        |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/configuration` |
+| **Timeout**                      | 60 seconds                                                 |
+| **Authentication**               | Yes                                                        |
+| **Authorization**                | Yes (workspace owner)                                      |
+| **Caching**                      | No                                                         |
+| **Audit**                        | Yes                                                        |
+| **Synchronous/Asynchronous**     | Synchronous                                                |
+| **Idempotency**                  | Yes                                                        |
+| **Pagination**                   | NA                                                         |
+| **Internal/External API**        | External                                                   |
+| **Read/Write Heavy Operation**   | Write Heavy                                                |
+| **Number of request per second** |                                                            |
+| **Success Http Status Code**     | 200 OK                                                     |
+
+=== "Request"
+
+    ```json
+    {
+      "defaultModel": "gpt-4.1",
+      "systemPrompt": "You are a software architect. Answer with trade-offs.",
+      "temperature": 0.7
+    }
+    ```
+
+=== "Response"
+
+    ```json
+    {
+      "workspaceId": "<UUIDv7>",
+      "defaultModel": "gpt-4.1",
+      "systemPrompt": "You are a software architect. Answer with trade-offs.",
+      "temperature": 0.7,
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:00:00Z"
+    }
+    ```
+
+!!! note
+
+    Replaces the whole configuration: a field left out is set back to `null` (platform default). Returns 404 NOT_FOUND if the workspace has no configuration yet.
+
+    Validation (all configuration writes): `defaultModel` must exist in the model catalog and be accessible to the user; `temperature` must be within the platform's supported range (0 to 2); `systemPrompt` is at most 8,000 characters. A failed rule returns 422 UNPROCESSABLE_ENTITY; a malformed body returns 400 BAD_REQUEST. Any field may be omitted or `null` to use the platform default. The owner is taken from the access token; a `userId` in the body is ignored.
+
+#### Get Workspace Configuration API
+
+| Attribute                        | Value                                                      |
+|----------------------------------|------------------------------------------------------------|
+| **Protocol**                     | REST                                                       |
+| **Method**                       | GET                                                        |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/configuration` |
+| **Timeout**                      | 60 seconds                                                 |
+| **Authentication**               | Yes                                                        |
+| **Authorization**                | Yes (workspace owner)                                      |
+| **Caching**                      | No                                                         |
+| **Audit**                        | No                                                         |
+| **Synchronous/Asynchronous**     | Synchronous                                                |
+| **Idempotency**                  | Yes                                                        |
+| **Pagination**                   | NA                                                         |
+| **Internal/External API**        | External                                                   |
+| **Read/Write Heavy Operation**   | Read Heavy                                                 |
+| **Number of request per second** |                                                            |
+| **Success Http Status Code**     | 200 OK                                                     |
+
+=== "Request"
+
+    None
+
+=== "Response"
+
+    ```json
+    {
+      "workspaceId": "<UUIDv7>",
+      "defaultModel": "gpt-4.1",
+      "systemPrompt": "You are a software architect. Answer with trade-offs.",
+      "temperature": 0.7,
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:00:00Z"
+    }
+    ```
+
+!!! note
+
+    Returns 404 NOT_FOUND if the workspace doesn't exist, belongs to another user, or has no configuration. The Web Application then shows the platform defaults.
+
+#### Delete Workspace Configuration API
+
+| Attribute                        | Value                                                      |
+|----------------------------------|------------------------------------------------------------|
+| **Protocol**                     | REST                                                       |
+| **Method**                       | DELETE                                                     |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/configuration` |
+| **Timeout**                      | 60 seconds                                                 |
+| **Authentication**               | Yes                                                        |
+| **Authorization**                | Yes (workspace owner)                                      |
+| **Caching**                      | No                                                         |
+| **Audit**                        | Yes                                                        |
+| **Synchronous/Asynchronous**     | Synchronous                                                |
+| **Idempotency**                  | Yes                                                        |
+| **Pagination**                   | NA                                                         |
+| **Internal/External API**        | External                                                   |
+| **Read/Write Heavy Operation**   | Write Heavy                                                |
+| **Number of request per second** |                                                            |
+| **Success Http Status Code**     | 204 NO_CONTENT                                             |
+
+=== "Request"
+
+    None
+
+=== "Response"
+
+    None
+
+!!! note
+
+    Removes the configuration row, so the workspace falls back to the platform defaults. Deleting a configuration that doesn't exist returns 204 (idempotent). The workspace and its artifacts are not affected.
+
+!!! note "Workspace scoping of artifact APIs"
+
+    Every configuration, MCP, Agent and Skill API is nested under `/workspaces/{workspaceId}/`. For each call the component first loads the workspace and checks that it belongs to the authenticated user (404 NOT_FOUND otherwise, so other users' workspaces are not revealed). Write operations (create, update, enable) are also rejected with 422 UNPROCESSABLE_ENTITY when the workspace is disabled. An artifact ID that exists but belongs to a different workspace is treated as not found.
+
 #### Create MCP API
 
-| Attribute                        | Value                    |
-|----------------------------------|--------------------------|
-| **Protocol**                     | REST                     |
-| **Method**                       | POST                     |
-| **Endpoint**                     | `/assistant/api/v1/mcps` |
-| **Timeout**                      |                          |
-| **Authentication**               | Yes                      |
-| **Authorization**                | Yes                      |
-| **Caching**                      | No                       |
-| **Audit**                        | Yes                      |
-| **Synchronous/Asynchronous**     | Synchronous              |
-| **Number of request per second** |                          |
-| **Idempotency**                  | No                       |
-| **Pagination**                   | NA                       |
-| **Internal/External**            | External                 |
-| **Read/Write Heavy**             | Write Heavy              |
-| **Success Http Status Code**     | 201 CREATED              |
+| Attribute                        | Value                                             |
+|----------------------------------|---------------------------------------------------|
+| **Protocol**                     | REST                                              |
+| **Method**                       | POST                                              |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/mcps` |
+| **Timeout**                      |                                                   |
+| **Authentication**               | Yes                                               |
+| **Authorization**                | Yes                                               |
+| **Caching**                      | No                                                |
+| **Audit**                        | Yes                                               |
+| **Synchronous/Asynchronous**     | Synchronous                                       |
+| **Idempotency**                  | No                                                |
+| **Pagination**                   | NA                                                |
+| **Internal/External API**        | External                                          |
+| **Read/Write Heavy Operation**   | Write Heavy                                       |
+| **Number of request per second** |                                                   |
+| **Success Http Status Code**     | 201 CREATED                                       |
 
 !!! note
 
@@ -386,23 +891,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Update MCP API
 
-| Attribute                        | Value                            |
-|----------------------------------|----------------------------------|
-| **Protocol**                     | REST                             |
-| **Method**                       | PUT                              |
-| **Endpoint**                     | `/assistant/api/v1/mcps/{mcpId}` |
-| **Timeout**                      |                                  |
-| **Authentication**               | Yes                              |
-| **Authorization**                | Yes                              |
-| **Caching**                      | No                               |
-| **Audit**                        | Yes                              |
-| **Synchronous/Asynchronous**     | Synchronous                      |
-| **Number of request per second** |                                  |
-| **Idempotency**                  | Yes                              |
-| **Pagination**                   | NA                               |
-| **Internal/External**            | External                         |
-| **Read/Write Heavy**             | Write Heavy                      |
-| **Success Http Status Code**     | 200 OK                           |
+| Attribute                        | Value                                                     |
+|----------------------------------|-----------------------------------------------------------|
+| **Protocol**                     | REST                                                      |
+| **Method**                       | PUT                                                       |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/mcps/{mcpId}` |
+| **Timeout**                      |                                                           |
+| **Authentication**               | Yes                                                       |
+| **Authorization**                | Yes                                                       |
+| **Caching**                      | No                                                        |
+| **Audit**                        | Yes                                                       |
+| **Synchronous/Asynchronous**     | Synchronous                                               |
+| **Idempotency**                  | Yes                                                       |
+| **Pagination**                   | NA                                                        |
+| **Internal/External API**        | External                                                  |
+| **Read/Write Heavy Operation**   | Write Heavy                                               |
+| **Number of request per second** |                                                           |
+| **Success Http Status Code**     | 200 OK                                                    |
 
 !!! note
 
@@ -440,23 +945,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Get MCP API
 
-| Attribute                        | Value                            |
-|----------------------------------|----------------------------------|
-| **Protocol**                     | REST                             |
-| **Method**                       | GET                              |
-| **Endpoint**                     | `/assistant/api/v1/mcps/{mcpId}` |
-| **Timeout**                      |                                  |
-| **Authentication**               | Yes                              |
-| **Authorization**                | Yes                              |
-| **Caching**                      | TBD                              |
-| **Audit**                        | No                               |
-| **Synchronous/Asynchronous**     | Synchronous                      |
-| **Number of request per second** |                                  |
-| **Idempotency**                  | Yes                              |
-| **Pagination**                   | NA                               |
-| **Internal/External**            | External                         |
-| **Read/Write Heavy**             | Read Heavy                       |
-| **Success Http Status Code**     | 200 OK                           |
+| Attribute                        | Value                                                     |
+|----------------------------------|-----------------------------------------------------------|
+| **Protocol**                     | REST                                                      |
+| **Method**                       | GET                                                       |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/mcps/{mcpId}` |
+| **Timeout**                      |                                                           |
+| **Authentication**               | Yes                                                       |
+| **Authorization**                | Yes                                                       |
+| **Caching**                      | TBD                                                       |
+| **Audit**                        | No                                                        |
+| **Synchronous/Asynchronous**     | Synchronous                                               |
+| **Idempotency**                  | Yes                                                       |
+| **Pagination**                   | NA                                                        |
+| **Internal/External API**        | External                                                  |
+| **Read/Write Heavy Operation**   | Read Heavy                                                |
+| **Number of request per second** |                                                           |
+| **Success Http Status Code**     | 200 OK                                                    |
 
 === "Request"
 
@@ -481,23 +986,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Delete MCP API
 
-| Attribute                        | Value                            |
-|----------------------------------|----------------------------------|
-| **Protocol**                     | REST                             |
-| **Method**                       | DELETE                           |
-| **Endpoint**                     | `/assistant/api/v1/mcps/{mcpId}` |
-| **Timeout**                      |                                  |
-| **Authentication**               | Yes                              |
-| **Authorization**                | Yes                              |
-| **Caching**                      | No                               |
-| **Audit**                        | Yes                              |
-| **Synchronous/Asynchronous**     | Synchronous                      |
-| **Number of request per second** |                                  |
-| **Idempotency**                  | Yes                              |
-| **Pagination**                   | NA                               |
-| **Internal/External**            | External                         |
-| **Read/Write Heavy**             | Write Heavy                      |
-| **Success Http Status Code**     | 204 NO_CONTENT                   |
+| Attribute                        | Value                                                     |
+|----------------------------------|-----------------------------------------------------------|
+| **Protocol**                     | REST                                                      |
+| **Method**                       | DELETE                                                    |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/mcps/{mcpId}` |
+| **Timeout**                      |                                                           |
+| **Authentication**               | Yes                                                       |
+| **Authorization**                | Yes                                                       |
+| **Caching**                      | No                                                        |
+| **Audit**                        | Yes                                                       |
+| **Synchronous/Asynchronous**     | Synchronous                                               |
+| **Idempotency**                  | Yes                                                       |
+| **Pagination**                   | NA                                                        |
+| **Internal/External API**        | External                                                  |
+| **Read/Write Heavy Operation**   | Write Heavy                                               |
+| **Number of request per second** |                                                           |
+| **Success Http Status Code**     | 204 NO_CONTENT                                            |
 
 === "Request"
 
@@ -509,23 +1014,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Enable or Disable MCP API
 
-| Attribute                        | Value                            |
-|----------------------------------|----------------------------------|
-| **Protocol**                     | REST                             |
-| **Method**                       | PATCH                            |
-| **Endpoint**                     | `/assistant/api/v1/mcps/{mcpId}` |
-| **Timeout**                      |                                  |
-| **Authentication**               | Yes                              |
-| **Authorization**                | Yes                              |
-| **Caching**                      | No                               |
-| **Audit**                        | Yes                              |
-| **Synchronous/Asynchronous**     | Synchronous                      |
-| **Number of request per second** |                                  |
-| **Idempotency**                  | Yes                              |
-| **Pagination**                   | NA                               |
-| **Internal/External**            | External                         |
-| **Read/Write Heavy**             | Write Heavy                      |
-| **Success Http Status Code**     | 200 OK                           |
+| Attribute                        | Value                                                     |
+|----------------------------------|-----------------------------------------------------------|
+| **Protocol**                     | REST                                                      |
+| **Method**                       | PATCH                                                     |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/mcps/{mcpId}` |
+| **Timeout**                      |                                                           |
+| **Authentication**               | Yes                                                       |
+| **Authorization**                | Yes                                                       |
+| **Caching**                      | No                                                        |
+| **Audit**                        | Yes                                                       |
+| **Synchronous/Asynchronous**     | Synchronous                                               |
+| **Idempotency**                  | Yes                                                       |
+| **Pagination**                   | NA                                                        |
+| **Internal/External API**        | External                                                  |
+| **Read/Write Heavy Operation**   | Write Heavy                                               |
+| **Number of request per second** |                                                           |
+| **Success Http Status Code**     | 200 OK                                                    |
 
 !!! note
 
@@ -563,23 +1068,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Create Agent API
 
-| Attribute                        | Value                      |
-|----------------------------------|----------------------------|
-| **Protocol**                     | REST                       |
-| **Method**                       | POST                       |
-| **Endpoint**                     | `/assistant/api/v1/agents` |
-| **Timeout**                      |                            |
-| **Authentication**               | Yes                        |
-| **Authorization**                | Yes                        |
-| **Caching**                      | No                         |
-| **Audit**                        | Yes                        |
-| **Synchronous/Asynchronous**     | Synchronous                |
-| **Number of request per second** |                            |
-| **Idempotency**                  | No                         |
-| **Pagination**                   | NA                         |
-| **Internal/External**            | External                   |
-| **Read/Write Heavy**             | Write Heavy                |
-| **Success Http Status Code**     | 201 CREATED                |
+| Attribute                        | Value                                               |
+|----------------------------------|-----------------------------------------------------|
+| **Protocol**                     | REST                                                |
+| **Method**                       | POST                                                |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/agents` |
+| **Timeout**                      |                                                     |
+| **Authentication**               | Yes                                                 |
+| **Authorization**                | Yes                                                 |
+| **Caching**                      | No                                                  |
+| **Audit**                        | Yes                                                 |
+| **Synchronous/Asynchronous**     | Synchronous                                         |
+| **Idempotency**                  | No                                                  |
+| **Pagination**                   | NA                                                  |
+| **Internal/External API**        | External                                            |
+| **Read/Write Heavy Operation**   | Write Heavy                                         |
+| **Number of request per second** |                                                     |
+| **Success Http Status Code**     | 201 CREATED                                         |
 
 !!! note
 
@@ -622,23 +1127,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Update Agent API
 
-| Attribute                        | Value                                |
-|----------------------------------|--------------------------------------|
-| **Protocol**                     | REST                                 |
-| **Method**                       | PUT                                  |
-| **Endpoint**                     | `/assistant/api/v1/agents/{agentId}` |
-| **Timeout**                      |                                      |
-| **Authentication**               | Yes                                  |
-| **Authorization**                | Yes                                  |
-| **Caching**                      | No                                   |
-| **Audit**                        | Yes                                  |
-| **Synchronous/Asynchronous**     | Synchronous                          |
-| **Number of request per second** |                                      |
-| **Idempotency**                  | Yes                                  |
-| **Pagination**                   | NA                                   |
-| **Internal/External**            | External                             |
-| **Read/Write Heavy**             | Write Heavy                          |
-| **Success Http Status Code**     | 200 OK                               |
+| Attribute                        | Value                                                         |
+|----------------------------------|---------------------------------------------------------------|
+| **Protocol**                     | REST                                                          |
+| **Method**                       | PUT                                                           |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/agents/{agentId}` |
+| **Timeout**                      |                                                               |
+| **Authentication**               | Yes                                                           |
+| **Authorization**                | Yes                                                           |
+| **Caching**                      | No                                                            |
+| **Audit**                        | Yes                                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                                   |
+| **Idempotency**                  | Yes                                                           |
+| **Pagination**                   | NA                                                            |
+| **Internal/External API**        | External                                                      |
+| **Read/Write Heavy Operation**   | Write Heavy                                                   |
+| **Number of request per second** |                                                               |
+| **Success Http Status Code**     | 200 OK                                                        |
 
 !!! note
 
@@ -674,23 +1179,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Get Agent API
 
-| Attribute                        | Value                                |
-|----------------------------------|--------------------------------------|
-| **Protocol**                     | REST                                 |
-| **Method**                       | GET                                  |
-| **Endpoint**                     | `/assistant/api/v1/agents/{agentId}` |
-| **Timeout**                      |                                      |
-| **Authentication**               | Yes                                  |
-| **Authorization**                | Yes                                  |
-| **Caching**                      | TBD                                  |
-| **Audit**                        | No                                   |
-| **Synchronous/Asynchronous**     | Synchronous                          |
-| **Number of request per second** |                                      |
-| **Idempotency**                  | Yes                                  |
-| **Pagination**                   | NA                                   |
-| **Internal/External**            | External                             |
-| **Read/Write Heavy**             | Read Heavy                           |
-| **Success Http Status Code**     | 200 OK                               |
+| Attribute                        | Value                                                         |
+|----------------------------------|---------------------------------------------------------------|
+| **Protocol**                     | REST                                                          |
+| **Method**                       | GET                                                           |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/agents/{agentId}` |
+| **Timeout**                      |                                                               |
+| **Authentication**               | Yes                                                           |
+| **Authorization**                | Yes                                                           |
+| **Caching**                      | TBD                                                           |
+| **Audit**                        | No                                                            |
+| **Synchronous/Asynchronous**     | Synchronous                                                   |
+| **Idempotency**                  | Yes                                                           |
+| **Pagination**                   | NA                                                            |
+| **Internal/External API**        | External                                                      |
+| **Read/Write Heavy Operation**   | Read Heavy                                                    |
+| **Number of request per second** |                                                               |
+| **Success Http Status Code**     | 200 OK                                                        |
 
 === "Request"
 
@@ -714,23 +1219,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Delete Agent API
 
-| Attribute                        | Value                                |
-|----------------------------------|--------------------------------------|
-| **Protocol**                     | REST                                 |
-| **Method**                       | DELETE                               |
-| **Endpoint**                     | `/assistant/api/v1/agents/{agentId}` |
-| **Timeout**                      |                                      |
-| **Authentication**               | Yes                                  |
-| **Authorization**                | Yes                                  |
-| **Caching**                      | No                                   |
-| **Audit**                        | Yes                                  |
-| **Synchronous/Asynchronous**     | Synchronous                          |
-| **Number of request per second** |                                      |
-| **Idempotency**                  | Yes                                  |
-| **Pagination**                   | NA                                   |
-| **Internal/External**            | External                             |
-| **Read/Write Heavy**             | Write Heavy                          |
-| **Success Http Status Code**     | 204 NO_CONTENT                       |
+| Attribute                        | Value                                                         |
+|----------------------------------|---------------------------------------------------------------|
+| **Protocol**                     | REST                                                          |
+| **Method**                       | DELETE                                                        |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/agents/{agentId}` |
+| **Timeout**                      |                                                               |
+| **Authentication**               | Yes                                                           |
+| **Authorization**                | Yes                                                           |
+| **Caching**                      | No                                                            |
+| **Audit**                        | Yes                                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                                   |
+| **Idempotency**                  | Yes                                                           |
+| **Pagination**                   | NA                                                            |
+| **Internal/External API**        | External                                                      |
+| **Read/Write Heavy Operation**   | Write Heavy                                                   |
+| **Number of request per second** |                                                               |
+| **Success Http Status Code**     | 204 NO_CONTENT                                                |
 
 === "Request"
 
@@ -742,23 +1247,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Enable or Disable Agent API
 
-| Attribute                        | Value                                |
-|----------------------------------|--------------------------------------|
-| **Protocol**                     | REST                                 |
-| **Method**                       | PATCH                                |
-| **Endpoint**                     | `/assistant/api/v1/agents/{agentId}` |
-| **Timeout**                      |                                      |
-| **Authentication**               | Yes                                  |
-| **Authorization**                | Yes                                  |
-| **Caching**                      | No                                   |
-| **Audit**                        | Yes                                  |
-| **Synchronous/Asynchronous**     | Synchronous                          |
-| **Number of request per second** |                                      |
-| **Idempotency**                  | Yes                                  |
-| **Pagination**                   | NA                                   |
-| **Internal/External**            | External                             |
-| **Read/Write Heavy**             | Write Heavy                          |
-| **Success Http Status Code**     | 200 OK                               |
+| Attribute                        | Value                                                         |
+|----------------------------------|---------------------------------------------------------------|
+| **Protocol**                     | REST                                                          |
+| **Method**                       | PATCH                                                         |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/agents/{agentId}` |
+| **Timeout**                      |                                                               |
+| **Authentication**               | Yes                                                           |
+| **Authorization**                | Yes                                                           |
+| **Caching**                      | No                                                            |
+| **Audit**                        | Yes                                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                                   |
+| **Idempotency**                  | Yes                                                           |
+| **Pagination**                   | NA                                                            |
+| **Internal/External API**        | External                                                      |
+| **Read/Write Heavy Operation**   | Write Heavy                                                   |
+| **Number of request per second** |                                                               |
+| **Success Http Status Code**     | 200 OK                                                        |
 
 !!! note
 
@@ -791,23 +1296,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Create Skill API
 
-| Attribute                        | Value                      |
-|----------------------------------|----------------------------|
-| **Protocol**                     | REST                       |
-| **Method**                       | POST                       |
-| **Endpoint**                     | `/assistant/api/v1/skills` |
-| **Timeout**                      |                            |
-| **Authentication**               | Yes                        |
-| **Authorization**                | Yes                        |
-| **Caching**                      | No                         |
-| **Audit**                        | Yes                        |
-| **Synchronous/Asynchronous**     | Synchronous                |
-| **Number of request per second** |                            |
-| **Idempotency**                  | No                         |
-| **Pagination**                   | NA                         |
-| **Internal/External**            | External                   |
-| **Read/Write Heavy**             | Write Heavy                |
-| **Success Http Status Code**     | 201 CREATED                |
+| Attribute                        | Value                                               |
+|----------------------------------|-----------------------------------------------------|
+| **Protocol**                     | REST                                                |
+| **Method**                       | POST                                                |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/skills` |
+| **Timeout**                      |                                                     |
+| **Authentication**               | Yes                                                 |
+| **Authorization**                | Yes                                                 |
+| **Caching**                      | No                                                  |
+| **Audit**                        | Yes                                                 |
+| **Synchronous/Asynchronous**     | Synchronous                                         |
+| **Idempotency**                  | No                                                  |
+| **Pagination**                   | NA                                                  |
+| **Internal/External API**        | External                                            |
+| **Read/Write Heavy Operation**   | Write Heavy                                         |
+| **Number of request per second** |                                                     |
+| **Success Http Status Code**     | 201 CREATED                                         |
 
 !!! note
 
@@ -832,23 +1337,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Update Skill API
 
-| Attribute                        | Value                                |
-|----------------------------------|--------------------------------------|
-| **Protocol**                     | REST                                 |
-| **Method**                       | PUT                                  |
-| **Endpoint**                     | `/assistant/api/v1/skills/{skillId}` |
-| **Timeout**                      |                                      |
-| **Authentication**               | Yes                                  |
-| **Authorization**                | Yes                                  |
-| **Caching**                      | No                                   |
-| **Audit**                        | Yes                                  |
-| **Synchronous/Asynchronous**     | Synchronous                          |
-| **Number of request per second** |                                      |
-| **Idempotency**                  | Yes                                  |
-| **Pagination**                   | NA                                   |
-| **Internal/External**            | External                             |
-| **Read/Write Heavy**             | Write Heavy                          |
-| **Success Http Status Code**     | 200 OK                               |
+| Attribute                        | Value                                                         |
+|----------------------------------|---------------------------------------------------------------|
+| **Protocol**                     | REST                                                          |
+| **Method**                       | PUT                                                           |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/skills/{skillId}` |
+| **Timeout**                      |                                                               |
+| **Authentication**               | Yes                                                           |
+| **Authorization**                | Yes                                                           |
+| **Caching**                      | No                                                            |
+| **Audit**                        | Yes                                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                                   |
+| **Idempotency**                  | Yes                                                           |
+| **Pagination**                   | NA                                                            |
+| **Internal/External API**        | External                                                      |
+| **Read/Write Heavy Operation**   | Write Heavy                                                   |
+| **Number of request per second** |                                                               |
+| **Success Http Status Code**     | 200 OK                                                        |
 
 !!! note
 
@@ -873,23 +1378,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Get Skill API
 
-| Attribute                        | Value                                |
-|----------------------------------|--------------------------------------|
-| **Protocol**                     | REST                                 |
-| **Method**                       | GET                                  |
-| **Endpoint**                     | `/assistant/api/v1/skills/{skillId}` |
-| **Timeout**                      |                                      |
-| **Authentication**               | Yes                                  |
-| **Authorization**                | Yes                                  |
-| **Caching**                      | TBD                                  |
-| **Audit**                        | No                                   |
-| **Synchronous/Asynchronous**     | Synchronous                          |
-| **Number of request per second** |                                      |
-| **Idempotency**                  | Yes                                  |
-| **Pagination**                   | NA                                   |
-| **Internal/External**            | External                             |
-| **Read/Write Heavy**             | Read Heavy                           |
-| **Success Http Status Code**     | 200 OK                               |
+| Attribute                        | Value                                                         |
+|----------------------------------|---------------------------------------------------------------|
+| **Protocol**                     | REST                                                          |
+| **Method**                       | GET                                                           |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/skills/{skillId}` |
+| **Timeout**                      |                                                               |
+| **Authentication**               | Yes                                                           |
+| **Authorization**                | Yes                                                           |
+| **Caching**                      | TBD                                                           |
+| **Audit**                        | No                                                            |
+| **Synchronous/Asynchronous**     | Synchronous                                                   |
+| **Idempotency**                  | Yes                                                           |
+| **Pagination**                   | NA                                                            |
+| **Internal/External API**        | External                                                      |
+| **Read/Write Heavy Operation**   | Read Heavy                                                    |
+| **Number of request per second** |                                                               |
+| **Success Http Status Code**     | 200 OK                                                        |
 
 === "Request"
 
@@ -910,23 +1415,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Delete Skill API
 
-| Attribute                        | Value                                |
-|----------------------------------|--------------------------------------|
-| **Protocol**                     | REST                                 |
-| **Method**                       | DELETE                               |
-| **Endpoint**                     | `/assistant/api/v1/skills/{skillId}` |
-| **Timeout**                      |                                      |
-| **Authentication**               | Yes                                  |
-| **Authorization**                | Yes                                  |
-| **Caching**                      | No                                   |
-| **Audit**                        | Yes                                  |
-| **Synchronous/Asynchronous**     | Synchronous                          |
-| **Number of request per second** |                                      |
-| **Idempotency**                  | Yes                                  |
-| **Pagination**                   | NA                                   |
-| **Internal/External**            | External                             |
-| **Read/Write Heavy**             | Write Heavy                          |
-| **Success Http Status Code**     | 204 NO_CONTENT                       |
+| Attribute                        | Value                                                         |
+|----------------------------------|---------------------------------------------------------------|
+| **Protocol**                     | REST                                                          |
+| **Method**                       | DELETE                                                        |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/skills/{skillId}` |
+| **Timeout**                      |                                                               |
+| **Authentication**               | Yes                                                           |
+| **Authorization**                | Yes                                                           |
+| **Caching**                      | No                                                            |
+| **Audit**                        | Yes                                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                                   |
+| **Idempotency**                  | Yes                                                           |
+| **Pagination**                   | NA                                                            |
+| **Internal/External API**        | External                                                      |
+| **Read/Write Heavy Operation**   | Write Heavy                                                   |
+| **Number of request per second** |                                                               |
+| **Success Http Status Code**     | 204 NO_CONTENT                                                |
 
 === "Request"
 
@@ -938,23 +1443,23 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Enable or Disable Skill API
 
-| Attribute                        | Value                                |
-|----------------------------------|--------------------------------------|
-| **Protocol**                     | REST                                 |
-| **Method**                       | PATCH                                |
-| **Endpoint**                     | `/assistant/api/v1/skills/{skillId}` |
-| **Timeout**                      |                                      |
-| **Authentication**               | Yes                                  |
-| **Authorization**                | Yes                                  |
-| **Caching**                      | No                                   |
-| **Audit**                        | Yes                                  |
-| **Synchronous/Asynchronous**     | Synchronous                          |
-| **Number of request per second** |                                      |
-| **Idempotency**                  | Yes                                  |
-| **Pagination**                   | NA                                   |
-| **Internal/External**            | External                             |
-| **Read/Write Heavy**             | Write Heavy                          |
-| **Success Http Status Code**     | 200 OK                               |
+| Attribute                        | Value                                                         |
+|----------------------------------|---------------------------------------------------------------|
+| **Protocol**                     | REST                                                          |
+| **Method**                       | PATCH                                                         |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/skills/{skillId}` |
+| **Timeout**                      |                                                               |
+| **Authentication**               | Yes                                                           |
+| **Authorization**                | Yes                                                           |
+| **Caching**                      | No                                                            |
+| **Audit**                        | Yes                                                           |
+| **Synchronous/Asynchronous**     | Synchronous                                                   |
+| **Idempotency**                  | Yes                                                           |
+| **Pagination**                   | NA                                                            |
+| **Internal/External API**        | External                                                      |
+| **Read/Write Heavy Operation**   | Write Heavy                                                   |
+| **Number of request per second** |                                                               |
+| **Success Http Status Code**     | 200 OK                                                        |
 
 !!! note
 
@@ -984,27 +1489,29 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
 #### Retrieve Enabled Artifacts API
 
-| Attribute                        | Value                                         |
-|----------------------------------|-----------------------------------------------|
-| **Protocol**                     | REST (public), gRPC (Orchestration Component) |
-| **Method**                       | GET                                           |
-| **Endpoint**                     | `/assistant/api/v1/artifacts`                 |
-| **Timeout**                      |                                               |
-| **Authentication**               | Yes                                           |
-| **Authorization**                | Yes                                           |
-| **Caching**                      | TBD                                           |
-| **Audit**                        | No                                            |
-| **Synchronous/Asynchronous**     | Synchronous                                   |
-| **Number of request per second** |                                               |
-| **Idempotency**                  | Yes                                           |
-| **Pagination**                   | No                                            |
-| **Internal/External**            | External and Internal                         |
-| **Read/Write Heavy**             | Read Heavy                                    |
-| **Success Http Status Code**     | 200 OK                                        |
+| Attribute                        | Value                                                  |
+|----------------------------------|--------------------------------------------------------|
+| **Protocol**                     | REST (public), gRPC (Orchestration Component)          |
+| **Method**                       | GET                                                    |
+| **Endpoint**                     | `/assistant/api/v1/workspaces/{workspaceId}/artifacts` |
+| **Timeout**                      |                                                        |
+| **Authentication**               | Yes                                                    |
+| **Authorization**                | Yes                                                    |
+| **Caching**                      | TBD                                                    |
+| **Audit**                        | No                                                     |
+| **Synchronous/Asynchronous**     | Synchronous                                            |
+| **Idempotency**                  | Yes                                                    |
+| **Pagination**                   | No                                                     |
+| **Internal/External API**        | External and Internal                                  |
+| **Read/Write Heavy Operation**   | Read Heavy                                             |
+| **Number of request per second** |                                                        |
+| **Success Http Status Code**     | 200 OK                                                 |
 
 !!! note
 
-    Orchestration Component calls this operation over gRPC (internal synchronous call). The HTTP path describes the public resource contract.
+    Orchestration Component calls this operation over gRPC (internal synchronous call), passing the `workspaceId` received with the prompt. The HTTP path describes the public resource contract.
+
+    The component verifies that the workspace belongs to the user and is enabled before returning anything: 404 NOT_FOUND if it doesn't exist or belongs to another user, 422 UNPROCESSABLE_ENTITY if it is disabled. Only enabled artifacts of **that** workspace are returned ([Tenant Isolation](../../requirements/security-requirements.md)), together with its configuration. If the workspace has no configuration, `configuration` is `null` and Orchestration Component applies the platform defaults; this keeps it to a single call per prompt.
 
     The endpoint returns the configuration needed by Orchestration Component, not secret values. Secret references may be resolved only through a trusted server-side mechanism with least-privilege access.
 
@@ -1016,6 +1523,12 @@ View required: **No**. Each API reads a single artifact table filtered by owner;
 
     ```json
     {
+      "workspaceId": "<UUIDv7>",
+      "configuration": {
+        "defaultModel": "gpt-4.1",
+        "systemPrompt": "You are a software architect...",
+        "temperature": 0.7
+      },
       "mcps": [],
       "agents": [],
       "skills": []
@@ -1073,27 +1586,6 @@ No cleanup scheduler is required for the MVP unless object-storage upload workfl
 | **Monitoring and Alerting**   | TBD                                                                                                                                                                                                |
 | **Audit**                     | TBD                                                                                                                                                                                                |
 
-#### ASST-BG-03 Secret reference audit
-
-| Attribute                     | Value                                                                                                               |
-|-------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| **Job Name**                  | Secret/reference audit                                                                                              |
-| **Purpose**                   | Detect invalid or revoked secret references                                                                         |
-| **Description**               | Check `MCPS.SECRET_REFERENCE` values against the Secret Provider and detect invalid or revoked references. Post-MVP |
-| **Interval / Schedule**       | TBD                                                                                                                 |
-| **Timezone**                  | UTC (unless explicitly required otherwise)                                                                          |
-| **Leader election required**  | TBD                                                                                                                 |
-| **Execution Mode**            | TBD                                                                                                                 |
-| **Distributed Lock Required** | TBD                                                                                                                 |
-| **Execution Timeout**         | TBD                                                                                                                 |
-| **Retry Policy**              | TBD                                                                                                                 |
-| **Failure Handling**          | TBD                                                                                                                 |
-| **Idempotency**               | TBD                                                                                                                 |
-| **Batch Size**                | TBD                                                                                                                 |
-| **Concurrency**               | TBD                                                                                                                 |
-| **Monitoring and Alerting**   | TBD                                                                                                                 |
-| **Audit**                     | TBD                                                                                                                 |
-
 ### Sequence Diagrams
 
 #### Create or Update Artifact Flow
@@ -1109,8 +1601,8 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     User->>Client: Submit MCP, Agent or Skill create/update
-    Client->>AC: POST or PUT /assistant/api/v1/{mcps|agents|skills}
-    AC->>AC: Authenticate caller, check ownership/permissions
+    Client->>AC: POST or PUT /assistant/api/v1/workspaces/{workspaceId}/{mcps|agents|skills}
+    AC->>AC: Authenticate caller, check workspace ownership and enabled state
     AC->>AC: Validate configuration
     alt MCP or Agent
         AC->>Ext: Connectivity check (strict timeouts, safe network restrictions)
@@ -1131,8 +1623,8 @@ sequenceDiagram
     end
 ```
 
-1. User submits an MCP, Agent or Skill create/update request.
-2. Assistant Component authenticates the caller and checks ownership/permissions.
+1. User submits an MCP, Agent or Skill create/update request for the selected workspace.
+2. Assistant Component authenticates the caller and checks that the workspace belongs to the user and is enabled.
 3. Assistant Component validates the configuration and performs the required connectivity checks (MCP and Agent), including MCP tool discovery.
 4. Assistant Component applies the MVP allowlist and basic security restrictions.
 5. For Skills, Assistant Component validates the file and uploads it to object storage.
@@ -1151,10 +1643,10 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     User->>Client: Enable or disable an artifact
-    Client->>AC: PATCH /assistant/api/v1/{mcps|agents|skills}/{id}
+    Client->>AC: PATCH /assistant/api/v1/workspaces/{workspaceId}/{mcps|agents|skills}/{id}
     AC->>DB: Load artifact
     DB-->>AC: Artifact
-    AC->>AC: Verify ownership
+    AC->>AC: Verify workspace ownership
     alt Enable request
         AC->>AC: Validate required configuration
         AC->>Sub: Check subscription restrictions (where plan limits apply)
@@ -1169,9 +1661,88 @@ sequenceDiagram
 ```
 
 1. User enables or disables an MCP, Agent or Skill.
-2. Assistant Component loads the artifact and verifies ownership.
+2. Assistant Component loads the artifact within the workspace and verifies workspace ownership.
 3. When enabling, Assistant Component validates required configuration and checks subscription restrictions server-side where plan limits apply.
 4. Assistant Component updates the enable/disable state, records audit information, and returns the artifact metadata.
+
+#### List Workspaces and Default Workspace Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant AC as Assistant Service
+    participant DB as PostgreSQL
+
+    User->>Client: Open the application
+    Client->>AC: GET /assistant/api/v1/workspaces?page=0&size=20
+    AC->>AC: Authenticate caller, derive user identity
+    AC->>DB: Select enabled WORKSPACES for user
+    DB-->>AC: Workspaces
+    opt User has no workspace yet
+        AC->>DB: Insert default WORKSPACES row (IS_DEFAULT = TRUE)
+        alt Inserted
+            DB-->>AC: Default workspace
+        else Unique violation (concurrent first call)
+            DB-->>AC: Conflict on UK_WORKSPACES_USER_ID_IS_DEFAULT
+            AC->>DB: Re-read default workspace
+            DB-->>AC: Default workspace
+        end
+    end
+    AC-->>Client: 200 OK with workspaces (default first)
+    User->>Client: Select a workspace
+```
+
+1. User opens the application; the Web Application lists the user's workspaces.
+2. Assistant Component authenticates the caller and derives the user identity from the access token.
+3. Assistant Component loads the user's enabled workspaces.
+4. If the user has none, Assistant Component creates the default workspace ([Workspace Model decision](../../requirements/pending-product-decisions.md)). If a concurrent request already created it, the unique index rejects the second insert and the component re-reads the existing row.
+5. Assistant Component returns the workspaces, default first. The Web Application keeps the selected `workspaceId` and sends it with every artifact, conversation and prompt request.
+
+#### Create or Update Workspace Configuration Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Client as Web Application
+    participant AC as Assistant Service
+    participant OC as Orchestration Service
+    participant DB as PostgreSQL
+
+    User->>Client: Set default model, system prompt and temperature
+    Client->>AC: POST or PUT /assistant/api/v1/workspaces/{workspaceId}/configuration
+    AC->>AC: Authenticate caller, derive user identity
+    AC->>DB: Load WORKSPACES row by workspaceId
+    DB-->>AC: Workspace
+    alt Workspace not found, not owned or disabled
+        AC-->>Client: 404 NOT_FOUND / 422 UNPROCESSABLE_ENTITY
+    else Workspace valid
+        AC->>OC: List available models for user (gRPC, cached)
+        OC-->>AC: Models available to the user
+        AC->>AC: Validate defaultModel is in the list, temperature range, systemPrompt length
+        alt Valid
+            AC->>DB: Insert or replace WORKSPACE_CONFIGURATIONS row
+            DB-->>AC: Saved
+            AC-->>Client: 201 CREATED / 200 OK with configuration
+        else Invalid
+            AC-->>Client: 422 UNPROCESSABLE_ENTITY
+        end
+    end
+```
+
+1. User sets the workspace's default model, system prompt and temperature.
+2. Assistant Component authenticates the caller and loads the workspace; it must belong to the user and be enabled.
+3. Assistant Component reads the models available to this user from Orchestration Component (cached). The list contains only models the user's plan allows.
+4. Assistant Component validates that the default model is in that list, that the temperature is within the platform range (0 to 2) and the system prompt length.
+5. Assistant Component saves the configuration (insert for POST, replace for PUT) and returns it.
+- **On failure:** an invalid workspace returns 404 or 422 before any validation; an unsupported or inaccessible model, an out-of-range temperature or an oversized prompt returns 422 and nothing is saved.
+
+!!! note "Important Considerations"
+
+    - The model check here is for early feedback only. A plan can change after the configuration is saved, so Orchestration Component still validates model access at execution time.
+    - The workspace system prompt never replaces the platform system and security instructions; Orchestration Component layers it after them.
 
 #### Retrieve Enabled Artifacts Flow
 
@@ -1182,18 +1753,30 @@ sequenceDiagram
     participant AC as Assistant Service
     participant DB as PostgreSQL
 
-    OC->>AC: gRPC retrieve enabled artifacts (current user)
+    OC->>AC: gRPC retrieve enabled artifacts (current user, workspaceId)
     AC->>AC: Authenticate caller, derive user identity
-    AC->>DB: Query enabled MCPS, AGENTS, SKILLS for user
-    DB-->>AC: Enabled artifacts
-    AC-->>OC: Enabled, authorized artifacts and non-secret configuration
-    OC->>OC: Use artifacts within the permitted execution boundary
+    AC->>DB: Load WORKSPACES row by workspaceId
+    DB-->>AC: Workspace
+    alt Workspace owned by user and enabled
+        AC->>DB: Query WORKSPACE_CONFIGURATIONS and enabled MCPS, AGENTS, SKILLS for WORKSPACE_ID
+        DB-->>AC: Configuration (or none) and enabled artifacts
+        AC-->>OC: Workspace configuration (or null), enabled artifacts and non-secret configuration
+        OC->>OC: Use artifacts within the permitted execution boundary
+    else Not found, not owned or disabled
+        AC-->>OC: NOT_FOUND / UNPROCESSABLE_ENTITY
+    end
 ```
 
-1. During conversation execution, Orchestration Component calls Assistant Component.
-2. Assistant Component derives the user identity and loads the user's enabled artifacts.
-3. Assistant Component returns enabled, authorized artifacts and required non-secret configuration. Secret values are never returned.
-4. Orchestration Component uses the artifacts within the permitted execution boundary.
+1. During conversation execution, Orchestration Component calls Assistant Component with the `workspaceId` of the conversation.
+2. Assistant Component derives the user identity and loads the workspace.
+3. If the workspace belongs to the user and is enabled, Assistant Component loads that workspace's configuration and its enabled artifacts only.
+4. Assistant Component returns the workspace configuration (`null` if none), the enabled, authorized artifacts and their non-secret configuration. Secret values are never returned.
+- **On failure:** a workspace that doesn't exist or belongs to another user returns NOT_FOUND; a disabled workspace returns UNPROCESSABLE_ENTITY. Orchestration Component stops the execution and reports the error to the client.
+
+!!! note "Important Considerations"
+
+    - Isolation ([Tenant Isolation](../../requirements/security-requirements.md)): artifacts are always selected by `WORKSPACE_ID` after the ownership check, never by `USER_ID` alone, so one workspace's MCPs, Agents and Skills never leak into another workspace's conversation.
+    - The workspace check and the artifact read are both read-only; the call is safe to retry.
 
 ---
 
@@ -1201,10 +1784,11 @@ sequenceDiagram
 
 ### Application Components
 
-| Attribute               | Description                                                         |
-|-------------------------|---------------------------------------------------------------------|
-| Orchestration Component | Consumer of enabled artifacts (gRPC)                                |
-| Subscription Component  | Subscription restriction checks when creating or enabling artifacts |
+| Attribute               | Description                                                                                                                                                                               |
+|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Orchestration Component | Consumer of a workspace's configuration and enabled artifacts (gRPC, with `workspaceId`); provider of the model catalog used to validate `DEFAULT_MODEL` and `TEMPERATURE` (gRPC, cached) |
+| Conversation Component  | Stores conversations against workspace IDs owned here (reference only; no call in either direction)                                                                                       |
+| Subscription Component  | Subscription restriction checks when creating or enabling artifacts                                                                                                                       |
 
 ### Infrastructure Providers
 
@@ -1241,9 +1825,30 @@ Gaps found while restructuring:
 - Whether Retrieve Enabled Artifacts needs pagination.
 - Request/response payloads are derived from the data model; the final contract, and how MCP credentials are submitted (which produces `SECRET_REFERENCE`), are not defined.
 - Skill upload request format (e.g. multipart vs pre-signed URL).
-- Delete semantics: soft vs hard delete, removal of the Skill object and the secret, and handling of Agents that reference a deleted MCP/Skill.
+- Artifact delete semantics: soft vs hard delete, removal of the Skill object and the secret, and handling of Agents that reference a deleted MCP/Skill.
 - `VARCHAR` sizes for `NAME`, `URL`, `SECRET_REFERENCE`, `OBJECT_KEY`, and whether names must be unique per user.
 - Mechanism for subscription restriction checks (which Subscription Component API) and the gRPC contract with Orchestration Component.
 - Whether any Kafka events are needed (e.g. artifact disabled/deleted for downstream cache invalidation).
 - Operational attributes of the post-MVP jobs (schedule, locking, retry, batch size).
-- Retention for artifact data (PD-05 states 180 days for conversations, files and similar data).
+- Retention for artifact data ([Data Retention decision](../../requirements/pending-product-decisions.md) states 180 days for conversations, files and similar data).
+
+Workspace change (2026-12-19):
+
+- Workspace delete is disable-only (agreed). There is no API to re-enable or permanently purge a workspace; decide whether one is needed and how it relates to the retention rule ([Data Retention decision](../../requirements/pending-product-decisions.md), 180 days).
+- Should a disabled workspace's conversations stay readable (history), or be hidden with the workspace? Assumed: hidden from the UI with the workspace, retained in Conversation Component.
+- `IS_DEFAULT` column and the lazy creation of the default workspace by the List Workspaces API are derived from [Workspace Model decision](../../requirements/pending-product-decisions.md); the default workspace's name (`Default`) is assumed.
+- Should workspace names be unique per user? Not enforced yet (a unique constraint would also block reusing the name of a disabled workspace).
+- [Workspace and Multi-Tenancy Management](../../requirements/functional/workspaces-and-assistants.md#workspace-and-multi-tenancy-management) also asks to **duplicate** a workspace and for workspace-level roles and permissions; neither is in this design ([Workspace Model decision](../../requirements/pending-product-decisions.md): no sharing, creator is the owner).
+- `DESCRIPTION` columns on `MCPS`, `AGENTS` and `SKILLS` are kept from the earlier schema although the updated source table lists omit them; confirm.
+- Subscription limits on the number of workspaces per plan ([Workspace and Multi-Tenancy Management](../../requirements/functional/workspaces-and-assistants.md#workspace-and-multi-tenancy-management): workspace-level usage limits and entitlements).
+- Timeouts for the new workspace APIs use the guideline default (60 seconds); requests per second are not stated.
+
+Workspace configuration (2026-12-19):
+
+- Model catalog dependency: Assistant Component calls Orchestration Component's List Available Models operation to validate the configuration, while Orchestration calls Assistant during execution. The calls never nest, but it is a two-way dependency; the alternative is a shared model catalog in the Configuration Provider.
+- Get Available Models returns only `id`, `name` and `provider`, so temperature is validated against the platform range (0 to 2), not per model. Add per-model ranges later if providers differ.
+- `SYSTEM_PROMPT` limit of 8,000 characters and `TEMPERATURE` bounds of 0 to 2 are estimates; confirm against the providers in use.
+- All three configuration fields are assumed optional (`NULL` = platform default).
+- The [AI Assistant Customization](../../requirements/functional/workspaces-and-assistants.md#ai-assistant-customization) requirement also lists personality and language. They are not separate fields here; they can be expressed in the system prompt, or added as columns later.
+- Table named `WORKSPACE_CONFIGURATIONS` (plural, per the database guideline) instead of `WORKSPACE_CONFIGURATION`.
+- A saved `DEFAULT_MODEL` that is later removed from the catalog or no longer allowed by the user's plan: assumed Orchestration falls back to the platform default and reports it.

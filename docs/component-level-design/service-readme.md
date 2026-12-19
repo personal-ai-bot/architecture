@@ -49,10 +49,12 @@ Common NFRs are defined in [General Guidelines](general-guidelines/readme.md). L
 
 ### Architecture Decisions
 
-| Sl No | Decision Area          | Decision Taken                           |
-|-------|------------------------|------------------------------------------|
-| 01    | Component architecture | Microservices                            |
-| 02    | API communication      | REST APIs (Synchronous and Asynchronous) |
+| Sl No | Decision Area              | Decision Taken                                                                                                                                                                                                           |
+|-------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01    | Component architecture     | Microservices                                                                                                                                                                                                            |
+| 02    | API communication          | REST APIs (Synchronous and Asynchronous)                                                                                                                                                                                 |
+| 03    | Asynchronous communication | Event-Driven Architecture over Kafka: <topics produced / consumed>. Publish through the Transactional Outbox; consume idempotently (`EVENT` table) with a DLQ and retry. Write `Not used` if the component has no topics |
+| 04    | Event delivery             | At-least-once (outbox + idempotent consumer)                                                                                                                                                                             |
 
 ### <Component Name> Component Decisions
 
